@@ -57,13 +57,4 @@ The giant used a tenth of its mind. Qualm is the rest: the small voice at the ba
 ## Designed, not built yet
 Ticker (heart, hero, power on the beat), Miss Direct (left pointing finger, villain, acrobat), Blare (voice, villain, power, and the biased announcer), King Caput (the crown who thinks he is the head, main villain, gadget). Kits: `docs/pitch/panel.json` with the panel's fixes.
 
-Moved here from the first release when the user chose a psychic villain:
-
-### Morsel. The jaw. Villain, super heavy. Archetype A (weight 130)
-Bone white 60%, slate 40%, cherry-checked napkin. Signature part: the jaw. Low and wide, a heavyweight wrestler's body with a strong bone jaw like a helmet guard, five square teeth, small eyes above it. The jaw is broad but belongs to the body. Violet aura between the teeth. A food critic with lovely manners.
-- **Stage bites.** He bites the edge of the stage: the ledge moves in by 14 u for 8 s, bite mark and all. One bite per side. Afterwards his mouth is full for 3 s: no bites and no grabs, but Spit Take is a boulder.
-- N special **Spit Take**: spits rubble in an arc. With a mouth full: a boulder.
-- Side special **Overbite**: a lunging chomp, a command grab. Shakes and throws.
-- Up special **Lockjaw**: a jaw-first leap that clamps on to a ledge from far away.
-- Down special **Bite to Eat**: bites the floor. Near an edge: the stage bite. Elsewhere: a small shockwave.
-- Ultimate **All You Can Eat**: dives under and comes up with the jaw at its old giant size, on the half of the stage he picked.
+Morsel (jaw, villain, super heavy): was in the first release until the user chose a psychic villain. Full note and picture: `docs/later/MORSEL.md`.
