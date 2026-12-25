@@ -95,6 +95,7 @@ export class Scene {
     return this;
   }
   write(id, meta = {}) {
+    const used = [...new Set(this.col.filter((_, i) => i % 4 === 2))].sort((a, b) => a - b), map = Object.fromEntries(used.map((k, i) => [k, i])); if (used.length > 24) throw new Error('more than 24 materials in ' + id); for (let i = 2; i < this.col.length; i += 4) this.col[i] = map[this.col[i]]; this.mats = used.map(k => this.mats[k]);
     const dir = path.join(ROOT, 'game/data/props', id); fs.mkdirSync(dir, { recursive: true }); const nv = this.pos.length / 3, B = a => Buffer.from(a.buffer), F = a => new Float32Array(a), hd = Buffer.alloc(16); hd.write('SCLP', 0); hd.writeInt32LE(1, 4); hd.writeInt32LE(nv, 8); hd.writeInt32LE(this.idx.length, 12); const bw = new Float32Array(nv * 4); for (let i = 0; i < nv; i++) bw[i*4] = 1;
     fs.writeFileSync(path.join(dir, 'model.bin'), Buffer.concat([hd, B(F(this.pos)), B(F(this.nor)), B(F(this.loc)), B(F(this.col)), B(new Int32Array(nv * 4)), B(bw), B(new Int32Array(this.idx))]));
     fs.writeFileSync(path.join(dir, 'model.json'), JSON.stringify({ id, materials: this.mats.map(tones), mat_names: this.mats.map(m => m.name), palettes: [], paint: this.paint, tags: this.tags, sway: true, ...meta }));

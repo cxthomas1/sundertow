@@ -17,6 +17,14 @@ func mesh() -> ArrayMesh:
 	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_TEX_UV] = uv; a[Mesh.ARRAY_INDEX] = ix
 	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); return m
 
+## Clear for a drawing that is made new on every tick (trails). Keeps the dice.
+func wipe() -> void: v.clear(); uv.clear(); ix.clear(); xf = Transform2D()
+## Put the drawing into an existing mesh. False = there was nothing to draw.
+func into(m: ArrayMesh) -> bool:
+	m.clear_surfaces()
+	if v.is_empty(): return false
+	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_TEX_UV] = uv; a[Mesh.ARRAY_INDEX] = ix; m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); return true
+
 func _pt(p: Vector2, slot: int) -> void: var q := xf * p; v.append(Vector3(q.x, q.y, 0)); uv.append(Vector2(slot, 0))
 
 # ---------------------------------------------------------------- fills
@@ -50,6 +58,17 @@ func wedge(a: Vector2, b: Vector2, w: float, slot: int, k := 0.3, bend := 0.0, i
 	for i in steps + 1:
 		var t := float(i) / steps; var h := w * 0.5 * (pow(sin(PI * t), 0.85) if k == 0.5 else (pow(t / k, 0.75) if t < k else pow((1.0 - t) / (1.0 - k), 1.1))); var q := quad(a, c, b, t); var tg := (quad(a, c, b, minf(t + 0.02, 1.0)) - quad(a, c, b, maxf(t - 0.02, 0.0))).orthogonal().normalized()
 		l.append(q + tg * h); r.append(q - tg * h)
+	band(l, r, slot, false)
+
+## A band along a path. path[0] = the head. Swells over the first share `head`, then runs out to a point. side = moved sideways by this much.
+func strand(path: PackedVector2Array, w: float, slot: int, head := 0.12, side := 0.0, ink := 0.0, wob := 0.0, ph := 0.0) -> void:
+	var n := path.size()
+	if n < 3: return
+	if ink > 0.0: strand(path, w + ink * 2.0, INK, head * 0.8, side, 0.0, wob, ph)
+	var l := PackedVector2Array(); var r := PackedVector2Array(); var off := Vector2(0.25, -0.35) * (0.3 if slot == INK else 0.0)
+	for i in n:
+		var t := float(i) / (n - 1); var h := w * 0.5 * (sqrt(t / head) if t < head else pow((1.0 - t) / (1.0 - head), 0.85)); var tg := (path[maxi(i - 1, 0)] - path[mini(i + 1, n - 1)]).normalized().orthogonal(); var o := side * minf(1.0, 0.35 + t) + wob * t * sin(t * 9.0 - ph)
+		var c := path[i] + tg * o + off; l.append(c + tg * h); r.append(c - tg * h)
 	band(l, r, slot, false)
 
 ## A straight-cut ray: four corners, like a shape cut with a knife. k = where it is widest.
@@ -157,25 +176,43 @@ static func both(ps: Array, q: PackedVector2Array) -> Array:
 	for p in ps: r.append_array(Geometry2D.intersect_polygons(p, q))
 	return r
 
-## A drawn cloud. lobes = [Vector3(x, y, r)], bites = circles that eat it away. Three flat tones, a broken ink edge on the shadow side.
-func puff(lobes: Array, bites := [], ink := 0.22, light := Vector2(-0.45, 0.75), tones := [SHADE, MID, LIGHT]) -> void:
-	var cs := []
-	for l: Vector3 in lobes: if l.z > 0.05: cs.append(circle(Vector2(l.x, l.y), l.z, 20 if l.z > 1.2 else 14, 0.05, l.x * 3.0 + l.y))
+## A drawn cloud. lobes = [Vector3(x, y, r)], bites = circles that eat it away.
+func puff(lobes: Array, bites := [], ink := 0.22, light := Vector2(-0.45, 0.75), tones := [SHADE, MID, LIGHT], hole := PackedVector2Array()) -> void:
+	var cs := []; var big := 0.0
+	for l: Vector3 in lobes:
+		if l.z > 0.05: cs.append(circle(Vector2(l.x, l.y), l.z, 22 if l.z > 1.2 else 14, 0.05, l.x * 3.0 + l.y)); big = maxf(big, l.z)
 	if cs.is_empty(): return
-	var body := union(cs)
+	var body := union(cs); var folds := []
+	for q: PackedVector2Array in body:                                   # where two lobes meet the hand pulls a short line inward
+		var n := q.size()
+		for i in n:
+			var d0 := q[i] - q[(i + n - 1) % n]; var d1 := q[(i + 1) % n] - q[i]
+			if d0.normalized().cross(d1.normalized()) < -0.35: folds.append([q[i], (d0.normalized() - d1.normalized()).normalized()])
 	for b: Vector3 in bites: if b.z > 0.05: body = cut(body, circle(Vector2(b.x, b.y), b.z, 18, 0.06, b.x))
+	if hole.size() > 2: body = cut(body, hole)
+	smoke(body, ink, big, light, tones, folds)
+
+## Colours any cloud outline in three flat tones: one long shadow edge under the whole mass, one hard rim on the light side, folds, ink below.
+func smoke(body: Array, ink: float, size: float, light := Vector2(-0.45, 0.75), tones := [SHADE, MID, LIGHT], folds := []) -> void:
 	if ink > 0.0:
 		for q in body:
-			if Geometry2D.is_polygon_clockwise(q): continue
-			grow(q, ink, INK, -light * ink * 0.9, Geometry2D.JOIN_ROUND)
+			if not Geometry2D.is_polygon_clockwise(q): grow(q, ink, INK, -light * ink * 0.9, Geometry2D.JOIN_ROUND)
 	for q in body: poly(q, tones[0])
-	for l: Vector3 in lobes:                                           # middle tone: each lobe again, moved to the light
-		if l.z <= 0.05: continue
-		for q in both(body, circle(Vector2(l.x, l.y) + light * l.z * 0.30, l.z * 0.93, 18)): poly(q, tones[1])
-	for l: Vector3 in lobes:
-		if l.z <= 0.7: continue
-		var c := Vector2(l.x, l.y) + light * l.z * 0.42; var hi := Geometry2D.clip_polygons(circle(c, l.z * 0.56, 16), circle(c - light * l.z * 0.34, l.z * 0.56, 16))
-		for h in hi: for q in both(body, h): poly(q, tones[2])
+	var lit := []; var away := []
+	for q: PackedVector2Array in body: lit.append(Transform2D(0.0, light * size * 0.34) * q); away.append(Transform2D(0.0, -light * size * 0.20) * q)
+	for q in body:                                                     # the lit part is the same outline, moved toward the light
+		for o in lit: for m in Geometry2D.intersect_polygons(q, o): poly(m, tones[1])
+	for f in folds:
+		var p: Vector2 = f[0]; var n: Vector2 = f[1]; var l := size * 0.62
+		for q in body:
+			if Geometry2D.is_point_in_polygon(p + n * 0.12 * size, q) and Geometry2D.is_point_in_polygon(p + n * l, q): wedge(p - n * 0.05 * size, p + n * l, size * 0.15, tones[0], 0.2, size * 0.10 * signf(n.x + 0.01), 0.0, 5); break
+	for q in body:                                                     # and the rim is what the outline leaves when it moves away from it
+		var left := [q]
+		for o in away:
+			var nx := []
+			for r in left: for m in Geometry2D.clip_polygons(r, o): if not Geometry2D.is_polygon_clockwise(m): nx.append(m)
+			left = nx
+		for m in left: poly(m, tones[2])
 
 # ---------------------------------------------------------------- the brass bolt
 ## A hexagon bolt seen from any side: head, slot, short thread. b = its rotation, s = head radius in u.

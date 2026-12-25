@@ -10,13 +10,13 @@ WIND = {
     "flugel":   dict(form=((640, .70, 1.4), (1500, .5, .35)), hp=330, lp=1500, order=2.4, bright=.55, att=.034, over=.05, scoop=-30, vib=20, noise=.075, level=1.0),
     "mute":     dict(form=((1650, .35, 2.8), (3300, .35, 1.6)), hp=1300, lp=4600, order=2.4, bright=.22, att=.016, over=.12, scoop=-26, vib=16, noise=.060, level=.9),
     "horn":     dict(form=((430, .70, 1.5), (900, .5, .5)), hp=190, lp=1050, order=2.1, bright=.80, att=.038, over=.08, scoop=-35, vib=8, noise=.035, level=1.0),
-    "tuba":     dict(form=((240, .70, 1.4), (620, .6, .7)), hp=70, lp=720, order=2.0, bright=1.1, att=.030, over=.20, scoop=-60, vib=7, noise=.050, level=1.1),
-    "bassoon":  dict(form=((470, .32, 3.4), (1180, .30, 1.3), (2100, .35, .6)), hp=240, lp=1900, order=1.8, bright=.12, att=.012, over=.22, scoop=-14, vib=12, noise=.030, level=1.0),
+    "tuba":     dict(form=((240, .70, 1.4), (620, .6, .7)), hp=70, lp=720, order=2.0, bright=1.1, att=.030, over=.20, scoop=-60, vib=7, noise=.050, level=1.1, ph=1.9),
+    "bassoon":  dict(form=((470, .32, 3.4), (1180, .30, 1.3), (2100, .35, .6)), hp=240, lp=1900, order=1.8, bright=.12, att=.012, over=.22, scoop=-14, vib=12, noise=.030, level=1.0, ph=1.3),
     "clarinet": dict(form=((900, .8, .6), (1900, .5, .5)), hp=160, lp=1900, order=2.0, bright=.40, att=.020, over=.05, scoop=-12, vib=5, noise=.035, level=1.0, odd=.22),
 }
 def horn_note(r, m, dur, vel, ins="trumpet", scoop=0.0, fall=0.0, vib=1.0, swell=0.0, legato=False, tune=None):
     """one player. dur = sounding seconds; scoop, fall in semitones; swell = extra pressure towards the end of a long note"""
-    w = WIND[ins]; f0 = hz(m); rel = .055 if not fall else .05; ft = min(.34, .10 + .045 * fall) if fall else 0; d = dur + ft + rel * 4; N = int(d * SR); t = np.arange(N) / SR
+    w = WIND[ins]; f0 = hz(m); rel = .055 if not fall else .05; ft = min(.34, .10 + .045 * fall) if fall else 0; d = dur + ft + rel * 4; N = int(round(d * SR)); t = np.arange(N) / SR
     k = np.arange(1, int(min(70, SR * .40 / f0)) + 1); f = f0 * k
     g = (f / w["hp"]) / np.sqrt(1 + (f / w["hp"]) ** 2) / (1 + (f / w["lp"]) ** w["order"])
     for c, wd, a in w["form"]: g = g * (1 + a * np.exp(-.5 * (np.log2(f / c) / wd) ** 2))
@@ -25,13 +25,13 @@ def horn_note(r, m, dur, vel, ins="trumpet", scoop=0.0, fall=0.0, vib=1.0, swell
     att = w["att"] * r.uniform(.85, 1.2) * (1.3 - .35 * vel) * (.6 if legato else 1)
     p = np.clip(t / att, 0, 1) ** 1.4 * (1 + w["over"] * np.exp(-((t - att * 1.8) / (att * 1.6)) ** 2) - .16 * (1 - np.exp(-t / .16)))
     if dur > .5: p *= 1 + (swell + .06) * np.clip((t - .25) / max(.2, dur - .25), 0, 1)
-    p *= 1 + .035 * drift(r, N, 11); e = dur
+    p *= 1 + .040 * drift(r, N, 9) + .045 * drift(r, N, 38) * (.45 + np.exp(-t / .07)); e = dur      # breath never stands still, least of all in the first moments
     if fall: p *= np.where(t > e, np.maximum(0, 1 - (t - e) / ft) ** .8 * .85 + .15 * np.exp(-(t - e) / .06), 1); e += ft
     p *= np.where(t > e, np.exp(-(t - e) / rel), 1) * vel
-    cents = (w["scoop"] * r.uniform(.5, 1.4) * (0.25 if legato else 1) - 100 * scoop) * np.exp(-t / (.016 if not scoop else .045)) + (r.normal(0, 3.5) if tune is None else tune) + 2.5 * drift(r, N, 5)
+    cents = (w["scoop"] * r.uniform(.5, 1.4) * (0.25 if legato else 1) - 100 * scoop) * np.exp(-t / (.016 if not scoop else .045)) + (r.normal(0, 3.5) if tune is None else tune) + 3.2 * drift(r, N, 5) + 5 * drift(r, N, 30) * np.exp(-t / .05)
     cents += vib * w["vib"] * np.clip((t - .24) / .22, 0, 1) * np.sin(2 * np.pi * r.uniform(4.9, 5.7) * t + r.uniform(0, 6)) * (dur > .38)
     if fall: cents -= 100 * fall * np.clip((t - dur) / ft, 0, 1) ** 1.5
-    y = blown(f0 * 2 ** (cents / 1200), p, g, np.pi / 2 + r.uniform(-.5, .5, len(k)), w["bright"] * f0 / 440)
+    y = blown(f0 * 2 ** (cents / 1200), p, g, np.pi / 2 + r.uniform(-1, 1, len(k)) * w.get("ph", .7), w["bright"] * f0 / 440)
     c = w["form"][0][0]; br = noise(r, d) * (np.exp(-(t / .018) ** 2) * 1.6 + .22) * p
     y += w["noise"] * 4 * svf(br, c * 1.6, .9, "bp")
     return y * .30 * w["level"]
@@ -72,7 +72,7 @@ def _slew(s, up, dn):
 # ================================================================ strings
 def bass_note(r, m, dur, vel, style="finger", slide=0.0):
     """electric bass: a real plucked-string loop, then the pickup. style finger, slap, pop, ghost"""
-    f = hz(m); d = dur + .10; N = int(d * SR); t = np.arange(N) / SR; T = SR / f
+    f = hz(m); d = dur + .10; N = int(round(d * SR)); t = np.arange(N) / SR; T = SR / f
     hard = style in ("slap", "pop"); nb = int(T * (.9 if hard else 1.0)); ex = r.standard_normal(nb) * np.hanning(nb) ** .4
     ex = filt(ex, ("lp", (6500 if hard else 1500 + 1900 * vel)), ("hp", 40)); pos = int(T * (.09 if hard else .21)); x = np.zeros(N); x[:nb] = ex; x[pos:pos + nb] -= ex * .92 if pos + nb <= N else 0
     loss = np.where(t < dur, (.9972 if style != "ghost" else .90), .90); b = {"finger": .50, "slap": .80, "pop": .86, "ghost": .34}[style]
@@ -86,7 +86,7 @@ def bass_note(r, m, dur, vel, style="finger", slide=0.0):
     return fade(y, 0, .015) * vel * .5
 def guitar_chick(r, notes, dur, vel, mute=.93, up=False):
     """scratchy rhythm guitar: a strum across the strings, hand resting on them"""
-    d = dur + .06; N = int(d * SR); y = np.zeros(N); t = np.arange(N) / SR; seq = notes[::-1] if up else notes
+    d = dur + .06; N = int(round(d * SR)); y = np.zeros(N); t = np.arange(N) / SR; seq = notes[::-1] if up else notes
     for i, m in enumerate(seq):
         f = hz(m); nb = int(.0035 * SR); x = np.zeros(N); at = int((i * .0032 + r.uniform(0, .0008)) * SR); x[at:at + nb] = filt(r.standard_normal(nb), ("lp", 5200)) * np.hanning(nb)
         y += string(x, f * 2 ** (r.normal(0, 2) / 1200), np.where(t < dur, mute, .80), .74)

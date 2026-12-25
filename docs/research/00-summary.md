@@ -61,4 +61,5 @@ Checked 2026-12-25. This is the short version of files 01 to 07. If a number her
 - All [INFERENCE] numbers are starting values. No one has played them.
 - Vertical KO percents are probably 10-15% too high in our simulation. [03.14]
 - The look is proven on rough test dummies only. A human face, hair and cloth in 3D are untested. [06.12]
-- Exact shake sizes, hit-mark timing and Xrd threshold values were not found in any text. They need frame-by-frame viewing of the videos.
+- Exact shake sizes and hit-mark timing were not found in any text. They need frame-by-frame viewing of the videos. The Xrd shade threshold is now known: 90 degrees, shifted per vertex. [05.2.3] [CORRECTED]
+- How much of all this was really opened, and how much is search text: see `RESEARCH_AUDIT.md`.

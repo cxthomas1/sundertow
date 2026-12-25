@@ -310,7 +310,7 @@ He now says he should never have been the one entering all values. [READ 135 06:
 
 **Developers are the wrong yardstick.** They are too good at their own game. He plays with one hand, or with less health, and makes it easier than feels right. [READ 256 00:57] [READ 256 01:15] [READ 256 01:43] A newcomer is only new once. [READ 256 01:15]
 
-**Watch, do not ask.** With children as testers he stood back and watched their reactions. [READ 248 00:44] He stopped because of secrecy and care for children's privacy. [READ 248 01:08]
+**Watch, do not ask.** With children as testers he stood back and watched their reactions. [READ 248 00:44] He stopped because teams want more secrecy and because of concern for children's well-being. [READ 248 01:08] [CORRECTED: the subtitles say well-being, not privacy]
 
 **CPU players** must not be perfect. In Ultimate they have a reaction delay and prefer attacking, because perfect defence is no fun. [READ 221 03:31] [READ 221 04:14]
 

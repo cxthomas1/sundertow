@@ -63,6 +63,8 @@ MultiVersus had to add such a rule after release, once players had found the loo
 
 **Why.** A prototype may be broken everywhere except in the one thing it asks about.
 
+**Smallest interaction, not smallest product.** Mark Barrett (ex PopCap) warns that "minimum viable product" makes people build a small version of the thing. Aim every step at the **behaviour** you want from the player. Also ask which action happens most: in Pac-Man it is moving, not eating. His own test: a clickable mock-up from found pictures in about nine days, a few weeks of code by a friend, an anonymous form, then five half-hour sessions with the right audience. About a month in all. [READ: BARRETT] [CORRECTED: added by the audit] For us the most frequent action is moving, so P1 comes first.
+
 **What goes wrong without it.** Sakurai: what you most want to avoid is changing course because the game is not fun. [READ SUB 029, 01:10] And a design document tends to defend the maker's work instead of the player's experience. [READ SUB 021, 00:20]
 
 **What we do: five grey builds, one question each.** [INFERENCE]
@@ -149,6 +151,14 @@ A "tissue" or "Kleenex" tester is used once: a person who has never seen the gam
 
 Valve's rule: a design is a guess, a playtest is the experiment that checks it. Watching comes first, because what people do matters more than what they say. Weak points of watching: the watcher influences the player and must interpret. Weak points of questions in a group: people copy each other and do not know why they did things. Valve also separates playtesting from bug hunting and from balancing. [EXTRACT: https://cdn.cloudflare.steamstatic.com/apps/valve/2009/GDC2009_ValvesApproachToPlaytesting.pdf] For Half-Life 2 the loop was: build about 15 rough minutes, playtest, let the test set next week's work. [EXTRACT: https://cdn.cloudflare.steamstatic.com/apps/valve/2006/GDC2006_HL2DesignProcess.pdf]
 
+**What three teams did** [CORRECTED: added by the audit, talks read as transcripts, the last two in passages]
+
+| Team | Method | For us |
+|---|---|---|
+| **De Jongh** (GDC 2017) | Test where the game will really be played. Say only "it is not finished", explain nothing. Use a mix of people. Fix one-minute faults between two testers. Always test the whole experience, with every new feature. [READ: DEJONGH] | Two people, one couch, own pads. This argues against "one question per build". So grey builds ask one question, and every later test is a full match |
+| **Naughty Dog**, Uncharted 3 | 21 tests in the last six months, ten new people each, headphones, screens between seats, no help at all. A table of deaths per section marks hard spots in red. Pressing jump without reaching a ledge was logged and drawn as red balls in the level, so artists saw which ledges lied. Built in a few hours. [READ: LEMARCHAND] | Log every **whiffed ledge grab and whiffed attack** with its position, draw the dots over the stage [INFERENCE] |
+| **Santa Monica**, God of War | Two kinds: long unguided play finds the pain, one-to-one sessions find the cause. Their example: somebody says "the combat isn't fun", and the real fault is the camera sensitivity. 20 people per big test, and 4 of 20 naming one enemy was enough to look at it. The calendar moved, but a confirmed test always took place, even with a broken build. [READ: GOW] | A complaint is a place to look, never a diagnosis |
+
 **Thinking aloud.** Good for menus and first steps. During a fight it disturbs play and pulls people out of the game. [EXTRACT: https://gur.ucsc.edu/testing-methods , https://igi-global.com/article/playing-aloud/296705] The usual way round it is to play first and comment on the recording afterwards. **We:** talk aloud in menus, silence in the fight, comments on the replay.
 
 **Two friends on a couch talk by themselves.** In paired tests people speak to each other instead of to the tester, which gives natural comments. The method has also been suggested for testing with children. [EXTRACT: https://arxiv.org/pdf/1009.5918 , https://homes.cs.aau.dk/~dubois/papers/p443-als.pdf] One comparison found that single testers reveal more problems and pairs explain them better. [EXTRACT: https://arxiv.org/pdf/1009.5918] For groups, recruit real friends if the game is for friends, but have them answer questions separately, since friends copy answers. [EXTRACT: https://gamesuserresearch.com/run-a-multi-seat-playtest/]
@@ -170,11 +180,12 @@ About rematches: Respawn noticed its team shouting, laughing and staying late fo
 
 ### 5.4 Asking
 
-- **Do not lead.** "Was the tutorial confusing?" gives a yes. "What does this meter do?" shows whether they know. [EXTRACT: https://gamesuserresearch.com/run-a-multi-seat-playtest/ and neighbouring pages] If they ask you something, answer "What do you think?" [EXTRACT: https://schellgames.com/blog/the-definitive-guide-to-playtest-questions-for-video-game-playtesters]
+- **Do not lead.** "Was the tutorial confusing?" gives a yes. "What does this meter do?" shows whether they know. [EXTRACT: https://gamesuserresearch.com/run-a-multi-seat-playtest/ and neighbouring pages] If they ask you something, answer "What do you think?" [EXTRACT, not found again in a second search: https://schellgames.com/blog/the-definitive-guide-to-playtest-questions-for-video-game-playtesters] [CORRECTED: treat as unconfirmed]
 - Ask only what the person can know. [EXTRACT: https://wireframe.raspberrypi.com/articles/how-to-write-a-playtest-survey]
 - Ask for a moment, not an opinion. "Tell me about the last KO" beats "Did you like the KOs?" [INFERENCE]
 - Trust the complaint, test the cure yourself. "The jump is too high" may mean the fall is too slow. [INFERENCE]
 - One recorded match is worth more than ten answers. Our builds save every match by themselves.
+- **The studios disagree about question sheets.** Adriaan de Jongh (Hidden Folks): "No surveys, no questionnaires ever", because people name the wrong cause. Numbers say what happened, not why. Best from a distance: a recording of play with the player's voice. [READ: DEJONGH] Naughty Dog and the God of War team do use them, but next to video and numbers. For Naughty Dog the sheets mainly show whether opinion rises from test to test. [READ: LEMARCHAND, GOW] **We:** watch first, ask our few questions after, and never change the game on an answer alone.
 
 ### 5.5 The first ten minutes
 
@@ -226,6 +237,24 @@ Sirlin splits it in two. **Viable options:** many choices stay good even in expe
 | **Fornace, Rivals** | Moves first, look second. He holds on to a fighter's weakness, because softening it makes all fighters alike. [EXTRACT: https://www.gamedeveloper.com/design/a-i-super-smash-bros-i--inspired-design-designed-backwards] |
 
 **Where they disagree:** Sirlin trusts experts over numbers, Riot uses both. For us neither works alone. We have no experts, and our numbers come from bots. So: numbers find suspects, the yomi table and the replay explain them, the client confirms.
+
+### 6.2b The play-share check: who will everybody pick? [CORRECTED: added by the audit]
+
+Alex Jaffe worked on data for PlayStation All-Stars, a platform fighter. His point: win rates, tier lists and play rates tell different stories, and an average matchup misleads, because you never meet an average opponent. [READ: JAFFE]
+
+1. Take the matchup grid (who beats whom, how often).
+2. Treat picking a fighter as rock-paper-scissors and solve it. Allow nearly perfect play, because perfect play gives nonsense.
+3. For each fighter you get the **lowest and highest share** of picks in a strong, stable community.
+
+| Result | Means | Real case |
+|---|---|---|
+| Highest share is 0% | Nobody can win with them | Link, Young Link and Yoshi in Melee, on a chart made by players |
+| Highest share is huge | Everybody *could* play only this one, nothing stops it | Fox, Falco, Marth, Samus in Melee |
+| Lowest share is high | Everybody *must* play this one | Meta Knight in Brawl, at least 55%. Sackboy, about half |
+
+Sackboy had only the third best average (5.7 of 10). In high-skill play he went from 18% of picks to 25% to over 40% in three weeks, while his win rate did not move. [READ: JAFFE]
+
+**We do:** run this on the bot grid in 12.1 after every balance change. With four fighters, flag anyone whose lowest share is above 40% or whose highest is under 10%. Those limits are our guess, and bot matchups are not human matchups. The script is not written yet. [INFERENCE]
 
 ### 6.3 Six traps in win rates
 
@@ -564,6 +593,8 @@ I did not edit other files.
 ## 16. Sources
 
 **Read:** Sakurai episodes 017, 021, 029, 041, 046, 048, 060, 082, 085, 087, 129, 136, 141, 173, 189, 195, 197, 202, 208, 218, 219, 220, 221, 223, 231, 242, 247, 248, 256 (subtitles, link in section 0), and passages of 133, 135 and 160. W3C WCAG: three-flashes page, flash definition, use-of-color page. Godot docs: command line, movie maker, debugging tools. GGPO developer guide. READMEs of slippi-ai, libmelee and FightingICE (the last two gave little).
+
+**Read by the audit, 2026-12-25** (machine transcripts of GDC talks, not watched): DEJONGH https://raw.githubusercontent.com/dklassic/GDC-transcript/HEAD/static/src/transcript/6EUeYu0aPn4.txt (nearly all), JAFFE https://raw.githubusercontent.com/dklassic/GDC-transcript/HEAD/static/src/transcript/miu3ldl-nY4.txt (all, given at the eSports Summit 2015), BARRETT https://raw.githubusercontent.com/dklassic/GDC-transcript/HEAD/static/src/transcript/sYWkiv1hTPM.txt (all), LEMARCHAND https://raw.githubusercontent.com/dklassic/GDC-transcript/HEAD/static/src/transcript/TW7T9s1nYiU.txt (playtest passages), GOW https://raw.githubusercontent.com/dklassic/GDC-transcript/HEAD/static/src/transcript/Zr4u5Kf_CT4.txt (passages).
 
 **Extract only:** every other link in this file.
 

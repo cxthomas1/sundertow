@@ -6,6 +6,8 @@ Research notes for building. Date: 2026-12-25.
 
 **What was and was not checked.** Direct page access was blocked in this session (Godot docs, ggxrd.com, Game Developer, Epic's forum all failed), so every `[SOURCED]` claim comes from search-engine excerpts and summaries of the linked page, not from reading the whole page. No video was watched. Confirm a sourced number on the page before quoting it in public.
 
+**[CORRECTED] Audit, 2026-12-25.** Two of the main sources have now been read in full as transcripts, not as excerpts: the Guilty Gear Xrd art talk and the Hi-Fi Rush toon rendering talk. See section 2.3. Everything else in this file is still excerpt only.
+
 **Marks**
 - `[SOURCED: key]` = the linked page says this, as seen in search excerpts. Keys are in section 11.
 - `[KNOWLEDGE]` = background knowledge, not checked.
@@ -76,7 +78,7 @@ Research notes for building. Date: 2026-12-25.
 | Dragon Ball FighterZ | Measured: camera, UI and background at 60 fps, characters at about 10-20 poses a second [SOURCED: GN-DBFZ]. Uses limited animation because more frames would look more 3D [SOURCED: GAMESTAR] | Upper and lower limit for our hold lengths |
 | Guilty Gear Strive | A system to override shading on single body parts and weapons, even when physically wrong [SOURCED: UE-STRIVE] | Per-part light override for ultimates and win poses |
 | Orbitals (2026, sci-fi retro anime) | Moving cel parts and effects stepped at about 12 fps, some at 6. Bloom masked so the glowing surface stays cel-shaded and the glow surrounds it. Film grain, halation, slight chromatic aberration as last pass [SOURCED: UE-ORB] | Closest match to our theme. Study it so we do **not** look like it |
-| Hi-Fi Rush | Simple two-tone lit/shade from one key light. Comic shader: halftone dots in light, hatching in shade. Coloured shadows by zone, not black. Whole world is toon, 60 fps [SOURCED: HFR-80, HFR-NOTES] | Shadow colour set per stage zone |
+| Hi-Fi Rush | Simple two-tone lit/shade from a key light (two key lights were needed in the end [CORRECTED]). Comic shader: halftone dots in light, hatching in shade. Coloured shadows by zone, not black. Whole world is toon, 60 fps [SOURCED: HFR-80, HFR-NOTES] | Shadow colour set per stage zone |
 | Skullgirls | About 5 greys drawn as a shading layer over line art, merged with colour by a shader because plain grey "looks muddy". Shading is done by clean-up artists, not animators [SOURCED: SG-CLEAN]. Palettes give each area a colour range and allow cool highlights with warm shadows [SOURCED: SG-PAL] | Proof that shadow colour must be a ramp, not grey multiply |
 | Ori 2 | Close to 30,000 hand-painted light-direction maps. Six directions per asset, combined into a pseudo normal map. Scripted versions looked artificial [SOURCED: ORI-INV, ORI-TG] | Our baked normals need hand correction, not only a generator |
 | Dead Cells | 3D models rendered to 2D sprites to avoid redrawing [SOURCED: DC-GD] | Fallback pipeline if 2D parts fail |
@@ -91,6 +93,27 @@ Research notes for building. Date: 2026-12-25.
 | Sakurai | Draw the light, not the object [SOURCED: SAK-NL]. One search summary also credits him with raising highlight contrast on dark figures; a second search did not find that in the article, so treat it as unconfirmed. Flashy effects must not outshine the characters [SOURCED: SAK-GN] | Dark villains need bright highlights |
 | Smash Ultimate | Crisp shading reads better when zoomed out; lighting adapts to camera distance [SOURCED in note 01: https://www.famitsu.com/news/201909/09182823.html] | Zoom-dependent line and light settings |
 | TV anime paint | Standard set: base, highlight, shadow 1, shadow 2, plus a near-black shadow for eyes and heavy lines [SOURCED: BONE-X] | Exactly our band count |
+
+### 2.3 Two talks read in full [CORRECTED: added by the audit]
+
+**Guilty Gear Xrd** (Junya Motomura, GDC 2015). [READ: XRD-TALK]
+
+Confirmed as written in 2.1: lit or not with nothing between, base x tint texture, own light per fighter, no self-shadowing, edited normals with Gator, no normal maps, about 40,000 triangles, one vertex colour channel for the shade threshold and three for the outline, inverted hull, inner lines as straight beams, no interpolation, no simulation, mesh deformed on every key.
+
+New, and useful for us:
+- **The base threshold is 90 degrees** between surface and light, shifted per vertex. That is the number file 00 called "not found". Per-fighter values were not given.
+- **The outline shell uses its own, automatically computed normals,** separate from the hand-edited shading normals. If we edit normals, keep both sets, or the outline tears.
+- **The light set is the same on every stage.** They did not want a move to look different from stage to stage. Backgrounds are pre-baked. So our stage tint and rim must never move the main shadow edge.
+- **Shadow colour tells the material.** Less solid means lighter shade, tinted by what is inside: skin goes red.
+- Three textures per fighter, one 2K and two 1K. Highlights reuse base and tint colour. The threshold also hand-paints the shadows that self-shadowing would have made.
+- Shapes that change a lot, such as Milia's hair and Zato's shadow, are several meshes switched in turn. Jump smoke is a new mesh for every frame.
+
+**Hi-Fi Rush** (Kosuke Tanaka and Takashi Komada, GDC 2024). [READ: HFR-TALK]
+
+- **Faces do not use vertex normals.** Three reasons: no smooth curve, the shadow breaks when the face moves, artists cannot steer it. Instead: turn a light around the head in 5-degree steps, bake 36 shadow pictures, retouch them by hand, merge them into **one threshold texture**. In the game, the horizontal angle between head and light decides which part is lit, mirrored for the other side. Method first shown by miHoYo in 2018. **Best candidate for our faces.** [INFERENCE]
+- **Soft falloff is what looks like a 3D engine.** Light fades in cut-out steps, dots or lines instead.
+- Shadow colours come from hand-painted colour volumes placed in the level. Character light and stage light are two separate systems.
+- The player and giant bosses each get their own shadow-only light. The other characters get soft capsule shadows, which would look wrong in a realistic game but pass in this style.
 
 ---
 
@@ -522,10 +545,12 @@ Per move, the data file may override `key_dir` for single poses (ultimate, victo
 
 ## 11. Sources
 
-All seen as search excerpts only.
+All seen as search excerpts only, except XRD-TALK and HFR-TALK.
 
 | Key | Page |
 |---|---|
+| XRD-TALK | https://raw.githubusercontent.com/dklassic/GDC-transcript/HEAD/static/src/transcript/yhGjCzxJV3E.txt (machine transcript of the GDC talk, **read in full**) |
+| HFR-TALK | https://raw.githubusercontent.com/dklassic/GDC-transcript/HEAD/static/src/transcript/gdBACyIOCtc.txt (machine transcript of the GDC talk, **read in full**) |
 | GG-PDF | https://www.ggxrd.com/Motomura_Junya_GuiltyGearXrd.pdf (GDC 2015 handout; talk: https://gdcvault.com/play/1022031/GuiltyGearXrd-s-Art-Style-The) |
 | 4G-A | https://www.4gamer.net/games/216/G021678/20140703095/ (page 2: .../index_2.html) |
 | 4G-B | https://www.4gamer.net/games/216/G021678/20140714079/ |
@@ -586,10 +611,10 @@ All seen as search excerpts only.
 | Not verified | What would settle it |
 |---|---|
 | Whether both shaders compile and look the same in Godot | First job in Stage 2: load them in a test scene and compare with the picture above |
-| Xrd's exact threshold, outline and hold values, poses per second | The GDC handout, and the talk video https://www.youtube.com/watch?v=yhGjCzxJV3E |
+| Xrd's outline and hold values, poses per second. Threshold **settled**: 90 degrees plus a per-vertex offset (2.3) [CORRECTED] | The GDC handout |
 | What the ILM green channel does | Conflicting community notes; the handout or the 4Gamer pages in full |
 | Skullgirls' blend formula and in-game lighting | Full blog posts, comments, or a developer talk |
-| Hi-Fi Rush rim, outline and face shadow | GDC Vault video or slides |
+| Hi-Fi Rush rim and outline. Face shadow **settled** (2.3) [CORRECTED] | GDC bonus slides |
 | Rivals of Aether 2 shading | No breakdown found. Developer posts or in-game captures |
 | Rayman Legends, Hades and Gainax details | Only thin excerpts. Artist talks or art books |
 | Whether issue 70517 (flipped normals) is fixed | **Settled**: closed, milestone 4.0 [CORRECTED] |

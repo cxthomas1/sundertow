@@ -123,30 +123,50 @@ static func _clean_move(mid: String, src: Dictionary) -> Dictionary:
 		_clean_hitbox(h, i); i += 1
 		m.first_hit = h.frames[0] if m.first_hit == 0 else mini(m.first_hit, h.frames[0])
 		m.last_hit = maxi(m.last_hit, h.frames[1])
-	if m.has("land_hit"): _clean_hitbox(m.land_hit, 0)
+	if m.has("land_hit"): _clean_hitbox(m.land_hit, 0); m.land_hit.prev = -1
 	if m.has("autocancel"): m.autocancel = _ints(m.autocancel)
 	if m.get("invuln") != null: m.invuln = _ints(m.invuln)
 	else: m.erase("invuln")
 	m.motion = m.get("motion", [])
-	for q: Dictionary in m.motion: q.frames = _ints(q.frames)
+	m.hold_at = 0
+	for q: Dictionary in m.motion: q.frames = _ints(q.frames); m.hold_at = maxi(m.hold_at, q.frames[1])     # "until_land" waits on the last motion frame
+	_link_boxes(m.hitboxes)
+	if not m.hitboxes.is_empty(): m.swing_at = m.hitboxes[0].offset2
+	elif m.has("grab"): m.swing_at = vec(m.grab.offset)
+	# first frame on which this move may catch a ledge, 0 = never
+	m.ledge_from = int(m.get("ledge_from", (m.motion[0].frames[0] + 5 if m.special_fall and not m.motion.is_empty() else 0)))
+	if m.has("big"):
+		m.big.reach = float(m.big.get("reach", 1.6)); m.big.radius = float(m.big.get("radius", 5.0))
+		m.big.windup = vec(m.big.get("windup", [-6, 7]))
+	if m.has("hurtboxes"):
+		for w: Dictionary in m.hurtboxes: w.frames = _ints(w.frames); w.boxes = _capsules(w.boxes)
 	if m.has("charge"):
 		m.charge.frame = int(m.charge.frame); m.charge.max = int(m.charge.max); m.charge.hold = int(m.charge.hold)
 	if m.has("grab"): m.grab.frames = _ints(m.grab.frames); m.grab.offset = vec(m.grab.offset)
 	if m.has("pummel"): m.pummel.frame = int(m.pummel.frame)
-	if m.has("throw"): m["throw"].release = int(m["throw"].release)
+	if m.has("throw"): m["throw"].release = int(m["throw"].release); _clean_hit(m["throw"])
 	if m.has("spawn"): m.spawn.frame = int(m.spawn.frame); m.spawn.offset = vec(m.spawn.offset); _clean_hit(m.spawn)
 	if m.has("cancel"): m.cancel.from = int(m.cancel.get("from", 0))
 	if m.has("armor") and m.armor != null: m.armor.frames = _ints(m.armor.frames)
 	if m.has("ultimate"):
 		for k in ["startup", "freeze", "lock", "impact", "length", "aim_frames"]:
 			if m.ultimate.has(k): m.ultimate[k] = int(m.ultimate[k])
+	if m.has("stomp"): _clean_hit(m.stomp)
 	return m
+
+## A box that starts right after another one of its group is swept from there, so an arc has no holes.
+static func _link_boxes(hs: Array) -> void:
+	for h: Dictionary in hs:
+		h.prev = -1
+		for o: Dictionary in hs:
+			if o.id != h.id and o.group == h.group and o.frames[1] == h.frames[0] - 1: h.prev = o.id
 
 static func _clean_hitbox(h: Dictionary, i: int) -> void:
 	h.id = i
 	h.frames = _ints(h.frames)
 	h.offset = vec(h.offset)
 	h.offset2 = vec(h.get("offset2", h.offset))
+	if h.has("big"): h.big.offset = vec(h.big.offset); h.big.offset2 = vec(h.big.get("offset2", h.big.offset)); h.big.radius = float(h.big.radius)
 	h.group = int(h.get("group", 0))
 	_clean_hit(h)
 

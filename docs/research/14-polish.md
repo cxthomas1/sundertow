@@ -77,7 +77,9 @@ Values are in file 02 section 7. Sources add these points.
 | Shake must be adjusted to camera distance and field of view, or it feels wrong on some stages. In 3D the far background barely moves, so also think about the point the camera looks at. [READ: SUB 103] | The same shake looks huge in a tight view | Store shake as a share of screen height and convert. Move the look-at point with the camera |
 | Player cursors over the heads hide themselves depending on distance and situation. [READ: SUB 254] | Always visible, they are "a real eyesore" | Tags show for 90 f at the start, after a respawn, when fighters overlap, and when a fighter is under 11% of the frame. Otherwise hidden. Option "always" |
 | If nobody in the team gets motion sick, the team cannot test for it. [READ: SUB 129] | Problems ship unnoticed | Measure instead: camera speed and acceleration limits in a log, and "camera motion: full / calm / still" as an option |
-| Known talks exist: Nesky's "50 Camera Mistakes" (GDC 2014), Keren's "Scroll Back" (GDC 2015), Eiserloh's "Juicing Your Cameras With Math" (GDC 2016). [EXTRACT: CAM-NESKY, CAM-KEREN, CAM-EISERLOH] The contents could not be read | - | Worth one hour for a person with YouTube. Do not cite details from them until then |
+| Known talks exist: Nesky's "50 Camera Mistakes" (GDC 2014), Keren's "Scroll Back" (GDC 2015), Eiserloh's "Juicing Your Cameras With Math" (GDC 2016). Nesky's could not be read. [EXTRACT: CAM-NESKY] The other two were read in part, see the next two rows [CORRECTED] | - | - |
+| **Shake grows faster than the hit.** Keep one "trauma" value from 0 to 1. Hits add to it, it falls at a steady rate, and shake = trauma squared or cubed. Then small, middle and big hits feel clearly different, and several in a row add up. Use smooth noise, not a random jump per frame: it also works in slow motion. Never move the real camera, add the shake on top. In 2D, sliding feels better than turning, and both together best. In 3D only turning, since sliding makes near things jump. [READ: CAM-EISERLOH-T, first half] | Linear shake lasts long and then stops suddenly | Our stage is seen side-on, so treat it as 2D: mostly sliding, a little turning. Test it, because our fighters are 3D [INFERENCE] |
+| **Several players.** Keren calls the Smash solution the best one: average the positions, smooth it, zoom out until everything important is in the frame. The average jumps when somebody dies or respawns. Zoom out as little as possible: being far away is uncomfortable and pulls players back together. [READ: CAM-KEREN-T, passages] | The picture jerks after every KO | Ease a fighter's weight in the average to zero after a KO and back in after the respawn [INFERENCE] |
 
 **Camera acceptance test [INFERENCE].** Run 20 CPU matches and log every tick. Pass if: no living fighter leaves the frame except in the off-screen zone; no direction change of the zoom more than twice a second; the fighter is never under 9% of frame height; no visible edge of the painted stage, with shake at maximum.
 
@@ -441,7 +443,7 @@ The order is [INFERENCE], supported by section 2: what is touched and seen in ev
 - A fan statement gives Celeste's late-jump window as 5 frames; the code says 0.1 s, so 6. [EXTRACT: GAMERANT] [READ: CELESTE-CODE] Our own 4 f stays.
 
 **Not found or not checked**
-- The full 30-item list of "The art of screenshake", and the content of the three camera talks.
+- The full 30-item list of "The art of screenshake", and Nesky's camera talk. [CORRECTED: the other two were read in part]
 - Two small rebuilds of the "screenshake" demo exist on GitHub, but this session has no access to them.
 - Any Team Cherry statement on Hollow Knight's feel. We only have reviewers.
 - Talks by fighting game studios on fighter select, results or menus. Riot's "Lessons from Building UI/UX in 2XKO" (GDC 2026) exists, content not available. [EXTRACT: 2XKO-GDC]
@@ -468,6 +470,8 @@ The order is [INFERENCE], supported by section 2: what is touched and seen in ev
 | GD-PADS | https://raw.githubusercontent.com/godotengine/godot-docs/master/tutorials/inputs/controllers_gamepads_joysticks.rst |
 | GD-NAV | https://raw.githubusercontent.com/godotengine/godot-docs/master/tutorials/ui/gui_navigation.rst |
 | GD-LAG | https://raw.githubusercontent.com/godotengine/godot-docs/master/tutorials/rendering/jitter_stutter.rst (part; the swapchain advice only as extract) |
+| CAM-EISERLOH-T | https://raw.githubusercontent.com/dklassic/GDC-transcript/HEAD/static/src/transcript/tu-Qe66AvtY.txt (machine transcript, first half read) |
+| CAM-KEREN-T | https://raw.githubusercontent.com/dklassic/GDC-transcript/HEAD/static/src/transcript/pdvCO97jOQk.txt (machine transcript, passages read) |
 
 **Search extract only**
 

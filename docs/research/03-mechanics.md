@@ -17,6 +17,8 @@ Research date: 2026-12-25. Unit: 1 u = one Smash game unit. All timings are at 6
 
 Short names: SW = ssbwiki.com, UFD = ultimateframedata.com, KH = kuroganehammer.com, DD = dragdown.wiki.
 
+**Audit, 2026-12-25: which formulas were seen in code.** The calculator file was opened and compared. These numbers in sections 1 to 6 match it exactly: knockback 1.4 / 18 / 200/(w+100), launch speed 0.03, decay 0.051, hitstun 0.4 x KB rounded down minus 1, tumble at 32 frames, crouch 0.85 (hitlag 0.67), hitlag 0.65 x damage + 6 with a cap of 30, electric 1.5, the hitlag table by player count, rage up to 1.1 between 35 and 150%, shieldstun 0.8 with 0.725 / 0.33 / 0.29 and + 2, nine staling slots with 0.3 of the effect on knockback, DI 0.17 rad, LSI 1.095 / 0.92. One thing this file lacks: the code never lets the hitstun value drop below 5 before it subtracts 1. **Limits:** this is a fan calculator, not Nintendo. **Not seen in any opened source:** the frame data, weights, speeds, dodge, ledge and shield health numbers in sections 5 to 10. They are search extracts of wikis.
+
 **If you only read one part, read section 11 (our rule set).** Sections 1-10 are the evidence.
 
 ---

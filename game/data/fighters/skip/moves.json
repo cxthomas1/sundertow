@@ -124,7 +124,39 @@
     "vx": 2.0
    }
   ],
-  "cancel_frame": 31
+  "cancel_frame": 31,
+  "hurtboxes": [
+   {
+    "frames": [
+     6,
+     16
+    ],
+    "boxes": [
+     {
+      "a": [
+       0,
+       4
+      ],
+      "b": [
+       -0.5,
+       9
+      ],
+      "r": 3.6
+     },
+     {
+      "a": [
+       -3.6,
+       10.8
+      ],
+      "b": [
+       -3.6,
+       10.8
+      ],
+      "r": 2.9
+     }
+    ]
+   }
+  ]
  },
  "f_tilt": {
   "total": 25,
@@ -146,7 +178,7 @@
     "effect": "blunt",
     "sfx": "hit_medium",
     "offset2": [
-     12.5,
+     11.2,
      8.5
     ]
    }
@@ -178,16 +210,52 @@
      9
     ],
     "offset": [
-     0,
-     20
+     -0.5,
+     12
     ],
-    "radius": 4.6,
+    "radius": 4.2,
     "damage": 5.5,
     "angle": 92,
     "bkb": 35,
     "kbg": 112,
     "effect": "blunt",
-    "sfx": "hit_light"
+    "sfx": "hit_light",
+    "offset2": [
+     -0.5,
+     17
+    ]
+   }
+  ],
+  "hurtboxes": [
+   {
+    "frames": [
+     7,
+     11
+    ],
+    "boxes": [
+     {
+      "a": [
+       0.5,
+       4
+      ],
+      "b": [
+       -1,
+       9.5
+      ],
+      "r": 3.6
+     },
+     {
+      "a": [
+       -5.2,
+       10.8
+      ],
+      "b": [
+       -5.2,
+       10.8
+      ],
+      "r": 2.9
+     }
+    ]
    }
   ]
  },
@@ -211,8 +279,40 @@
     "effect": "blunt",
     "sfx": "hit_light",
     "offset2": [
-     13,
-     2.2
+     10.8,
+     2.4
+    ]
+   }
+  ],
+  "hurtboxes": [
+   {
+    "frames": [
+     4,
+     11
+    ],
+    "boxes": [
+     {
+      "a": [
+       0,
+       4
+      ],
+      "b": [
+       -0.5,
+       9
+      ],
+      "r": 3.6
+     },
+     {
+      "a": [
+       -1.5,
+       10.6
+      ],
+      "b": [
+       -1.5,
+       10.6
+      ],
+      "r": 2.9
+     }
     ]
    }
   ]
@@ -229,7 +329,7 @@
      5,
      8
     ],
-    "radius": 5.0,
+    "radius": 4.8,
     "damage": 15,
     "angle": 361,
     "bkb": 30,
@@ -237,8 +337,8 @@
     "effect": "normal",
     "sfx": "hit_heavy",
     "offset2": [
-     15,
-     9.5
+     14.2,
+     11.5
     ],
     "tip": 1.0
    }
@@ -272,7 +372,18 @@
     "bkb": 35,
     "kbg": 97,
     "effect": "blunt",
-    "sfx": "hit_heavy"
+    "sfx": "hit_heavy",
+    "big": {
+     "offset": [
+      7,
+      10
+     ],
+     "offset2": [
+      12.5,
+      18.5
+     ],
+     "radius": 6.5
+    }
    },
    {
     "frames": [
@@ -289,7 +400,18 @@
     "bkb": 35,
     "kbg": 97,
     "effect": "blunt",
-    "sfx": "hit_heavy"
+    "sfx": "hit_heavy",
+    "big": {
+     "offset": [
+      -7,
+      24
+     ],
+     "offset2": [
+      5,
+      24
+     ],
+     "radius": 7.5
+    }
    }
   ],
   "charge": {
@@ -300,8 +422,74 @@
   },
   "big": {
    "part": "foot_n",
-   "reach": 1.6
-  }
+   "reach": 1.6,
+   "windup": [
+    -1,
+    4.5
+   ]
+  },
+  "hurtboxes": [
+   {
+    "frames": [
+     9,
+     11
+    ],
+    "boxes": [
+     {
+      "a": [
+       0.5,
+       4
+      ],
+      "b": [
+       -1,
+       9
+      ],
+      "r": 3.6
+     },
+     {
+      "a": [
+       -5,
+       10
+      ],
+      "b": [
+       -5,
+       10
+      ],
+      "r": 2.9
+     }
+    ]
+   },
+   {
+    "frames": [
+     12,
+     17
+    ],
+    "boxes": [
+     {
+      "a": [
+       0,
+       7
+      ],
+      "b": [
+       0,
+       12.5
+      ],
+      "r": 3.6
+     },
+     {
+      "a": [
+       2.2,
+       7.5
+      ],
+      "b": [
+       2.2,
+       7.5
+      ],
+      "r": 2.9
+     }
+    ]
+   }
+  ]
  },
  "d_smash": {
   "total": 40,
@@ -315,7 +503,7 @@
      4,
      3
     ],
-    "radius": 4.4,
+    "radius": 4.2,
     "damage": 10,
     "angle": 32,
     "bkb": 35,
@@ -323,7 +511,7 @@
     "effect": "blunt",
     "sfx": "hit_heavy",
     "offset2": [
-     13,
+     10.5,
      3
     ]
    },
@@ -336,7 +524,7 @@
      -4,
      3
     ],
-    "radius": 4.4,
+    "radius": 4.2,
     "damage": 9,
     "angle": 32,
     "bkb": 35,
@@ -344,9 +532,20 @@
     "effect": "blunt",
     "sfx": "hit_heavy",
     "offset2": [
-     -13,
-     3
-    ]
+     -9.5,
+     3.5
+    ],
+    "big": {
+     "offset": [
+      -4,
+      4
+     ],
+     "offset2": [
+      -11.5,
+      4
+     ],
+     "radius": 7
+    }
    }
   ],
   "charge": {
@@ -357,8 +556,74 @@
   },
   "big": {
    "part": "foot_n",
-   "reach": 1.6
-  }
+   "reach": 1.6,
+   "windup": [
+    3,
+    7.5
+   ]
+  },
+  "hurtboxes": [
+   {
+    "frames": [
+     6,
+     10
+    ],
+    "boxes": [
+     {
+      "a": [
+       0,
+       4
+      ],
+      "b": [
+       -0.5,
+       9
+      ],
+      "r": 3.6
+     },
+     {
+      "a": [
+       -2.6,
+       9.8
+      ],
+      "b": [
+       -2.6,
+       9.8
+      ],
+      "r": 2.9
+     }
+    ]
+   },
+   {
+    "frames": [
+     14,
+     19
+    ],
+    "boxes": [
+     {
+      "a": [
+       0.5,
+       4
+      ],
+      "b": [
+       1.5,
+       7.5
+      ],
+      "r": 3.6
+     },
+     {
+      "a": [
+       3.2,
+       8
+      ],
+      "b": [
+       3.2,
+       8
+      ],
+      "r": 2.9
+     }
+    ]
+   }
+  ]
  },
  "n_air": {
   "total": 38,
@@ -369,16 +634,20 @@
      7
     ],
     "offset": [
-     0,
+     -1.5,
      8
     ],
-    "radius": 7.2,
+    "radius": 5.8,
     "damage": 7,
     "angle": 361,
     "bkb": 25,
     "kbg": 90,
     "effect": "blunt",
-    "sfx": "hit_medium"
+    "sfx": "hit_medium",
+    "offset2": [
+     5,
+     6.5
+    ]
    },
    {
     "frames": [
@@ -493,13 +762,13 @@
    {
     "frames": [
      5,
-     8
+     6
     ],
     "offset": [
-     6,
-     17
+     4.5,
+     13.5
     ],
-    "radius": 4.4,
+    "radius": 4.0,
     "damage": 7,
     "angle": 80,
     "bkb": 15,
@@ -507,9 +776,32 @@
     "effect": "blunt",
     "sfx": "hit_medium",
     "offset2": [
-     -5,
+     7.2,
      18
-    ]
+    ],
+    "group": 0
+   },
+   {
+    "frames": [
+     7,
+     8
+    ],
+    "offset": [
+     0,
+     14.5
+    ],
+    "radius": 4.2,
+    "damage": 7,
+    "angle": 80,
+    "bkb": 15,
+    "kbg": 120,
+    "effect": "blunt",
+    "sfx": "hit_medium",
+    "offset2": [
+     -3,
+     20
+    ],
+    "group": 0
    }
   ],
   "air": true,
@@ -523,6 +815,38 @@
     23,
     29
    ]
+  ],
+  "hurtboxes": [
+   {
+    "frames": [
+     5,
+     10
+    ],
+    "boxes": [
+     {
+      "a": [
+       -2,
+       11.5
+      ],
+      "b": [
+       3,
+       12
+      ],
+      "r": 3.6
+     },
+     {
+      "a": [
+       -6.4,
+       11.3
+      ],
+      "b": [
+       -6.4,
+       11.3
+      ],
+      "r": 2.9
+     }
+    ]
+   }
   ]
  },
  "d_air": {
@@ -789,6 +1113,68 @@
   "invuln": [
    1,
    24
+  ],
+  "hurtboxes": [
+   {
+    "frames": [
+     14,
+     19
+    ],
+    "boxes": [
+     {
+      "a": [
+       0,
+       4
+      ],
+      "b": [
+       -0.5,
+       9
+      ],
+      "r": 3.6
+     },
+     {
+      "a": [
+       -3,
+       9.6
+      ],
+      "b": [
+       -3,
+       9.6
+      ],
+      "r": 2.9
+     }
+    ]
+   },
+   {
+    "frames": [
+     20,
+     27
+    ],
+    "boxes": [
+     {
+      "a": [
+       0.5,
+       4
+      ],
+      "b": [
+       1.5,
+       7.5
+      ],
+      "r": 3.6
+     },
+     {
+      "a": [
+       4.6,
+       7.6
+      ],
+      "b": [
+       4.6,
+       7.6
+      ],
+      "r": 2.9
+     }
+    ]
+   }
   ]
  },
  "ledge_attack": {
@@ -800,10 +1186,10 @@
      23
     ],
     "offset": [
-     9,
-     5
+     7.5,
+     4
     ],
-    "radius": 6,
+    "radius": 5.4,
     "damage": 7,
     "angle": 361,
     "bkb": 50,
@@ -815,6 +1201,38 @@
   "invuln": [
    1,
    22
+  ],
+  "hurtboxes": [
+   {
+    "frames": [
+     19,
+     26
+    ],
+    "boxes": [
+     {
+      "a": [
+       0,
+       4
+      ],
+      "b": [
+       -0.5,
+       9
+      ],
+      "r": 3.6
+     },
+     {
+      "a": [
+       -3.2,
+       10
+      ],
+      "b": [
+       -3.2,
+       10
+      ],
+      "r": 2.9
+     }
+    ]
+   }
   ]
  },
  "n_special": {
@@ -828,15 +1246,17 @@
     9,
     8
    ],
-   "vx": 2.6,
-   "vy": 0.55,
-   "gravity": 0.035,
+   "vx": 2.5,
+   "vy": 0.62,
+   "gravity": 0.036,
    "damage": 9,
    "angle": 361,
    "bkb": 35,
    "kbg": 75,
-   "radius": 5.2
-  }
+   "radius": 5.2,
+   "drag": 0.972
+  },
+  "air_uses": 1
  },
  "n_special_off": {
   "total": 26,
@@ -855,17 +1275,18 @@
      14
     ],
     "offset": [
-     5,
-     4
+     3.8,
+     3.6
     ],
     "radius": 5.4,
     "damage": 3.5,
-    "angle": 60,
-    "bkb": 38,
-    "kbg": 30,
+    "angle": 24,
+    "bkb": 62,
+    "kbg": 4,
     "effect": "blunt",
     "sfx": "hit_light",
-    "group": 0
+    "group": 0,
+    "hitlag": 0.6
    },
    {
     "frames": [
@@ -873,17 +1294,18 @@
      29
     ],
     "offset": [
-     5,
-     4
+     3.8,
+     3.6
     ],
     "radius": 5.6,
     "damage": 4.5,
-    "angle": 55,
-    "bkb": 42,
-    "kbg": 40,
+    "angle": 22,
+    "bkb": 78,
+    "kbg": 4,
     "effect": "blunt",
     "sfx": "hit_medium",
-    "group": 1
+    "group": 1,
+    "hitlag": 0.7
    },
    {
     "frames": [
@@ -891,10 +1313,10 @@
      46
     ],
     "offset": [
-     6,
-     5
+     4.4,
+     4.5
     ],
-    "radius": 6.4,
+    "radius": 6.2,
     "damage": 8,
     "angle": 42,
     "bkb": 45,
@@ -910,27 +1332,47 @@
      8,
      15
     ],
-    "vx": 1.7,
-    "vy": 0.7
+    "vx": 1.7
+   },
+   {
+    "frames": [
+     8,
+     8
+    ],
+    "vy": 0.95
    },
    {
     "frames": [
      23,
      30
     ],
-    "vx": 2.1,
-    "vy": 0.9
+    "vx": 2.1
+   },
+   {
+    "frames": [
+     23,
+     23
+    ],
+    "vy": 1.05
    },
    {
     "frames": [
      39,
      47
     ],
-    "vx": 2.5,
+    "vx": 2.5
+   },
+   {
+    "frames": [
+     39,
+     39
+    ],
     "vy": 1.2
    }
   ],
-  "air_total": 60
+  "air_total": 60,
+  "air_uses": 1,
+  "ledge_from": 16
  },
  "s_special_off": {
   "total": 38,
@@ -961,6 +1403,40 @@
     ],
     "vx": 2.6
    }
+  ],
+  "air_uses": 1,
+  "ledge_from": 14,
+  "hurtboxes": [
+   {
+    "frames": [
+     6,
+     18
+    ],
+    "boxes": [
+     {
+      "a": [
+       0,
+       4
+      ],
+      "b": [
+       -0.5,
+       9
+      ],
+      "r": 3.6
+     },
+     {
+      "a": [
+       -4,
+       9
+      ],
+      "b": [
+       -4,
+       9
+      ],
+      "r": 2.9
+     }
+    ]
+   }
   ]
  },
  "u_special": {
@@ -972,7 +1448,7 @@
      8
     ],
     "offset": [
-     3,
+     1.5,
      6
     ],
     "radius": 5.8,
@@ -989,7 +1465,7 @@
      20
     ],
     "offset": [
-     2,
+     1,
      14
     ],
     "radius": 5.4,
@@ -1010,6 +1486,13 @@
     "vx": 0.95,
     "vy": 3.7,
     "steer": 0.6
+   },
+   {
+    "frames": [
+     21,
+     21
+    ],
+    "vy": 1.2
    }
   ],
   "invuln": [
@@ -1028,7 +1511,7 @@
      30
     ],
     "offset": [
-     3,
+     5.5,
      8
     ],
     "radius": 5,
@@ -1049,7 +1532,8 @@
    "max_range": 110
   },
   "special_fall": true,
-  "landing_lag": 20
+  "landing_lag": 20,
+  "ledge_from": 12
  },
  "d_special": {
   "total": 52,
@@ -1108,7 +1592,8 @@
    "effect": "blunt",
    "sfx": "hit_heavy"
   },
-  "landing_lag": 22
+  "landing_lag": 22,
+  "ledge_from": 24
  },
  "d_special_off": {
   "total": 24,
@@ -1137,18 +1622,29 @@
   }
  },
  "ultimate": {
-  "total": 60,
+  "total": 168,
   "hitboxes": [],
   "ultimate": {
+   "name": "THE OTHER SHOE",
    "startup": 10,
-   "length": 190,
+   "freeze": 40,
    "aim_frames": 60,
+   "aim_speed": 1.7,
+   "lock": 111,
    "impact": 150,
+   "length": 194,
    "radius": 30,
-   "damage": 40,
-   "angle": 50,
-   "bkb": 60,
-   "kbg": 78
+   "height": 76
+  },
+  "float": true,
+  "stomp": {
+   "damage": 35,
+   "angle": 58,
+   "bkb": 62,
+   "kbg": 44,
+   "effect": "blunt",
+   "sfx": "hit_heavy",
+   "hitlag": 1.3
   }
  }
 }

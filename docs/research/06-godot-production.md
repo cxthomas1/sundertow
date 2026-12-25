@@ -178,7 +178,7 @@ Why 3D suits a code author:
 - I found no benchmark on AI-drawn SVG *characters* in poses. The weak score is from my test, not from literature.
 
 Shipped games that back the approach:
-- **Guilty Gear Xrd**: 3D models built specially for custom cel shaders; tiny errors in surface normals show as big blotches [SOURCED: https://www.ggxrd.com/Motomura_Junya_GuiltyGearXrd.pdf]. About 40k triangles per character, no normal maps, and key poses without interpolation [SOURCED: https://game.watch.impress.co.jp/docs/news/20150307_691725.html] [CORRECTED: the triangle count moved to this better source]. Full, smooth animation was tried and dropped because it looked more 3D (search extract of the talk). The model is flipped like a sprite when it turns [SOURCED, forum summary: https://www.neogaf.com/threads/guilty-gear-xrds-artstyle-gdc-talk.1026430/]. Roughly 500 bones, by one summary [SOURCED, second-hand: https://videohighlight.com/v/yhGjCzxJV3E]. Each pose is held for a chosen number of game frames [SOURCED, forum: https://polycount.com/discussion/comment/2107579]. Stage and camera stay at 60 fps.
+- **Guilty Gear Xrd**: 3D models built specially for custom cel shaders; tiny errors in surface normals show as big blotches [SOURCED: https://www.ggxrd.com/Motomura_Junya_GuiltyGearXrd.pdf]. About 40k triangles per character, no normal maps, and key poses without interpolation [SOURCED: https://game.watch.impress.co.jp/docs/news/20150307_691725.html] [CORRECTED: the triangle count moved to this better source]. Full, smooth animation was tried and dropped because it looked more 3D (search extract of the talk). The model is flipped like a sprite when it turns [SOURCED, forum summary: https://www.neogaf.com/threads/guilty-gear-xrds-artstyle-gdc-talk.1026430/]. Roughly 500 bones per character on average, said by the speaker himself [SOURCED, opened: https://raw.githubusercontent.com/dklassic/GDC-transcript/HEAD/static/src/transcript/yhGjCzxJV3E.txt] [CORRECTED: was second-hand]. Each pose is held for a chosen number of game frames [SOURCED, forum: https://polycount.com/discussion/comment/2107579]. Stage and camera stay at 60 fps.
 - **Dead Cells**: 3D models rendered to 2D sprites with paired normal maps, because redrawing every change by hand cost too much [SOURCED: https://www.jikguard.com/news/art-design-deep-dive-using-a-3d-pipeline-for-2d-animation-in-dead-cells]. This is our fallback 1.
 
 ### Recommended pipeline, step by step
@@ -434,6 +434,6 @@ With 4 cores, software rendering uses all of them [INFERENCE from llvmpipe's thr
 - HDR 2D in Compatibility: **settled**, listed as not supported in 4.8. [CORRECTED]
 - Whether the stencil outline preset and `Trail3D` work on Compatibility: test.
 - GPUParticles2D trails in Compatibility: test.
-- Outline, vertex-colour and per-character light details of Xrd: **mostly settled** by 4Gamer, see file 05 section 2.1. Exact threshold values: read the PDF at ggxrd.com. [CORRECTED]
+- Outline, vertex-colour and per-character light details of Xrd: **mostly settled** by 4Gamer, see file 05 section 2.1. The base threshold is 90 degrees, shifted per vertex (file 05 section 2.3). Values per fighter are still unknown. [CORRECTED]
 - Whether GitHub downloads work from this container: not tried, since the task said not to download.
 - Real performance on the user's PC: unknown hardware.

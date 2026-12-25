@@ -25,9 +25,9 @@ def room(x, wet_db, ir=ROOM):
 def vary(r, st_=1.0): return 2 ** (r.uniform(-st_, st_) / 12)
 def click(r, dec=.004, hp=1800, pk=3500, g=6, d=.08):
     return filt(noise(r, d) * env(d, .0002, dec), ("hp", hp), ("pk", pk, 1, g), ("lp", 15000))
-def thump(r, f0, f1, tau, dec, drive, d=None, a=.0006):
+def thump(r, f0, f1, tau, dec, drive, d=None, a=.0006, sag=0.0):
     """falling sine pushed into saturation: the overtones are what a small speaker can play"""
-    d = d or dec * 5; t = t_(d); return sat(sweep(f1 + (f0 - f1) * np.exp(-t / tau), .6) * env(d, a, dec), drive)
+    d = d or dec * 5; t = t_(d); return sat(sweep((f1 + (f0 - f1) * np.exp(-t / tau)) * (1 - sag * np.minimum(t / (dec * 3), 1)), .6) * env(d, a, dec), drive)
 def crunch(r, lo, hi, tau, dec, q=.9, slope=-3, d=None, hp=220):
     d = d or dec * 5; t = t_(d); return filt(svf(noise(r, d, slope) * env(d, .0004, dec), lo + (hi - lo) * np.exp(-t / tau), q), ("hp", hp))
 def grains(r, d, count, f_lo, f_hi, dec, skew=1.6):
@@ -43,13 +43,15 @@ SWEET = (FS6, B5, A5, E5)
 def impact(r, level, kind):
     p = (.06, .40, .76, 1.0)[level]; L = lambda a, b: lerp(a, b, p); v = vary(r, 1.0); D = L(.20, .62); t = t_(D)
     crack = click(r, L(.003, .0075), 1800, 3400 * v, 6, D)
-    f1 = L(138, 60) * v; body = thump(r, L(350, 310) * v, f1, L(.010, .021), L(.030, .088), L(7, 17), D)
+    f1 = L(138, 60) * v; body = thump(r, L(350, 310) * v, f1, L(.010, .021), L(.025, .064), L(8, 18), D, sag=.34)
+    meat = sat(svf(noise(r, D, -2) * env(D, .0005, L(.016, .042)), 380 * v + 500 * np.exp(-t / .015), .75, "bp") * 4, 8)      # skin and padding: low and rough, no pitch
     crn = crunch(r, L(1800, 1100), L(6800, 9600), L(.010, .028), L(.016, .060), .9, -3, D)
     knock = modes(r, D, (185 * v, 331 * v, 512 * v), (L(.022, .05), L(.016, .035), .012), (1, .7, .35))
     sweet = fm(D, SWEET[level], 1.414, L(1.5, 4), .03) * env(D, .001, L(.020, .085))
     sub = sweep(42 + 40 * np.exp(-t / .03)) * env(D, .003, .10)
     g = {"crack": L(-5, -2), "body": -7, "crunch": L(-6, 0), "knock": L(-11, -9), "sweet": L(-20, -14), "sub": lerp(-60, -15, max(0, (p - .45) / .55))}
     extra = []
+    if kind == "blunt": g.update(meat=L(-3, -1), crack=L(-3, 0), body=L(-7.5, -7), crunch=L(-5, 1), knock=L(-9, -8)); extra = [(modes(r, .12, (1160 * v, 1840 * v, 2730 * v), (L(.007, .014), L(.005, .010), .005), (1, .7, .5)), L(-9, -6), 0)]
     if kind == "slash":
         up = svf(noise(r, D) * env(D, .0008, L(.030, .085)), 3600 * v + 5200 * (1 - np.exp(-t / L(.03, .06))), 1.7, "bp")
         steel = modes(r, D, [L(1240, 890) * v * k for k in BAR], [L(.05, .17), L(.04, .12), .05, .03], (1, .8, .6, .4), .004)
@@ -73,14 +75,14 @@ def impact(r, level, kind):
         buzz = filt((saw(f, len(t)) + saw(f * 1.011, len(t), .3)) * np.sin(2 * np.pi * 1130 * t) * env(D, .0005, L(.035, .085)) * holes, ("hp", 500), ("lp", 10000))
         g.update(body=L(-10, -8), crunch=L(-12, -7), knock=-60, sweet=-60); extra = [(arc, 0, 0), (buzz, L(-7, -6), 0), (grains(r, D, int(L(10, 34)), 3500, 9000, .0012), -9, 0)]
     elif kind == "bite":
-        gap = L(.013, .024); teeth = lambda q: modes(r, .12, [f * v * q for f in (640, 1130, 1720, 2480, 3300)], (.013, .010, .008, .006, .004), (1, .9, .7, .5, .3)) + .5 * norm(click(r, .0025, 1500, 2600, 5, .12))
-        chew = grains(r, D, int(L(14, 60)), 700, 5200, L(.0035, .006), 1.3)
-        g.update(body=L(-9, -7), crunch=L(-13, -6), knock=L(-8, -6), sweet=-60, crack=L(-7, -4)); extra = [(teeth(1), L(-3, -1), 0), (teeth(.84), L(-3, -1), gap), (chew, L(-9, -4), gap)]
-    dry = lay(D, (crack, g["crack"], 0), (body, g["body"], 0), (crn, g["crunch"], 0), (knock, g["knock"], 0), (sweet, g["sweet"], 0), (sub, g["sub"], 0), *extra)
+        gap = L(.010, .019); teeth = lambda q: modes(r, .12, [f * v * q for f in (640, 1130, 1720, 2480, 3300)], (.013, .010, .008, .006, .004), (1, .9, .7, .5, .3)) + .5 * norm(click(r, .0025, 1500, 2600, 5, .12))
+        chew = grains(r, L(.085, .24), int(L(14, 60)), 700, 5200, L(.003, .005), 1.7)
+        g.update(body=L(-9, -7), crunch=L(-13, -6), knock=L(-8, -6), sweet=-60, crack=L(-7, -4)); extra = [(teeth(1), L(-3, -1), 0), (teeth(.84), L(-3, -1), gap), (chew, L(-10, -6), gap)]
+    dry = lay(D, (crack, g["crack"], 0), (body, g["body"], 0), (crn, g["crunch"], 0), (knock, g["knock"], 0), (meat, g.get("meat", -10), 0), (sweet, g["sweet"], 0), (sub, g["sub"], 0), *extra)
     if level == 3:   # KO power: a second, darker wall 38 ms behind and a longer tail
-        D2 = .9; o = lay(D2, (np.concatenate([dry, np.zeros(n(D2) - len(dry))]), 0, 0), (crunch(r, 500, 3600, .05, .13, .8, -4, .6, 120), -10, .038), (thump(r, 170, 48, .05, .15, 10, .7), -11, .030)); dry = o
+        D2 = .9; o = lay(D2, (np.concatenate([dry, np.zeros(n(D2) - len(dry))]), 0, 0), (crunch(r, 600, 4200, .05, .095, .8, -4, .5, 120), -11, .034), (thump(r, 170, 50, .05, .105, 11, .55), -12, .028)); dry = o
     dry = sat(filt(norm(dry), ("ls", 160, .7, L(0, -4)), ("pk", 900, .7, L(0, 3)), ("pk", 2600, .9, 2.5)), L(3, 9))
-    return room(dry, L(-30, -24) if level < 3 else -20, ROOM if level < 3 else HALL[:n(.9)] * np.linspace(1, 0, n(.9)))
+    return room(dry, L(-30, -24) if level < 3 else -22, ROOM if level < 3 else HALL[:n(.9)] * np.linspace(1, 0, n(.9)))
 
 # ------------------------------------------------------------------------------------------------ contact without damage
 def block(r, k):
@@ -105,7 +107,7 @@ def clash(r, k):
 # ------------------------------------------------------------------------------------------------ air
 def whoosh(r, p, peak=.14, rise=2.0, tone=0.0):
     """peak is early: the file starts on the first active frame of the swing"""
-    D = lerp(.13, .34, p); t = t_(D) / D; v = vary(r, 2.0); e = np.where(t < peak, np.sin(np.pi / 2 * t / peak) ** 1.2, ((1 - t) / (1 - peak)) ** rise)
+    D = lerp(.13, .34, p); t = t_(D) / D; v = vary(r, 2.0); e = np.where(t < peak, np.abs(np.sin(np.pi / 2 * t / peak)) ** 1.2, ((1 - t) / (1 - peak)) ** rise)
     c = lerp(1750, 560, p) * v; fc = c * (.55 + lerp(1.3, 2.2, p) * e)
     y = (norm(svf(noise(r, D), fc, lerp(1.5, 2.0, p), "bp")) + .40 * norm(svf(noise(r, D), fc * 2.8, 1.1, "bp")) + .35 * norm(svf(noise(r, D), fc * .5, 1.3, "bp"))) * e
     th = thump(r, lerp(240, 170, p) * v, lerp(130, 78, p) * v, .02, lerp(.018, .045, p), 5, a=.004)
@@ -211,7 +213,7 @@ def ko_ping(r, k):
     return room(lay(D, (y * spin * np.minimum(t / .0006, 1), 0, 0), (click(r, .0025, 3500, 6500, 6, .05), -4, 0), (modes(r, .06, (980, 2210), (.008, .006), (1, .6)), -10, 0)), -17, HALL)
 def final_hit(r, k):
     D = 2.0; t = t_(D); g = modes(r, D, [82.4 * q for q in (1, 1.52, 2.0, 2.74, 3.76, 5.1)], (.7, .55, .45, .3, .2, .12), (1, .9, .8, .6, .5, .3), .004)
-    return room(sat(lay(D, (impact(r, 3, "blunt"), 0, 0), (g, -5, 0), (thump(r, 150, 34, .10, .34, 12, 1.4), -4, .01), (crunch(r, 260, 5200, .16, .28, .8, -5, 1.3, 90), -6, .02)), 6), -15, HALL)
+    return room(sat(lay(D, (impact(r, 3, "blunt"), 2, 0), (g, -8, 0), (thump(r, 190, 38, .10, .30, 14, 1.4), -7, .01), (crunch(r, 300, 6400, .16, .26, .8, -4, 1.3, 140), -5, .02)), 6), -16, HALL)
 def respawn(r, k):
     D = 1.0; y = np.zeros(n(D))
     for i, f in enumerate((E5, FS5, A5, E6)): add(y, (fm(.6, f, 2.0, 1.3, .06) + .5 * fm(.6, f * 1.003, 1, .6, .1)) * env(.6, .002, .15), i * .062 * SR, .8 + .1 * i)
@@ -254,7 +256,7 @@ def skip_skim(r, k):
 def skip_heel_fall(r, k):
     D = .55; t = t_(D); f = 1650 * np.exp(-t / .42) + 160; return lay(D, (svf(noise(r, D), f, 4, "bp") * env(D, .015, .3), 0, 0), (sweep(f * .5) * env(D, .02, .25), -13, 0), (whoosh(r, .5, .1), -3, 0), (click(r, .004, 2000, 3500, 4, .05), -6, 0))
 def skip_heel_land(r, k):
-    D = .75; return room(sat(lay(D, (click(r, .008, 1300, 2700, 7, .12), 0, 0), (thump(r, 260, 50, .024, .11, 16, .6), 0, 0), (crunch(r, 500, 8200, .03, .085), -2, 0), (modes(r, D, [262 * q for q in PLATE], [.16 / (1 + .3 * i) for i in range(8)], [1 / (1 + .2 * i) for i in range(8)], .005), -9, 0), (grains(r, .6, 34, 700, 4200, .005), -13, .03)), 7), -21, HALL[:n(.8)])
+    D = .75; v = vary(r, .9); return room(sat(lay(D, (click(r, .008, 1300, 2700, 7, .12), 1, 0), (thump(r, 270 * v, 54 * v, .024, .10, 16, .6), -2, 0), (crunch(r, 700, 9200, .03, .085, .9, -2), -1, 0), (modes(r, D, [262 * v * q for q in PLATE], [.16 / (1 + .3 * i) for i in range(8)], [1 / (1 + .2 * i) for i in range(8)], .005), -9, 0), (grains(r, .6, 34, 700, 4200, .005), -13, .03)), 7), -21, HALL[:n(.8)])
 def skip_whistle(r, k):
     """two fingers in the mouth: short up, long up and over"""
     D = .52; t = t_(D); f = np.interp(t, (0, .03, .10, .115, .15, .20, .40, .52), (1500, 2250, 2420, 1700, 1760, 2650, 2560, 1500)); a = np.interp(t, (0, .008, .085, .105, .12, .16, .38, .50), (0, 1, .8, 0, .7, 1, .8, 0))
@@ -264,6 +266,11 @@ def skip_giant_stomp(r, k):
     D = 2.4; t = t_(D); rat = grains(r, 1.4, 120, 300, 3600, .008, 1.4)
     y = lay(D, (impact(r, 3, "blunt"), 0, 0), (thump(r, 190, 31, .07, .42, 15, 1.9), 0, 0), (crunch(r, 200, 7600, .10, .36, .8, -5, 1.8, 60), -3, .01), (crunch(r, 160, 1800, .22, .5, .8, -6, 2.0, 50), -7, .06), (rat, -11, .05), (modes(r, 1.6, [110 * q for q in PLATE], [.5 / (1 + .3 * i) for i in range(8)], [1 / (1 + .15 * i) for i in range(8)], .006), -11, 0), (thump(r, 120, 40, .04, .16, 12, .8), -8, .21))
     return room(sat(norm(y), 7), -14, HALL)
+def skip_shoe_fall(r, k):
+    """the giant's boot on its way down: a whistle that sinks while the wind grows. 35 frames, then the stomp cuts it off"""
+    D = .72; t = t_(D); q = np.clip(t / .583, 0, 1); e = q ** 2.2 * np.where(t > .583, np.exp(-(t - .583) / .035), 1) + .10 * np.exp(-t / .05); f = 1480 * 2 ** (-1.75 * q ** 1.5)
+    y = lay(D, (svf(noise(r, D), 500 + 3400 * q ** 2, .9, "bp") * e, 0, 0), (svf(noise(r, D, -4), 260 + 300 * q, .8, "bp") * e * (1 + .4 * np.sin(2 * np.pi * np.cumsum(17 + 16 * q) / SR)), -2, 0), ((np.sin(2 * np.pi * np.cumsum(f * (1 + .006 * drift(r, n(D), 18))) / SR) + .25 * np.sin(4 * np.pi * np.cumsum(f) / SR)) * (e * .7 + .3 * np.clip(t / .03, 0, 1) * (1 - q ** 4) * (t < .583)), -9, 0))
+    return room(y, -22)
 def skip_boot_on(r, k):
     D = .3; return room(lay(D, (svf(noise(r, .12), 700 + 2400 * t_(.12) / .12, 2, "bp") * env(.12, .003, .04), -3, 0), (thump(r, 200, 100, .012, .032, 9, .2), 0, .045), (modes(r, .2, [410 * q for q in PLATE[:5]], (.035, .03, .02, .015, .01), (1, .7, .6, .4, .3)), -7, .045), (modes(r, .1, (3900, 5200), (.012, .009), (1, .7)), -13, .075), (click(r, .003, 1400, 2500, 4, .05), -5, 0)), -26)
 def boot_bounce(r, k):
@@ -313,19 +320,23 @@ TABLE.update({
     "shield_on": (shield_on, 2, -27.0), "shield_off": (shield_off, 2, -31.0), "ledge_grab": (ledge_grab, 3, -26.0), "grab": (grab, 3, -21.0), "throw": (throw, 3, -21.0), "tech": (tech, 2, -21.0),
     "jump": (jump, 4, -30.0), "double_jump": (double_jump, 3, -28.0), "land": (land, 4, -29.0), "land_heavy": (land_heavy, 3, -23.0), "knockdown": (knockdown, 2, -23.0), "dash": (dash, 3, -28.0), "skid": (skid, 3, -30.0),
     "step_boot": (step_boot, 5, -34.0), "step_foot": (step_foot, 5, -39.0), "fast_fall": (fast_fall, 2, -29.0), "dodge": (dodge, 3, -27.0),
-    "charge_loop": (charge_loop, 1, -26.0), "go_big": (go_big, 2, -14.0), "respawn": (respawn, 1, -21.0), "meter_full": (meter_full, 1, -17.0),
+    "charge_loop": (charge_loop, 1, -26.0), "go_big": (go_big, 1, -14.0), "respawn": (respawn, 1, -21.0), "meter_full": (meter_full, 1, -17.0),
     "skip_boot_kick": (skip_boot_kick, 3, -19.0), "skip_lace_yank": (skip_lace_yank, 3, -21.0), "skip_rocket": (skip_rocket, 2, -18.0), "skip_skim": (skip_skim, 3, -21.0), "skip_heel_fall": (skip_heel_fall, 2, -24.0),
-    "skip_heel_land": (skip_heel_land, 3, -14.0), "skip_whistle": (skip_whistle, 2, -19.0), "skip_giant_stomp": (skip_giant_stomp, 1, -8.0), "skip_boot_on": (skip_boot_on, 2, -24.0), "boot_bounce": (boot_bounce, 4, -26.0),
+    "skip_heel_land": (skip_heel_land, 3, -14.0), "skip_whistle": (skip_whistle, 2, -19.0), "skip_giant_stomp": (skip_giant_stomp, 1, -8.0), "skip_shoe_fall": (skip_shoe_fall, 1, -16.0), "skip_boot_on": (skip_boot_on, 2, -24.0), "boot_bounce": (boot_bounce, 4, -26.0),
     "ui_move": (ui_move, 3, -32.0), "ui_confirm": (ui_confirm, 1, -23.0), "ui_back": (ui_back, 1, -26.0), "ui_error": (ui_error, 1, -25.0), "ui_slide": (ui_slide, 2, -30.0), "ui_lock": (ui_lock, 2, -25.0), "ui_pause": (ui_pause, 1, -24.0),
     "ui_start": (ui_start, 1, -18.0), "ui_tick": (ui_tick, 2, -26.0), "call_ready": (call_ready, 1, -15.5), "call_go": (call_go, 1, -12.0), "call_game": (call_game, 1, -11.0)})
 LOOPS = {"charge_loop"}
+TV_LIMIT = 3.4      # LU: no sound may live from its bass alone
 
 def finish(y, loud, loop=False):
     """trim the start, set the loudness, keep true peak under -1 dB. If a sound is too spiky for its level it is driven harder, not just limited"""
     y = norm(np.asarray(y, float))
     if not loop:
         y = filt(y, ("hp", 30)); a = np.nonzero(np.abs(y) > db(-34) * np.abs(y).max())[0][0]; y = y[max(0, a - 4):]
-        e = ndimage.maximum_filter1d(np.abs(y), 441); k = np.nonzero(e > db(-66))[0][-1] + 1; y = fade(y[:k], 0, min(.04, k / SR * .25))
+        e = ndimage.maximum_filter1d(np.abs(y), 441); k = np.nonzero(e > db(-66))[0][-1] + 1; y = fade(y[:k], 0, min(.10, k / SR * .32))
+    tv = lambda q: lufs(q)[1] - lufs(filt(q, ("hp", 180), ("hp", 180)))[1]          # what a small television loses
+    cut = 0.0; y0 = y
+    while not loop and tv(y) > TV_LIMIT and cut > -14: cut -= 1.0; y = norm(filt(y0, ("ls", 170, .8, cut), ("pk", 1100, .6, -cut * .18)))
     drive = 0.0
     for _ in range(9):
         z = sat(y, drive) if drive > 0 else y; g = db(loud - lufs(np.tile(z, 3) if loop else z)[1]); over = todb(np.abs(z).max() * g) + 1.2

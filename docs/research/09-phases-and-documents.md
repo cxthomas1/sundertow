@@ -112,7 +112,15 @@ These replace vague "done" with a test. The order of work in 06 section 11 (G0 t
 ### 4.2 The case for a vertical slice
 
 - **It is a test of the factory, not of the idea.** Rami Ismail calls it a production prototype: one full cycle from idea to finished piece, which shows real speed and cost. It usually takes months. [EXTRACT: https://ltpf.ramiismail.com/prototypes-and-vertical-slice/]
-- **It answers "are we ready?"** Greg Donovan (Volition, GDC 2015) says it "should be used to determine whether or not the team is ready to move from pre-production into production". Not everything is finished in it, some parts are hacks, and the hard part is **counting how much work the hacks still hide**. [EXTRACT: https://archive.org/stream/GDC2015Donovan/GDC2015-Donovan_djvu.txt , https://www.gdcvault.com/play/1022329/The-Vertical-Slice]
+- **It answers "are we ready?"** Greg Donovan (Volition, GDC 2015) says it "should be used to determine whether or not the team is ready to move from pre-production into production". Not everything is finished in it, some parts are hacks, and the hard part is **counting how much work the hacks still hide**. [EXTRACT: https://archive.org/stream/GDC2015Donovan/GDC2015-Donovan_djvu.txt , https://www.gdcvault.com/play/1022329/The-Vertical-Slice] The spoken talk agrees: "use it as a gate going into production". [READ: https://raw.githubusercontent.com/dklassic/GDC-transcript/HEAD/static/src/transcript/1h4M7zDPg1Y.txt]
+- **What six Volition games taught** [CORRECTED: added, talk read in full]. [READ: same transcript]
+  - Aim at the **player experience**, not at a feature list. Saints Row 2 had a list and lost its tone.
+  - **A pretty picture is not a slice.** Saints Row 3 split art and play. The art half became a "visual bar" that the game could not run.
+  - **Set speed budgets in the slice.** Saints Row 1 ran at 10 to 15 frames a second three weeks before launch.
+  - A tech demo is not a slice. Red Faction: Guerrilla rebuilt one map at least four times in production, because the play was still open.
+  - Work in three passes: get it working, get it working right, polish. It takes longer than you think.
+  - They never got one fully right and still make one every time.
+  - **Gap in our plan:** gate G4 in `PIPELINE.md` asks for a cost sheet and a list of fakes, but not for a speed budget per frame. This machine has no graphics card, so only the client's computer can answer it. [INFERENCE]
 - **It can become the game.** The Outer Worlds kept its slice as a real map. It was the ninth six-week milestone. [EXTRACT: https://80.lv/articles/tim-cain-showcased-the-outer-worlds-vertical-slice , https://www.inverse.com/gaming/fallout-outer-worlds-vertical-slice-tim-cain]
 
 ### 4.3 The case against
@@ -178,6 +186,9 @@ The last row matters most. Sakurai's worst cases are people who struggle quietly
 - **One-page designs.** Stone Librande (Diablo III, Spore, SimCity) says design bibles go stale, wikis need constant care, and both chop the design into pieces so that **the links between parts disappear**. People look at headlines and pictures, then at the scroll bar, and leave. His page has: a title that says why it exists, a **date**, one main picture in the middle, short notes around it, much white space, and three levels of importance. If it does not fit, the design is probably too complicated. Start rough, test it on people, then polish. [READ, a paraphrase of the talk with time marks: https://raw.githubusercontent.com/sometimeswedie/one-page-design-skill/main/one-page-visual-design/references/one-page-principles.md] The GDC 2010 talk: [EXTRACT: https://www.gamedeveloper.com/design/video-one-page-designs]. For SimCity he made over 100 such pages [EXTRACT: https://www.gamedeveloper.com/design/pushing-the-limits-in-simulating-a-city-one-page-at-a-time].
 - **Outlines for thinking, clean pages for others.** [SUB 137, 01:33]
 - **Tell everyone at once.** After instructions arrived upside down through a middle person on Kid Icarus: Uprising, Sakurai had everyone involved with a fighter listen together, usually about 30 people. [SUB 114, 00:13-01:32] For us: one brief file that all agents of a fighter read, never a retold version.
+
+- **The game replaces the big document.** The makers of What Remains of Edith Finch wrote a design document early and then stopped: "the game itself becomes the document eventually". What they kept were small picture pages for one idea, from design to art. [READ: https://raw.githubusercontent.com/dklassic/GDC-transcript/HEAD/static/src/transcript/0xVYVP0hxME.txt , answer near the end] [CORRECTED: added by the audit]
+- **Order beats amount.** The Division's UI team had wiki pages and video tutorials. Their biggest problem was not missing documents but finding them. [READ: https://raw.githubusercontent.com/dklassic/GDC-transcript/HEAD/static/src/transcript/H1MLtML0np0.txt] [CORRECTED: added by the audit]
 
 **For agents a stale document is worse than for people.** A person notices that it looks wrong. An agent builds it. [INFERENCE]
 
@@ -445,7 +456,9 @@ Our own check at gate 7 [INFERENCE]:
 
 **Opened and read** (strong): Sakurai subtitles 022, 027, 029, 038, 043, 046, 052, 068, 083, 087, 088, 094, 109, 110, 114, 123, 125, 136, 137, 139, 160, 187, 191, 208, 220, 231, 234, 235, 258, and parts of 261. Godot project organisation page. Allar style guide (parts). One-page principles (paraphrase of Librande). Copy of Anthropic's article on long-running agents, and Anthropic's example repository. Claude-Code-Game-Studios gate files, GameDirector readme, ai-agent-studio pull request 91, the vertical-slice lesson of gamedev-superpowers. The AI-game projects are young. GameDirector itself says its method has not been run end to end on a real game. Use them as ideas, not proof.
 
-**Search text only** (weaker): Cerny, Donovan, Gilbert, Keith, Ismail, Cain, Perry, Librande's own slides, McConnell, Valve, Splatoon, Skullgirls, Xrd, Street Fighter V, Supercell, Anthem, République, Steam rules, the postmortem study.
+**Read since, as a transcript:** Donovan's vertical slice talk [CORRECTED].
+
+**Search text only** (weaker): Cerny, Gilbert, Keith, Ismail, Cain, Perry, Librande's own slides, McConnell, Valve, Splatoon, Skullgirls, Xrd, Street Fighter V, Supercell, Anthem, République, Steam rules, the postmortem study.
 
 **Not found or not settled:**
 - The full text of Cerny's talk and the year split of his numbers. Venue of the talk differs between sources.

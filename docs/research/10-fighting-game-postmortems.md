@@ -22,7 +22,7 @@ Checked 2026-12-25. New here: how studios built their characters and what they r
 | [KNOWLEDGE] | My background, not checked today |
 | [INFERENCE] | Our conclusion |
 
-**Be honest about this:** page access in this session is limited to a few hosts. Every direct page I tried outside GitHub failed (Siliconera, Giant Bomb, skullgirls.com, 4Gamer and one more), so I stopped trying. Fully read: 24 official Sakurai subtitle files (13 are cited here) and one open-source developer README. **All material on Skullgirls, Rivals, Capcom, Arc System Works, NetherRealm, Tekken and Riot is EXTRACT.** I have not watched any GDC talk. The marks are links: in a rendered view click them, in the raw file the full URLs are listed at the end. A number that matters for a decision should be checked against its page first.
+**Be honest about this:** page access in this session is limited to a few hosts. Every direct page I tried outside GitHub failed (Siliconera, Giant Bomb, skullgirls.com, 4Gamer and one more), so I stopped trying. Fully read: 24 official Sakurai subtitle files (13 are cited here) and one open-source developer README. **All material on Skullgirls, Rivals, Capcom, Arc System Works, NetherRealm, Tekken and Riot is EXTRACT,** except four talks that the audit of 25 December read as transcripts: Skullgirls animation, Guilty Gear Xrd art, fighting game approachability (Iron Galaxy) and matchup balance (PlayStation All-Stars). I have not watched any GDC talk. The marks are links: in a rendered view click them, in the raw file the full URLs are listed at the end. A number that matters for a decision should be checked against its page first.
 
 ---
 
@@ -33,7 +33,7 @@ Checked 2026-12-25. New here: how studios built their characters and what they r
 | Studio | Order | Mark |
 |---|---|---|
 | **Skullgirls** | Concept art for moves, rough animation, **into the game**, designer finds the frames each move needs, in-betweens by contractors, clean-up and colour, check by the leads | [EXTRACT: slides][sg-slides], [EXTRACT: lead animator interview][sg-mariel], [EXTRACT: forum summary][sg-steam] (weakest of the three) |
-| The slide version | **"Rough > Implement > Finish > Implement"** | [EXTRACT: slides][sg-slides] |
+| The slide version | **"Rough > Implement > Finish > Implement"**. In the talk: rough on general frame counts, designer makes it playable with hitboxes, back to the animator with notes, finish, clean-up, into the game again | [READ: talk transcript][sg-talk], [EXTRACT: slides][sg-slides] |
 | **Rivals 2** (guide for outside creators) | Simple block-in for the big shapes, whole character with "gameplay" quality animation, temporary effects and sound, **playable as fast as possible**, then a second pass to final quality, then polish | [EXTRACT: style guide][rv-style], [EXTRACT: overview][rv-guide] |
 | **Riot, 2XKO** | "DNA" talk between design, story and art; a **paper kit** (text or video of each move, game plan, references for effects, sound and animation); prototype and many tests; costume concepts; model, animation, effects; late balance pass | [EXTRACT: Riot][rt-balance], [EXTRACT: ESI][rt-esi] |
 | **Arc System Works, Strive** | Director's settings and rough designs, 2D illustration and 3D model, battle concept, spec documents for certain actions, then motion checks **only by playing the game** | [EXTRACT: Tech-Gaming][as-tech] |
@@ -63,7 +63,7 @@ They differ on one thing: **when the model starts.** Arc and Riot start the mode
 | Street Fighter 6 | about 2 years, concept to implementation | Jamie alone had 2 main animators | [EXTRACT: Q&A][cp-2y], [EXTRACT][cp-hard] |
 | Smash (2014) | often well over a year: model, animation, audio, balance | 30 people on average, up to 50, in one feedback session | [EXTRACT: Sakurai interview reprint][sm-year], [READ: SUB 114][s114] |
 | King of Fighters XII/XIII (pixel art over 3D) | 16 to 17 months, 400-600 frames | one artist per character, says a 2013 forum thread on Mike Z's cost remarks | [EXTRACT: fan wiki][kof-wiki], [EXTRACT: forum][mz-cost] |
-| Guilty Gear Xrd | about 2 months model plus 2 months animation | around 4 modellers | [EXTRACT: forum notes of the GDC Q&A][as-gaf], second-hand |
+| Guilty Gear Xrd | about 2 months for model, texture and rig, then "another two months, I guess" for animation. The first ones took longer, later ones less | 3 or 4 modellers in all; one person does model, texture and rig of a fighter | [READ: talk transcript, questions at the end][as-talk] [CORRECTED: was second-hand] |
 | Skullgirls add-on characters | about 3 months each | 2 lead animators making the roughs, plus contractors | [EXTRACT: interview][sg-mariel] |
 | Skullgirls, fastest | Valentine: animated, cleaned up and implemented in about 4 weeks | "a whole team by that point" | [EXTRACT: Mike Z, forum][sg-start] |
 | Rivals of Aether 1 | 3 months each; a skin 1.5 weeks | small core | [EXTRACT: Fornace][rv-f2p] |
@@ -167,10 +167,10 @@ Good cuts happen **early, on paper or in the rough**, and remove complexity. Bad
 *Studios:* Lux had several competing kits that were debated. Sett's team built his one famous move first, and that set the pattern for the rest. [EXTRACT][rt-lux] [EXTRACT][rt-sett] *Why:* paper is free, and the best move tells you who the fighter is. *If skipped:* Kan-Ra took "many months" of brainstorming [EXTRACT][ki-kanra]; Kimberly's idea existed early but the direction would not settle [EXTRACT][cp-hard]. *We do:* 2 or 3 one-page kits per fighter, written by separate agents. The lead picks one. The signature move is the first thing in the game.
 
 **F3. Rough in the game, then finish.**
-*Studios:* section 2. *Why:* finished drawings are the expensive part, and play changes them. *If skipped:* you polish moves that get thrown away. More frames can even be worse: Skullgirls cut one punch from 45 frames to 29 and got clearer poses. [EXTRACT][sg-slides] *We do:* three poses per move first (wind-up, contact, recovery), temporary spark and sound, played in the real camera. Labour is cheap for us, but **review and consistency are not**, so the rule still holds. [INFERENCE]
+*Studios:* section 2. *Why:* finished drawings are the expensive part, and play changes them. *If skipped:* you polish moves that get thrown away. More frames can even be worse. Skullgirls' lead animator took a **super move** from 45 frames to 29 by deleting drawings, and a **weak punch** from 7 to 6. She calls both clearer or snappier, and says the super would still need some redrawing. [READ: talk transcript][sg-talk] [CORRECTED: this file said a punch went from 45 to 29] *We do:* three poses per move first (wind-up, contact, recovery), temporary spark and sound, played in the real camera. Labour is cheap for us, but **review and consistency are not**, so the rule still holds. [INFERENCE]
 
 **F4. Frame numbers come first and come from design.**
-*Studios:* in Rivals 2 the frame data in code sets the window an animation must fit [EXTRACT][rv-80]. Skullgirls has standard lengths for weak, medium and hard moves [EXTRACT][sg-slides]. *Why:* feel lives in the timing. *If skipped:* beautiful moves that feel late. *We do:* start-up, active and recovery frames live in the move file. Animation reads them and never sets them. If a pose cannot work in 6 frames, the animator agent asks for a change, with a reason.
+*Studios:* in Rivals 2 the frame data in code sets the window an animation must fit [EXTRACT][rv-80]. Skullgirls has general lengths for weak, medium and hard moves, and a weak move is as short as 5 to 6 drawings [READ: talk transcript][sg-talk]. *Why:* feel lives in the timing. *If skipped:* beautiful moves that feel late. *We do:* start-up, active and recovery frames live in the move file. Animation reads them and never sets them. If a pose cannot work in 6 frames, the animator agent asks for a change, with a reason.
 
 **F5. The hitbox follows the picture, and pictures respect the hitbox.**
 *Studios:* Sakurai makes hitboxes a bit larger than the limb, but asks for the animation itself to be fixed when an attack does not pass through the centre line [READ: SUB 225][s225]. *If skipped:* MultiVersus rebuilt its system in public. *We do:* boxes attach to bones, are drawn in every review video, and a test fails if a box is active while its limb is far from it.
@@ -277,6 +277,8 @@ Smash routes bugs the same way: art bugs to artists, animation bugs to animators
 - **Smash.** Core team for Brawl came from people who loved Melee; over 100 at the end [READ: SUB 132][s132]. Ultimate's proposal: over 200 pages, plus 70 to 100 changes listed per returning fighter [READ: SUB 160][s160].
 - **MultiVersus.** After the rebuild, "all of the characters are different now, because the core combat engine is different" [EXTRACT][mv-gs]. Servers closed 30 May 2025.
 - **Icons.** About 30 people, 5 left after October 2018 [EXTRACT][ic-gd].
+- **Fighting games and newcomers** (Noah Sasso, Iron Galaxy, Killer Instinct; GDC 2019). Good training modes need self-direction, so they mostly help people who already care, and players drop out of tutorials fast. A menu that says "you must study" may be worse than no tutorial. Killer Instinct sends players off to real matches after four lessons. Put appeal first: people work at a game they want to play. Smash's shared inputs mean nobody learns new ones per fighter. [READ: talk transcript, about half][ig-talk] **For us:** a move list and one short practice screen are enough. Spend the rest on making people want the fighter.
+- **PlayStation All-Stars** (Alex Jaffe, data on the game's balance). One fighter, Sackboy, reached over 40% of picks at high skill within three weeks. His average matchup did not show it, the whole matchup grid did. Method in 13.6.2. [READ: talk transcript][ps-talk]
 - **Brawlhalla.** 21 people in 2018 [EXTRACT][bh-21]. Design worry for a fast fighter: a fair move on a slow body becomes dangerous on a quick one [EXTRACT][bh-idc]. Test every move at its owner's real speed.
 - **Nick All-Star Brawl.** Too big for the small studio alone, so a second studio joined [EXTRACT][nk-xbox].
 - **Fantasy Strike.** Free-to-play means building the game and then a second expensive project of things to sell [EXTRACT][fs-f2p].
@@ -298,7 +300,8 @@ Smash routes bugs the same way: art bugs to artists, animation bugs to animators
 ## 11. Gaps
 
 - Not found: people and hours per craft for one character at NetherRealm, Tekken or Capcom; a Brawlhalla or Street Fighter 4 postmortem; a public record of any studio building fighters with AI agents. **Our pipeline in section 8 is therefore untested.**
-- Not opened, worth reading first if the user allows the hosts: `media.gdcvault.com` (Cartwright slides), `www.ggxrd.com` (Xrd handout), `fornace.medium.com` (10 tips, recaps), `rivals2.com` (creator guide), `2xko.riotgames.com` (Sett, Lux, balance), `www.dualshockers.com` (Icons), `www.gamespot.com` (TJ Combo), `softwareengineeringdaily.com` (Fornace transcript, Dec 2025), `iwataasks.nintendo.com`.
+- Read since, as transcripts: Cartwright's and Motomura's GDC talks [CORRECTED].
+- Not opened, worth reading first if the user allows the hosts: `fornace.medium.com` (10 tips, recaps), `rivals2.com` (creator guide), `2xko.riotgames.com` (Sett, Lux, balance), `www.dualshockers.com` (Icons), `www.gamespot.com` (TJ Combo), `softwareengineeringdaily.com` (Fornace transcript, Dec 2025), `iwataasks.nintendo.com`.
 - Nobody in this container can feel the game in real time. Stage B needs a human for ten minutes. It is the cheapest and most valuable test we can ask the client for, and work does not have to wait for it.
 
 ## 12. Sources
@@ -319,6 +322,10 @@ The full list of link targets follows in the raw file. `s014` to `s225` and `in-
 [s220]: https://raw.githubusercontent.com/flossbud/sakurai-game-design/main/episodes/transcripts/220-play-testing-keeps-going.md
 [s225]: https://raw.githubusercontent.com/flossbud/sakurai-game-design/main/episodes/transcripts/225-always-keep-attack-collision-in-mind.md
 [in-schw]: https://raw.githubusercontent.com/AndreaJens/SchwarzerblitzEngine/master/README.md
+[sg-talk]: https://raw.githubusercontent.com/dklassic/GDC-transcript/HEAD/static/src/transcript/Mw0h9WmBlsw.txt
+[as-talk]: https://raw.githubusercontent.com/dklassic/GDC-transcript/HEAD/static/src/transcript/yhGjCzxJV3E.txt
+[ig-talk]: https://raw.githubusercontent.com/dklassic/GDC-transcript/HEAD/static/src/transcript/TivpMwuGzeM.txt
+[ps-talk]: https://raw.githubusercontent.com/dklassic/GDC-transcript/HEAD/static/src/transcript/miu3ldl-nY4.txt
 [sg-slides]: https://media.gdcvault.com/gdcchina14/presentations/833784_MarielCartwright_PowerfulAndEffective_EN.pdf
 [sg-mariel]: http://shoryuken.com/2013/10/09/interview-with-mariel-cartwright-skullgirls-lead-animator/
 [sg-steam]: https://steamcommunity.com/app/245170/discussions/0/792924952254858057/

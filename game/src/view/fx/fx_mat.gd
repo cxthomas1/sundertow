@@ -23,11 +23,15 @@ static func family(fam: String) -> ShaderMaterial:
 	if _cel == null: _cel = load("res://shaders/fx/cel.gdshader")
 	var m := ShaderMaterial.new(); m.shader = _cel; var p := []; 
 	for c in tones(fam): p.append(Vector4(c.r, c.g, c.b, c.a))
-	m.set_shader_parameter("pal", p); _m[fam] = m; return m
+	m.set_shader_parameter("pal", p); m.render_priority = 40; _m[fam] = m; return m
 
 static func halo(fam: String) -> ShaderMaterial:
 	var k := "halo_" + fam
 	if _m.has(k): return _m[k]
 	if _halo == null: _halo = load("res://shaders/fx/halo.gdshader")
-	var m := ShaderMaterial.new(); m.shader = _halo; var c: Color = tones(fam)[2]; m.set_shader_parameter("col", Vector3(c.r, c.g, c.b)); _m[k] = m; return m
+	var m := ShaderMaterial.new(); m.shader = _halo; var c: Color = tones(fam)[2]; m.set_shader_parameter("col", Vector3(c.r, c.g, c.b)); m.render_priority = 40; _m[k] = m; return m
+
+static func plain(shader: String, prio := 40) -> ShaderMaterial:
+	var m := ShaderMaterial.new(); m.shader = load("res://shaders/fx/%s.gdshader" % shader); m.render_priority = prio; return m
+static func rgb(c: Color) -> Vector3: return Vector3(c.r, c.g, c.b)
 static func all() -> Array: return _m.values()

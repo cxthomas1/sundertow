@@ -207,13 +207,13 @@ A number is an episode of Sakurai's "Creating Games": https://raw.githubusercont
 | Draw effects while loading | https://raw.githubusercontent.com/godotengine/godot-docs/master/tutorials/performance/pipeline_compilations.rst | READ+ |
 | Effect shows the true area | https://raw.githubusercontent.com/ricocc/lol-vfx-style-guide/HEAD/en.html | READ |
 | Verdict tied to one data version | https://github.com/silbaram/ai-agent-studio/pull/91 | READ |
-| Rough, into the game, finish, into the game again | https://gdcvault.com/play/mediaProxy.php?sid=1021657 | EXTRACT |
+| Rough, into the game, finish, into the game again | https://raw.githubusercontent.com/dklassic/GDC-transcript/HEAD/static/src/transcript/Mw0h9WmBlsw.txt (Skullgirls' lead animator, transcript) | READ [CORRECTED: was EXTRACT] |
 | Move lock per move | https://2xko.riotgames.com/en-us/news/announcements/2xkos-final-round-sett-from-the-top-rope/ | EXTRACT |
 | Slice tests the factory | https://ltpf.ramiismail.com/prototypes-and-vertical-slice/ | EXTRACT |
 | Whole game rough before depth | https://gameworldobserver.com/2023/11/22/game-production-stages-prototype-alpha-beta-ship-tim-cain | EXTRACT |
 | Keep each fighter's weakness | https://fornace.medium.com/dan-fornaces-10-tips-for-making-a-fighting-game-e2c982da2396 | EXTRACT |
 | Silent fighters read as cheap | https://www.shacknews.com/article/127103/nickelodeon-all-star-brawl-review-slimy-around-the-edges | EXTRACT |
-| Watch testers silently | https://cdn.cloudflare.steamstatic.com/apps/valve/2009/GDC2009_ValvesApproachToPlaytesting.pdf | EXTRACT |
+| Watch testers silently | https://raw.githubusercontent.com/dklassic/GDC-transcript/HEAD/static/src/transcript/TW7T9s1nYiU.txt (Naughty Dog: "ruthless about not giving them any help"). Also Valve, EXTRACT: https://cdn.cloudflare.steamstatic.com/apps/valve/2009/GDC2009_ValvesApproachToPlaytesting.pdf | READ [CORRECTED: was EXTRACT] |
 | All number limits, gate thresholds, team size | Notes 03, 09, 11 to 14 | Ours, untested |
 
 We found no record of AI agents building a full fighting game. The cost sheet at G4 corrects this plan.

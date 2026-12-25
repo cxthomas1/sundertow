@@ -11,11 +11,13 @@
   "bite":     ["1a0f24", "6f5f7c", "f1e8d3", "fffdf4", "ffffff", "d8283c", "bfae9c", "7e1730"],
   "flame":    ["0e1c48", "1465c4", "2fc3f0", "b4f5ff", "ffffff", "ffe45a", "1f95dc", "0b3a86"],
   "hero":     ["1a0f24", "4a3a86", "8fe0ff", "fbf2de", "ffffff", "ffc21c", "6a86d8", "2c2058"],
+  "shadow":   ["1a0f24a8", "2c1540b4", "ffc21c", "ffffff", "ffffff", "e8392c", "1a0f24ff", "7e1730"],
   "ground":   ["1a0f24", "3a2350", "7d5a78", "d9b49a", "fff0d6", "ffc21c", "553a66", "2a1838"]
  },
  "players": ["ff5a4e", "2f8fff", "ffb01f", "27b36a", "8d86a3"],
  "fighter_family": {"skip": "skip", "humph": "steam", "high_five": "beam", "morsel": "bite"},
  "effect_family": {"steam": "steam", "beam": "beam", "electric": "electric", "bite": "bite"},
+ "no_sweep": ["n_special", "s_special", "u_special", "d_special", "n_special_off", "u_special_off", "d_special_off", "ultimate", "grab", "dash_grab", "pummel", "f_throw", "b_throw", "u_throw", "d_throw"],
  "_shake": "amount in u at the default zoom, length in frames",
  "shake": {"hit": [[0, 0], [0.7, 8], [1.6, 14], [2.8, 22]], "ko": [4.0, 30], "land_heavy": [0.8, 10], "shield_break": [1.8, 16], "stomp": [4.5, 30], "parry": [0.6, 6], "clash": [0.8, 8], "big": [0.6, 8]},
  "flash": {"ko": ["fff6dc", 0.55, 8], "stomp": ["fff0a6", 0.5, 8], "gap_frames": 20, "per_second": 2}

@@ -20,6 +20,9 @@ var smash_stick: float
 var crouch_stick: float
 var flick_frames: int
 var dash_smash_window: int
+var special_stick: float
+var walk_to_dash: int
+var plat_pass_stick: float
 # match
 var ready_frames: int
 var over_frames: int
@@ -53,12 +56,15 @@ var special_air_brake: float
 var short_hop_damage: float
 var taunt_frames: int
 var push_speed: float
+var until_land_max: int
+var wall_slide: float
 # hits
 var stale: Array
 var fresh_bonus: float
 var stale_kb_share: float
 var repeat_from: int
 var repeat_hitstun: int
+var repeat_memory: int
 var di_max_deg: float
 var sdi_dist: float
 var sdi_max: int
@@ -90,6 +96,7 @@ var go_big_launch: float
 var go_big_target_mult: float
 var go_big_clash_push: float
 var go_big_clash_frames: int
+var go_big_part_from: float
 # shield
 var shield_max: float
 var shield_drain: float
@@ -157,6 +164,7 @@ var ledge_cooldown: int
 var ledge_back_reach: float
 var ledge_trump_frames: int
 var ledge_trump_push: Array
+var ledge_overlap: Array
 var ledge_climb: Dictionary
 var ledge_roll: Dictionary
 var ledge_jump: Dictionary

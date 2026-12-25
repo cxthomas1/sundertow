@@ -2,18 +2,18 @@
  "_note": "Match rules shared by every fighter. Source: docs/research/03-mechanics.md section 11. Frames at 60 per second, distances in u. Owner: gameplay programmer.",
 
  "buffer": 9, "coyote": 4, "plat_drop_buffer": 6, "fast_fall_buffer": 6, "tech_window": 11, "tech_lockout": 40,
- "stick_dead": 0.28, "walk_stick": 0.25, "dash_stick": 0.8, "run_stick": 0.55, "smash_stick": 0.8, "crouch_stick": 0.5, "flick_frames": 3, "dash_smash_window": 3,
+ "stick_dead": 0.28, "walk_stick": 0.25, "dash_stick": 0.8, "run_stick": 0.55, "smash_stick": 0.8, "crouch_stick": 0.5, "flick_frames": 3, "dash_smash_window": 3, "special_stick": 0.5, "walk_to_dash": 8, "plat_pass_stick": 0.7,
 
  "ready_frames": 150, "over_frames": 90, "over_slow": 2, "respawn_wait": 60, "respawn_platform": 300, "respawn_invuln": 120, "respawn_invuln_min": 60, "respawn_y": 70.0, "sudden_death_percent": 300.0, "sudden_death_ready": 90,
 
  "traction_fast_mult": 2.0, "walk_accel": 0.16, "run_accel": 0.22, "skid_frames": 14, "skid_turn_frame": 6, "skid_traction_mult": 1.6, "turn_frames": 4, "jump_carry": 0.85, "jump_drift": 0.35, "jump_vx_max_mult": 1.2, "jump_rise_frames": 4, "jump_rise_share": 0.55,
- "land_soft": 2, "land_hard": 4, "land_heavy_from": 7, "special_fall_drift": 0.8, "special_drift": 0.6, "special_air_brake": 0.35, "short_hop_damage": 0.9, "taunt_frames": 90, "push_speed": 0.25,
+ "land_soft": 2, "land_hard": 4, "land_heavy_from": 7, "special_fall_drift": 0.8, "special_drift": 0.6, "special_air_brake": 0.35, "short_hop_damage": 0.9, "taunt_frames": 90, "push_speed": 0.25, "until_land_max": 40, "wall_slide": 0.8,
 
- "stale": [0.09, 0.08545, 0.07635, 0.0679, 0.05945, 0.05035, 0.04255, 0.03345, 0.025], "fresh_bonus": 1.05, "stale_kb_share": 0.3, "repeat_from": 3, "repeat_hitstun": 3,
+ "stale": [0.09, 0.08545, 0.07635, 0.0679, 0.05945, 0.05035, 0.04255, 0.03345, 0.025], "fresh_bonus": 1.05, "stale_kb_share": 0.3, "repeat_from": 3, "repeat_hitstun": 3, "repeat_memory": 20,
  "di_max_deg": 10.0, "sdi_dist": 1.5, "sdi_max": 3, "crouch_kb": 0.85, "crouch_hitlag": 0.67, "meteor_ground_mult": 0.8, "tumble_kb": 80.0, "vertical_from": 70.0, "vertical_to": 110.0, "vertical_fall": 1.8, "bounce_speed": 2.6, "bounce_keep": 0.72, "tech_max_speed": 6.0, "projectile_hitlag": 0.7, "electric_hitlag": 1.5, "final_hitlag": 1.5, "throw_hitlag": 5,
  "hitlag_players": [1.0, 1.0, 1.0, 0.925, 0.862], "clank_range": 9.0, "clank_frames": 14, "level_kb": [50.0, 80.0, 110.0],
 
- "go_big_scale": 2.5, "go_big_grow": 6, "go_big_shrink": 8, "go_big_linger": 6, "go_big_reach": 1.6, "go_big_launch": 1.0, "go_big_target_mult": 1.3, "go_big_clash_push": 1.6, "go_big_clash_frames": 26,
+ "go_big_scale": 2.5, "go_big_grow": 6, "go_big_shrink": 8, "go_big_linger": 6, "go_big_reach": 1.6, "go_big_launch": 1.0, "go_big_target_mult": 1.3, "go_big_clash_push": 1.6, "go_big_clash_frames": 26, "go_big_part_from": 1.3,
 
  "shield_max": 50.0, "shield_drain": 0.15, "shield_regen": 0.08, "shield_damage_mult": 1.2, "shield_min_hold": 3, "shield_drop": 11, "shield_min_size": 0.45, "shield_stun_mult": 0.8, "shield_stun_add": 2.0, "shield_stun_smash": 0.725, "shield_stun_air": 0.33, "shield_stun_projectile": 0.29, "shield_hitlag": 0.67, "shield_push": 0.09, "shield_push_max": 1.3, "shield_push_attacker": 0.04, "shield_grab_delay": 4,
  "shield_break_pop": 1.9, "shield_break_stun": 300, "shield_break_min": 120, "shield_after_break": 37.5,
@@ -28,7 +28,7 @@
 
  "grab_hold_base": 90, "grab_hold_percent": 1.7, "grab_mash": 8, "grab_immunity": 60, "grab_release_frames": 22, "grab_release_push": 0.9, "hold_offset": [8.0, 4.0],
 
- "ledge_vulnerable": 2, "ledge_hang_min": 8, "ledge_hang_max": 300, "ledge_invuln_air": 60.0, "ledge_invuln_base": 44.0, "ledge_invuln_percent": 44.0, "ledge_invuln_clamp": [20.0, 90.0], "ledge_regrab": [1.0, 0.8, 0.5, 0.0], "ledge_max_grabs": 5, "ledge_cooldown": 24, "ledge_back_reach": 0.75, "ledge_trump_frames": 18, "ledge_trump_push": [1.1, 0.9],
+ "ledge_vulnerable": 2, "ledge_hang_min": 8, "ledge_hang_max": 300, "ledge_invuln_air": 60.0, "ledge_invuln_base": 44.0, "ledge_invuln_percent": 44.0, "ledge_invuln_clamp": [20.0, 90.0], "ledge_regrab": [1.0, 0.8, 0.5, 0.0], "ledge_max_grabs": 5, "ledge_cooldown": 24, "ledge_back_reach": 0.75, "ledge_trump_frames": 18, "ledge_trump_push": [1.1, 0.9], "ledge_overlap": [-3.0, 3.0],
  "ledge_climb": {"invuln": [1, 28], "total": 34, "dist": 7.0}, "ledge_roll": {"invuln": [1, 28], "total": 50, "dist": 34.0}, "ledge_jump": {"invuln": [1, 14], "total": 10, "vx": 0.9}, "ledge_attack_dist": 5.0,
 
  "meter_taken": 0.35, "meter_dealt": 0.25, "meter_max": 100.0, "ultimate_press_window": 4

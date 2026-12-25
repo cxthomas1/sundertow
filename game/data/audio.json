@@ -1,0 +1,124 @@
+{
+ "_": "Which sound belongs to which event, how loud, how many at once, who wins. Loudness itself is baked into the files (art/audio/sfx.py, TABLE): the levels here are small corrections in dB. Owner: audio.",
+
+ "bus_db": {"MusicDuck": -5.0, "Hits": 0.0, "Moves": 0.0, "Calls": 0.0, "UI": 0.0},
+ "slider": {"Master": 1.0, "Music": 1.0, "SFX": 1.0, "UI": 1.0},
+ "voices": 28,
+ "pan": {"width": 130.0, "steps": [-0.44, -0.22, 0.0, 0.22, 0.44]},
+
+ "_groups": "prio: who may steal a voice. max: copies of one name at once. gap: frames before the same name may start again. seq: takes play in order, and start over after that many quiet frames. pitch: random +- semitones. vol: random +- dB. pan: 1 follows the place on stage, 0 centre",
+ "groups": {
+  "ko":       {"bus": "Hits",  "prio": 100, "max": 3, "gap": 2,  "pitch": 0.0,  "vol": 0.0, "pan": 0.5},
+  "call":     {"bus": "Calls", "prio": 98,  "max": 1, "gap": 30, "pitch": 0.0,  "vol": 0.0, "pan": 0.0},
+  "impact_3": {"bus": "Hits",  "prio": 92,  "max": 3, "gap": 1,  "pitch": 0.35, "vol": 0.6, "pan": 1.0},
+  "impact_2": {"bus": "Hits",  "prio": 86,  "max": 3, "gap": 1,  "pitch": 0.5,  "vol": 0.8, "pan": 1.0},
+  "impact_1": {"bus": "Hits",  "prio": 80,  "max": 3, "gap": 1,  "pitch": 0.6,  "vol": 1.0, "pan": 1.0},
+  "impact_0": {"bus": "Hits",  "prio": 74,  "max": 3, "gap": 2,  "pitch": 0.6,  "vol": 1.0, "pan": 1.0},
+  "contact":  {"bus": "Hits",  "prio": 78,  "max": 2, "gap": 2,  "pitch": 0.3,  "vol": 0.7, "pan": 1.0},
+  "bell":     {"bus": "Hits",  "prio": 94,  "max": 2, "gap": 4,  "pitch": 0.0,  "vol": 0.3, "pan": 0.8},
+  "special":  {"bus": "Moves", "prio": 66,  "max": 2, "gap": 3,  "pitch": 0.25, "vol": 0.6, "pan": 1.0},
+  "launch":   {"bus": "Moves", "prio": 60,  "max": 3, "gap": 2,  "pitch": 0.5,  "vol": 0.6, "pan": 1.0},
+  "guard":    {"bus": "Moves", "prio": 48,  "max": 2, "gap": 3,  "pitch": 0.3,  "vol": 0.8, "pan": 1.0},
+  "swing":    {"bus": "Moves", "prio": 40,  "max": 3, "gap": 2,  "pitch": 0.9,  "vol": 1.2, "pan": 1.0},
+  "body":     {"bus": "Moves", "prio": 30,  "max": 3, "gap": 3,  "pitch": 0.7,  "vol": 1.2, "pan": 1.0},
+  "step":     {"bus": "Moves", "prio": 10,  "max": 3, "gap": 3,  "pitch": 0.9,  "vol": 2.0, "pan": 1.0},
+  "ui":       {"bus": "UI",    "prio": 90,  "max": 2, "gap": 0,  "pitch": 0.0,  "vol": 0.0, "pan": 0.0}
+ },
+
+ "_sounds": "longest matching start of the name wins",
+ "sounds": {
+  "ko_": "ko", "final_hit": "ko", "ult_hit": "ko", "skip_giant_stomp": ["ko", {"gap": 90}], "ult_start": "call", "call_": "call",
+  "hit_": "impact_1", "hit_blunt_0": "impact_0", "hit_blunt_1": "impact_1", "hit_blunt_2": "impact_2", "hit_blunt_3": "impact_3",
+  "hit_slash_0": "impact_0", "hit_slash_1": "impact_1", "hit_slash_2": "impact_2", "hit_slash_3": "impact_3",
+  "hit_steam_0": "impact_0", "hit_steam_1": "impact_1", "hit_steam_2": "impact_2", "hit_steam_3": "impact_3",
+  "hit_beam_0": "impact_0", "hit_beam_1": "impact_1", "hit_beam_2": "impact_2", "hit_beam_3": "impact_3",
+  "hit_electric_0": "impact_0", "hit_electric_1": "impact_1", "hit_electric_2": "impact_2", "hit_electric_3": "impact_3",
+  "hit_bite_0": "impact_0", "hit_bite_1": "impact_1", "hit_bite_2": "impact_2", "hit_bite_3": "impact_3",
+  "block": "contact", "clash": ["contact", {"prio": 90}], "parry": "bell", "shield_break": ["bell", {"max": 1, "gap": 20}],
+  "shield_": "guard", "ledge_grab": "guard", "grab": "guard", "throw": "special", "tech": ["guard", {"prio": 64}],
+  "launch_": "launch", "whiff_": "swing", "dodge": "swing",
+  "jump": "body", "double_jump": "body", "land": "body", "land_heavy": ["body", {"prio": 44}], "knockdown": ["body", {"prio": 50}], "dash": "body", "skid": "body", "fast_fall": "body",
+  "step_": "step", "go_big": ["bell", {"max": 2, "gap": 10}], "respawn": "guard", "meter_full": ["call", {"pan": 0.8, "max": 2}],
+  "skip_": "special", "skip_whistle": ["special", {"max": 1, "gap": 20, "pitch": 0.0}], "skip_skim": ["special", {"pitch": 0.0, "seq": 32}], "skip_shoe_fall": ["special", {"prio": 90, "pitch": 0.0}], "boot_": "body", "ui_": "ui"
+ },
+
+ "_events": "event type -> sound, or a list. {field} is filled from the event. delay in frames. key: pick by a field of the event",
+ "alias": {"effect": {"normal": "blunt", "": "blunt"}},
+ "events": {
+  "hit": "hit_{effect}_{level}",
+  "block": "block", "parry": "parry", "clash": "clash",
+  "ko": ["ko_boom", {"play": "ko_ping", "delay": 9}],
+  "final_hit": "final_hit",
+  "respawn": "respawn",
+  "jump": "jump", "double_jump": "double_jump",
+  "land": {"key": "heavy", "true": "land_heavy", "false": "land"},
+  "dash": "dash", "skid": "skid", "fast_fall": "fast_fall", "tech": "tech", "knockdown": "knockdown", "bounce": {"play": "land_heavy", "vol": 1.5},
+  "dodge": "dodge", "ledge_grab": "ledge_grab",
+  "shield_on": "shield_on", "shield_off": "shield_off", "shield_break": "shield_break",
+  "grab": "grab", "throw": "throw", "grab_break": "tech",
+  "big": "go_big", "meter_full": "meter_full", "ult_start": "ult_start", "ult_hit": "ult_hit"
+ },
+ "_silent": "known events without a sound of their own, on purpose",
+ "silent": ["whiff", "move", "charge", "jump_start", "turn", "match_start", "match_end", "ult_end", "despawn", "footstep", "swing", "launch", "spawn", "fx", "sudden_death"],
+
+ "launch_kb": [105.0, 145.0],
+ "big_hit": {"pitch": -1.2, "vol": 1.5},
+
+ "swing": {
+  "default": "whiff_medium",
+  "jab1": "whiff_light", "jab2": "whiff_light", "jab3": "whiff_medium", "d_tilt": "whiff_light", "u_tilt": "whiff_light", "f_tilt": "whiff_medium", "dash_attack": "whiff_medium",
+  "f_smash": "whiff_heavy", "u_smash": "whiff_heavy", "d_smash": "whiff_heavy",
+  "n_air": "whiff_medium", "f_air": "whiff_medium", "b_air": "whiff_heavy", "u_air": "whiff_light", "d_air": "whiff_heavy",
+  "grab": "whiff_light", "dash_grab": "whiff_light", "getup_attack": "whiff_medium", "ledge_attack": "whiff_medium"
+ },
+
+ "_fx": "a kit-made fx event plays the sound with the same name, unless the fighter table fx says otherwise",
+ "_fighters": "cues: move -> [[when, sound], ...]. when: a frame number, or a mark read from the move data: motion:0 (start of that motion entry), hit:0, spawn, recall, zip, fetch, release, cinema:<name in 'ultimate'>. #2 at the end of a sound picks take 2. swing: replaces the general swing, \"\" = none",
+ "fighters": {
+  "skip": {
+   "cues": {
+    "s_special_off": [["motion:0", "skid"], ["motion:0", "whiff_medium"]],
+    "u_special_off": [[3, "whiff_light"]],
+    "d_special": [[1, "whiff_light"]],
+    "d_special_off": [["fetch", "whiff_light"]]
+   },
+   "events": {"ult_hit": ""},
+   "swing": {"s_special": "", "s_special_off": "", "u_special": "", "u_special_off": "", "d_special": "", "d_special_land": "", "d_special_off": "", "ultimate": ""},
+   "steps": {"run": {"len": 20, "at": [0, 10]}, "walk": {"len": 24, "at": [0, 12]}},
+   "step_sounds": ["step_boot", "step_foot"], "step_off_sounds": ["step_foot", "step_foot"], "part": "boot",
+   "fx": {}
+  }
+ },
+ "steps_default": {"run": {"len": 24, "at": [0, 12]}, "walk": {"len": 32, "at": [0, 16]}},
+ "step_sounds_default": ["step_foot", "step_foot"],
+
+ "articles": {
+  "other_shoe": {"spawn": "skip_shoe_fall"}
+ },
+
+ "_duck": "music only. db: how far down, hold and release in frames, lowpass in Hz (0 = open)",
+ "duck": {
+  "hit_3":      {"db": -5.0,  "hold": 10, "release": 24, "lowpass": 0},
+  "parry":      {"db": -6.0,  "hold": 14, "release": 26, "lowpass": 0},
+  "big":        {"db": -4.0,  "hold": 20, "release": 24, "lowpass": 0},
+  "ko":         {"db": -11.0, "hold": 34, "release": 50, "lowpass": 1400},
+  "final_hit":  {"db": -14.0, "hold": 60, "release": 60, "lowpass": 520},
+  "ult_start":  {"db": -10.0, "hold": 70, "release": 50, "lowpass": 1800},
+  "ult_hit":    {"db": -14.0, "hold": 40, "release": 60, "lowpass": 700},
+  "shield_break": {"db": -8.0, "hold": 24, "release": 40, "lowpass": 1600},
+  "pause":      {"db": -7.0,  "hold": 0,  "release": 14, "lowpass": 900}
+ },
+
+ "ui": {"move": "ui_move", "confirm": "ui_confirm", "back": "ui_back", "error": "ui_error", "slide": "ui_slide", "panel": "ui_slide", "lock": "ui_lock", "pause": "ui_pause", "start": "ui_start", "tick": "ui_tick", "ready": "call_ready", "go": "call_go", "game": "call_game"},
+ "ui_gap_ms": 40,
+
+ "_music": "loop_beat: where the end jumps to. end_beat: where it jumps from. go_beat: the beat that lands on GO",
+ "music": {
+  "battle": {"file": "open_palm", "bpm": 150, "go_beat": 6, "loop_beat": 46, "end_beat": 398},
+  "menu": {"file": "menu", "bpm": 120, "loop_beat": 8, "end_beat": 168},
+  "results": {"file": "results", "bpm": 120, "loop_beat": 24, "end_beat": 88},
+  "victory": {"file": "victory", "bpm": 150},
+  "theme": {"file": "theme", "bpm": 150}
+ },
+ "stage_music": {"default": "battle", "open_palm": "battle"}
+}

@@ -1,0 +1,49 @@
+class_name SimAnim
+extends RefCounted
+## Chooses f.anim and f.anim_frame, the only two values the view needs to pick a pose. Names: docs/contracts/ANIMATION.md.
+
+static func update(sim: MatchSim, f: SimFighter) -> void:
+	if f.hitlag > 0 and not f.hitlag_victim: return            # an attacker holds the contact pose
+	var n := float(f.state_frame); var a := f.anim
+	match f.state:
+		"attack":
+			f.anim = f.move.anim; f.anim_frame = float(maxi(f.move_frame, 0))
+			if f.holding: f.anim = f.move.anim + "_charge"; f.anim_frame = float(f.charge_frames)
+			elif f.hold_frames > 0 and f.move_frame == f.move.hold_at: f.anim_frame = float(f.move_frame)
+			return
+		"idle", "dash", "skid", "turn", "crouch", "jumpsquat", "special_fall", "shield", "taunt", "getup", "tech", "ledge_hang", "ledge_climb", "ledge_roll", "grab_hold", "held", "spot_dodge", "roll_f", "roll_b", "air_dodge", "down", "entrance", "respawn": f.anim = f.state
+		"walk":                                                 # feet follow the real speed
+			f.anim_frame = (f.anim_frame if a == "walk" else 0.0) + clampf(absf(f.vel.x) / f.data.walk, 0.4, 1.3); f.anim = "walk"; return
+		"run": f.anim_frame = (f.anim_frame if a == "run" else 0.0) + clampf(absf(f.vel.x) / f.data.run, 0.6, 1.3); f.anim = "run"; return
+		"jump", "double_jump": f.anim = f.state if f.vel.y > -0.9 or n < 22.0 else "fall"
+		"fall": f.anim = "fast_fall" if f.fast_falling else "fall"
+		"land":
+			f.anim = "land_heavy" if f.state_len >= sim.rules.land_heavy_from else "land"
+			if f.state_len > sim.rules.land_hard: n = n * maxf(1.0, 22.0 / maxf(f.state_len, 1.0)) if f.anim == "land_heavy" else n
+		"shield_stun": f.anim = "shield_hit"
+		"parry": f.anim = "shield_hit"
+		"shield_drop": f.anim = "land"; n += 2.0
+		"shield_break": f.anim = "dizzy" if f.grounded else "hurt_air"
+		"tech_roll", "getup_roll": f.anim = "roll_f" if f.dodge_dir.x * f.facing > 0.0 else "roll_b"
+		"tech_wall": f.anim = "tech"
+		"ledge_jump": f.anim = "ledge_climb"; n += 6.0
+		"ledge_trump": f.anim = "hurt_air"
+		"thrown": f.anim = "held"
+		"clash", "grab_release": f.anim = "hurt_light"
+		"hurt": _hurt(f); return
+		"tumble": f.anim_frame = (f.anim_frame if a == "tumble" else 0.0) + 1.0; f.anim = "tumble"; return
+		_: f.anim = "idle"
+	f.anim_frame = n
+
+## The first picture of a hit is the strongest pain pose, held for the whole freeze. Then a flat flight, then a spin.
+static func _hurt(f: SimFighter) -> void:
+	if f.launch_pending:
+		f.anim = "hurt_heavy" if f.grounded and f.hurt_level > 0 else ("hurt_light" if f.grounded else "hurt_air"); f.anim_frame = 0.0; return
+	if f.tumble:
+		var speed := (f.kb_vel + f.vel).length()
+		if f.anim == "tumble" or (f.state_frame > 8 and speed < 3.2): f.anim_frame = (f.anim_frame if f.anim == "tumble" else 0.0) + clampf(speed * 0.55, 0.7, 2.0); f.anim = "tumble"
+		else: f.anim = "launch"; f.anim_frame = float(f.state_frame)
+		return
+	if not f.grounded: f.anim = "hurt_air"
+	elif not f.anim.begins_with("hurt_") or f.anim == "hurt_air": f.anim = "hurt_light"
+	f.anim_frame = float(f.state_frame)

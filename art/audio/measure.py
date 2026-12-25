@@ -74,6 +74,12 @@ def music(path, out, sections=(), loop_from=None, spb=None):
     if loop_from is not None:
         j = np.concatenate([x[-4:], x[loop_from:loop_from + 4]])[:, 0]; dd = np.abs(np.diff(x[:, 0])); k = int(.05 * SR); print("  seam: step %.5f, usual step mean %.5f, 99.9%% %.5f; RMS 50 ms before end %.1f dB, after the jump %.1f dB, before the jump target %.1f dB" % (np.abs(np.diff(j)).max(), dd.mean(), np.quantile(dd, .999), todb(np.sqrt((x[-k:] ** 2).mean())), todb(np.sqrt((x[loop_from:loop_from + k] ** 2).mean())), todb(np.sqrt((x[max(0, loop_from - k):loop_from] ** 2).mean() + 1e-12))))
 
+def seam(path, loop_s, end_s):
+    """how well the end of the loop matches the place it jumps to: the next 0.5 s after both points should be the same sound"""
+    x = load_any(path); a, b = int(round(loop_s * SR)), int(round(end_s * SR)); m = int(.35 * SR); m = min(m, len(x) - b - 500); u, v = x[a:a + m], x[b:b + m]; p, q = x[a - m:a], x[b - m:b]
+    jump = np.abs(x[a] - x[b - 1]).max(); usual = np.abs(np.diff(x[b - 4410:b], axis=0)).max(); d = todb(np.sqrt(((u - v) ** 2).mean())) - todb(np.sqrt((u ** 2).mean())); e = todb(np.sqrt(((p - q) ** 2).mean())) - todb(np.sqrt((p ** 2).mean()))
+    print("  loop seam: difference after the jump %.1f dB, before it %.1f dB under the music; sample step %.4f, largest usual step there %.4f" % (d, e, jump, usual))
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[0] == "sfx": table(a[1:])

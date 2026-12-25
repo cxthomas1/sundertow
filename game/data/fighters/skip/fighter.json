@@ -77,6 +77,10 @@
   "extra_jump_off": 1,
   "kick_mult_off": 0.7,
   "boot_return_offstage": 300,
-  "boot_opponent_kick_speed": 1.6
+  "boot_opponent_kick_speed": 1.6,
+  "not_kicks": [
+   "jab1",
+   "jab2"
+  ]
  }
 }
