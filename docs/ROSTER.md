@@ -15,7 +15,7 @@ First stage: **The Open Palm**. Later stages (Left Ear Lane, The Milky Teeth, Cr
 
 ## Playable in the first release
 
-**Proportions (rule from the user, 2026-12-25).** No oversized body parts. Every fighter has normal, heroic proportions. The giant's part shows in its design (worn enamel, brass bolts) and in an **aura**: drawn flames round that part, low at rest, bright when it strikes, gone when the part is gone. Only Go Big makes it large, for one hit.
+**Proportions (2026-12-25).** The user asked for a normal foot for Skip, with an aura or a special shoe instead. The lead applies the same idea to everyone: no oversized body parts. Every fighter has normal, heroic proportions. The giant's part shows in its design (worn enamel, brass bolts) and in an **aura**: drawn flames round that part, low at rest, bright when it strikes, gone when the part is gone. Only Go Big makes it large, for one hit.
 
 ### Skip. The left boot. Hero, acrobat, light. Archetype G (weight 80, run 2.3)
 Sun yellow, cream, tomato red hair and lace, brown skin. Signature part: the left shoe, an enamel high-top of normal size with a rocket heel, a long lace and a blue aura.

@@ -14,7 +14,7 @@ Frame 1 of a move is the tick of the press. Total 25 = free on frame 26. During 
 |---|---|
 | `match_sim` | phases, stocks, KO, respawn, time, sudden death, articles, `state_hash()` |
 | `sim_fighter` | all state of one fighter |
-| `sim_input`, `sim_actions` | presses, buffer, flicks (button up to 3 frames after a flick = smash); which action a press starts |
+| `sim_input`, `sim_actions` | presses, buffer, flicks (button up to 3 frames after a flick = heavy); which action a press starts |
 | `sim_states`, `sim_moves` | states; moves, charge, Go Big, active boxes |
 | `sim_motion`, `sim_ledge`, `sim_grab` | flight and collision; ledge; holds and throws |
 | `sim_hits`, `sim_predict` | hits; launch prediction (final hit, KO percent) |
@@ -33,7 +33,7 @@ Frame 1 of a move is the tick of the press. Total 25 = free on frame 26. During 
 3. What is special goes in `kits/<id>.gd extends Kit` (hooks and comments in `kit.gd`). Private state = the kit's own variables, public values = `f.vars`. Things on the stage: `sim.spawn_article(...)`, moved in `article_tick`. Chance only from `sim.rng`.
 4. Go Big makes a box reach 1.6 times as far. If the part grows sideways in that pose, give the hitbox `big {offset, offset2, radius}`.
 5. `launch` in a hit is a list of launch changes; only the largest counts.
-6. Look: `art/shot.sh res://src/tools/hitbox_sheet.gd -- <id> f_smash,u_air out.png 6 300 [big,off,max=4]` (red hits, blue can be hit, yellow swollen part, green grab). Then run the tests, and add the fighter to the soak in `tests/t_soak.gd`.
+6. Look: `art/shot.sh res://src/tools/hitbox_sheet.gd -- <id> f_heavy,u_air out.png 6 300 [big,off,max=4]` (red hits, blue can be hit, yellow swollen part, green grab). Then run the tests, and add the fighter to the soak in `tests/t_soak.gd`.
 
 ## Rules added by QA (each has a test in `tests/t_regress.gd`)
 - `SimLedge.arrive(f, landed := true)`: gives jumps back. Only a real landing (`landed`) resets the ledge count, a ledge jump does not.
