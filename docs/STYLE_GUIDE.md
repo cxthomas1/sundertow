@@ -1,20 +1,22 @@
 # Style guide (everyone: art, effects, UI, sound)
 
-**One line:** a bright, heroic space adventure drawn like a high-end anime feature: solid 3D form, hand-inked line, flat decisive shadows.
+**One line:** a grand space adventure drawn like a high-end anime feature: solid 3D form, hand-inked line, flat decisive shadows, star light.
+**Out since 25 December:** bolts, screws, brass, copper boilers, rivets, enamel, wood, canvas, rope, houses, boats, ivy, pastel toys, body parts of a giant.
 **Test for everything:** would this be mistaken for a mobile game? If yes, it is wrong.
 
 ## Shape
 1. Silhouette first. Every fighter reads as a black shape at 64 px. One signature part nobody else has, and it is big.
 2. Cut flat planes and corners into forms. Tapered, angular shapes look like anime; capsules and balls look like toys. Vary thick and thin.
-3. Heroes: open curves, upward lines. Villains: hooks, wedges, closed heavy shapes. Everyone keeps a little humour.
-4. Materials: worn enamel paint, cream canvas, brass, copper, glass, rope. One round brass bolt on every former part of the giant.
+3. Heroes: open curves, upward lines, face to the light. Villains: hooks, points and closed shapes that lean towards the opponent, face half in shadow, eyes as the brightest point. Everybody looks serious.
+4. Materials: pearl-white and coloured hull plates, graphite, dark flexible suit, technical cloth and leather, crystal, glass, plasma. Every fighter has exactly one star shard: a small crystal core with a white centre in the fighter's own colour.
 
 ## Colour
 | | Dominant 60% | Support 30% | Accent 10% |
 |---|---|---|---|
 | Skip | sun yellow #FFC928 | cream #FBF2DE | tomato #E8392C |
-| Humph | pistachio #A4E08C | copper, apricot skin | cherry red taps |
-| High Five | cobalt #2B4FD0 | cream #F4EEE0 | coral-pink beam #FF4F7B |
+| Humph | pistachio skin #B4DC8C | plum suit, copper-coloured plates | amber eyes, mint fuel |
+| High Five | cobalt #2B4FD0 | night blue, pearl white | coral beam and mantle #FF4F7B |
+| Qualm | near black and deep space | cold star light | set by the new design |
 | Morsel | bone #F1E8D3 | slate #38405A | cherry check #D8283C |
 
 - Lights are warm, shadows turn violet, back light is pale cyan (#8FE0FF). Ink is violet-black #1A0F24, never pure black.
@@ -32,13 +34,16 @@ Snappy, then held. Poses change in steps; position, camera and effects move ever
 Hand-drawn shapes: solid, sharp, with a dark part and a light part, on 2s, gone in 8 to 16 frames. Hit marks sit at the real contact point and never hide the fighter. Each fighter has an effect colour family: Skip yellow-white with red lace streaks, Humph white steam with cherry, High Five coral-pink beam with five-colour sparks, Morsel bone chips and slate dust. No soft round particles, no lens flares, no generic glow.
 
 ## Interface
-An exploded drawing of a machine, painted in flat enamel. Big plain capitals, straight part lines, brass bolts, plenty of empty space. Panels slide apart in 8 frames and lock with a click. No candy buttons, no glow, no gradients with bevels, no rounded pill shapes everywhere. Cream #FBF2DE paper, ink #1A0F24, one accent per screen. Text never under 22 px at 1080p.
+Instruments of a very good starship: deep space blue and graphite glass, one or two thin lines of light, orbits and ellipses as the only ornament, big plain capitals, plenty of empty space. Panels arrive in 8 frames along an orbit or a straight line and lock with a short pulse of light. The damage gauge is a glowing core that gets more unstable. No bolts, no paper, no candy buttons, no hexagon wallpaper, no lines of fake computer text, no cyan on everything: the accent is the fighter's colour. Text never under 22 px at 1080p.
 
 ## Sound
-One theme, many arrangements, 144 / 150 / 160 BPM. Brass, organ, drums, handclaps, big and optimistic. Hits peak at once with a short tail. Loudness order: KO, hits and parry, explosions, specials, dodges, whiffs, landings, steps. The KO ping is a single clear brass bolt.
+One theme, many arrangements, 144 / 150 / 160 BPM. Heroic brass and drums carried by synthesisers, wide and bright. Hits peak at once with a short tail. Loudness order: KO, hits and parry, explosions, specials, dodges, whiffs, landings, steps. The KO: the core goes out, a short pull inwards and then one clear high star tone.
 
 ## Aura
-The giant's part of each fighter burns with a flat, drawn aura (`shaders/aura.gdshader`, `aura` in the model file): two layers, no blur, tongues that lean away from the motion, one colour per palette that stands out from both the fighter and the sky. Rest 0.7, attack 1.0, Go Big 1.5. No oversized body parts.
+The shard of each fighter burns with a flat, drawn aura (`shaders/aura.gdshader`, `aura` in the model file): two layers, no blur, tongues that lean away from the motion, one colour per palette that stands out from both the fighter and the sky. Rest 0.7, attack 1.0, Go Big 1.5. It comes from the core, not from the whole limb. No oversized body parts.
 
 ## Shield
-One word for it everywhere: **shield**. A see-through, faceted shell of energy in the player's colour, held by one brass bolt (the user's choice, 2026-12-25). Flat facets, light edges, a slow current that climbs it, clear in the middle so the fighter keeps their colours. It cracks pane by pane and gets smaller as it wears down. Never a smooth, glossy, round bubble.
+One word for it everywhere: **shield**. A see-through, faceted shell of energy in the player's colour (the user's choice, 2026-12-25), fed by the fighter's core. Flat facets, light edges, a slow current that climbs it, clear in the middle so the fighter keeps their colours. It cracks pane by pane and gets smaller as it wears down. Never a smooth, glossy, round bubble.
+
+## Space behind the fight
+Real astronomy is the source: nebulae, ring systems, moons with craters, comets with two tails, star clusters, the thin blue edge of an atmosphere. Big calm areas, one main thing per picture. Colour is allowed to be bold. If the background is dark (L* 42 or less), fighters get a thin pale outer line outside the ink so that they never sink into it. Stations and platforms look built and used by people who can fly: clean hull plates, few large panels, light along the edge you can stand on. Never grey corridors, never pipes and vents as decoration.
