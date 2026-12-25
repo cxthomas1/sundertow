@@ -1,18 +1,22 @@
 # Gameplay programmer
 
 ## Done
-- `game/src/sim/` complete for one fighter: input, movement, moves, Go Big, hits, grabs, ledge, shield, match rules, Skip's kit. Page: `game/src/sim/README.md`.
-- `game/tests/`: 76 tests, about 9 s, exit code 1 on any failure or script error.
-- `game/src/tools/hitbox_sheet.gd`. Skip's hitboxes and hurtboxes fitted to the poses of 25 December, three rounds.
-- Ultimate follows the animator's clock: impact on 150, total 168.
-- Ran 2400 ticks of a CPU match through `FighterView`, `CameraRig` and the boot view: no errors, no missing animation.
+- `game/src/sim/` complete for one fighter. Page: `game/src/sim/README.md`. 99 tests, about 28 s, all pass.
+- CPU players rewritten: `src/ai/cpu_player.gd` (intentions, no input reading: it sees the match as late as its level says), `cpu_eye.gd`, `move_table.gd` (measures reach and speed from the move data), habits in `data/fighters/skip/ai.json`.
+- Damage of Skip's moves up by 18% (heavies 7%), growth of the KO moves up by 6%, so a bolt no longer takes two minutes.
+- Events `footstep` and `fast_fall`. Effects and sound use them.
+- Search for loops: `tests/t_loops.gd`, with a perfect attacker (`looper.gd`) against somebody who escapes sensibly.
+- Skip after the shoe change: boxes fitted to the drawn shoe, nothing under the floor at Go Big, entrance fixed, Go Big shoe drawn 3.4 times as large (reach in the rules unchanged at 2.5).
+- Eyebrows in the hair colour, white specks under the sole gone (they were small cut-outs in the sole), 16 new portraits.
+- Aura: drawn flame tongues behind the shoe (`shaders/aura.gdshader`), calm at rest, larger when she strikes.
+- Camera: 20% of the screen height for a fighter up close, 9.1% at the widest. It opens at once and closes in only after a quiet moment.
 
 ## Next
-- Rerun `soak.cpu_matches` when the AI file compiles, then tune KO percents from those matches.
-- `MatchScene` as a whole when `FxLayer` exists.
+- A person has to play it: reflexes and pressure per level, pace, zoom.
+- Kits for the next fighters; give each an `ai.json`.
 
 ## Known problems
-- 1 test is red: `soak.cpu_matches`, because `src/ai/cpu_player.gd` does not compile (see REQUESTS.md).
-- CPU against CPU (patched copy): one on one matches mostly run into the 150 s limit, one hit in about 3 s, KOs at 103 to 172%. Not clear yet whether the numbers or the passive CPU are the reason.
-- `d_heavy` back kick at Go Big size does not fit its pose well.
-- Real-time feel is not judged here, nobody has played it.
+- `f_heavy` is Skip's best move: 11 to 22% of all damage, KO at 78% from the middle without charge.
+- `s_special_off` (side special without the shoe) comes up rarely: not in every set of 6 or 7 matches.
+- Camera: for up to about a second after somebody comes back from far away, fighters close together can be under 14% (lowest seen 10.8%).
+- Full charge `f_heavy` right at the ledge KOs from 27%. From 0% nothing KOs.

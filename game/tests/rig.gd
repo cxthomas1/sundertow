@@ -54,3 +54,5 @@ func check(ok: bool, msg: String) -> bool:
 	return ok
 func near(a: float, b: float, tol: float, msg: String) -> bool: return check(absf(a - b) <= tol, "%s: got %.3f, want %.3f +- %.3f" % [msg, a, b, tol])
 func same(a: Variant, b: Variant, msg: String) -> bool: return check(a == b, "%s: got %s, want %s" % [msg, a, b])
+## Damage as written in the move data: tests check the rules, the numbers may be tuned.
+func dmg(id: String, who := 0, k := 0) -> float: var m: Dictionary = f(who).data.moves[id]; return float(m.hitboxes[k].damage if not m.hitboxes.is_empty() else m.spawn.damage)

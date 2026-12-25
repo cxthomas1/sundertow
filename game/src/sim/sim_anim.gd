@@ -13,8 +13,8 @@ static func update(sim: MatchSim, f: SimFighter) -> void:
 			return
 		"idle", "dash", "skid", "turn", "crouch", "jumpsquat", "special_fall", "shield", "taunt", "getup", "tech", "ledge_hang", "ledge_climb", "ledge_roll", "grab_hold", "held", "spot_dodge", "roll_f", "roll_b", "air_dodge", "down", "entrance", "respawn": f.anim = f.state
 		"walk":                                                 # feet follow the real speed
-			f.anim_frame = (f.anim_frame if a == "walk" else 0.0) + clampf(absf(f.vel.x) / f.data.walk, 0.4, 1.3); f.anim = "walk"; return
-		"run": f.anim_frame = (f.anim_frame if a == "run" else 0.0) + clampf(absf(f.vel.x) / f.data.run, 0.6, 1.3); f.anim = "run"; return
+			_stride(sim, f, clampf(absf(f.vel.x) / f.data.walk, 0.4, 1.3)); return
+		"run": _stride(sim, f, clampf(absf(f.vel.x) / f.data.run, 0.6, 1.3)); return
 		"jump", "double_jump": f.anim = f.state if f.vel.y > -0.9 or n < 22.0 else "fall"
 		"fall": f.anim = "fast_fall" if f.fast_falling else "fall"
 		"land":
@@ -34,6 +34,16 @@ static func update(sim: MatchSim, f: SimFighter) -> void:
 		"tumble": f.anim_frame = (f.anim_frame if a == "tumble" else 0.0) + 1.0; f.anim = "tumble"; return
 		_: f.anim = "idle"
 	f.anim_frame = n
+
+## Walk and run: the picture goes on by k. A footstep is sent when it passes a frame on which a foot comes down (fighter.json "steps", made from the animation).
+## Event footstep: fighter, at, foot (0 = near, 1 = far), run.
+static func _stride(sim: MatchSim, f: SimFighter, k: float) -> void:
+	var from := f.anim_frame if f.anim == f.state else 0.0; f.anim = f.state; f.anim_frame = from + k
+	var s: Dictionary = f.data.steps.get(f.kit.gait(f), {})
+	if s.is_empty() or not f.grounded: return
+	var n := float(s.len)
+	for i in s.at.size():
+		if floorf((f.anim_frame - s.at[i]) / n) > floorf((from - s.at[i]) / n): sim.emit("footstep", {"fighter": f.index, "at": f.pos, "foot": i, "run": f.state == "run"})
 
 ## The first picture of a hit is the strongest pain pose, held for the whole freeze. Then a flat flight, then a spin.
 static func _hurt(f: SimFighter) -> void:

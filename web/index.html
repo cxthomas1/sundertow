@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SUNDERTOW</title>
+<meta name="claude:search" content="Playable web version of SUNDERTOW, a cartoon platform fighter in space. Play a match against the computer on a phone with touch buttons, or on a computer with keyboard or gamepad. Bright flat cel-shaded look, one stage with three platforms. Also known as: brawler, party fighting game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1A0F24">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!--HEAD-->
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="stylesheet" href="shell.css">
+</head>
+<body class="loading">
+<main id="picture"><canvas id="canvas" tabindex="0">This browser cannot show the game.</canvas></main>
+
+<section id="load" aria-live="polite">
+	<img class="hero" src="skip.webp" alt="">
+	<div class="words">
+		<h1>SUNDERTOW</h1>
+		<p class="tag">They all used to be somebody</p>
+		<div class="bar"><i id="fill"></i></div>
+		<p id="note">Loading</p>
+	</div>
+</section>
+
+<section id="pad" hidden aria-label="Touch controls">
+	<div id="stickzone"><div id="ring"><svg viewBox="-60 -60 120 120" aria-hidden="true"><path d="M0-49l9 11H-9zM0 49l9-11H-9zM-49 0l11-9V9zM49 0L38-9V9z"/></svg><div id="knob"></div></div></div>
+	<div id="keys"></div>
+	<button id="pause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+	<p id="turn">Turn your phone sideways for the big picture</p>
+</section>
+<output id="stats" hidden></output>
+
+<script>window.SHELL_BUILD = /*BUILD*/{};</script>
+<script src="shell.js"></script>
+<script src="index.js"></script>
+<script>Shell.start();</script>
+</body>
+</html>

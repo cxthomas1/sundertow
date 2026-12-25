@@ -56,14 +56,9 @@ func _anim() -> String:
 	return a + "_off" if not f.vars.get("boot", true) and lib.has(a + "_off") else a
 
 func _swell(pose: Dictionary, k: float) -> void:
-	var sc: Dictionary = (pose.get("sc", {}) as Dictionary).duplicate(); var parts: Dictionary = f.data.raw.get("big_bones", {}) if f.data and "raw" in f.data else {}
+	var parts: Dictionary = f.data.raw.get("big_bones", {}) if f.data and "raw" in f.data else {}
 	if parts.is_empty() and f.move.has("big"): parts = {f.move.big.part: 1.0}
-	for b in parts: sc[b] = float(sc.get(b, 1.0)) * (1.0 + (k - 1.0) * float(parts[b]))
-	pose.sc = sc
-	if not f.grounded: return
-	for s in ["n", "f"]: # a swollen foot stands on its sole, so its ankle has to be higher
-		var g := float(sc.get("foot_" + s, 1.0)); var ft: Array = pose["f" + s]
-		if g > 1.01 and ft[1] < 0.35: var up := (g - 1.0) * model.sole / model.solver.leg; pose["f" + s] = [ft[0], maxf(ft[1], up), ft[2]]
+	model.swell(pose, k, parts, f.grounded)
 
 func bone_u(n: String) -> Vector2: var o := model.bone_global(n).origin; return Vector2(o.x, o.y) / S
 

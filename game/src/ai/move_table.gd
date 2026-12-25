@@ -2,35 +2,45 @@ class_name MoveTable
 extends RefCounted
 ## What each move of a fighter reaches and when, computed from the move data. The CPU needs no hand-written ranges.
 static var _cache := {}
-const GROUND := ["jab1", "f_tilt", "u_tilt", "d_tilt", "f_heavy", "u_heavy", "d_heavy", "dash_attack"]
+const GROUND := ["jab1", "f_tilt", "u_tilt", "d_tilt", "f_heavy", "u_heavy", "d_heavy", "grab"]
+const RUNNING := ["dash_attack", "dash_grab", "f_heavy", "u_heavy", "d_heavy"]
 const AIR := ["n_air", "f_air", "b_air", "u_air", "d_air"]
-var rows := {}      # id -> {x0, x1, y0, y1, start, end, total, damage, kill, angle}
+var rows := {}      # id -> see _add
+var rise := {}      # id -> height that the move's own motion climbs
 
 static func get_for(id: String, moves: Dictionary) -> MoveTable:
 	if not _cache.has(id):
 		var t := MoveTable.new()
 		for m in moves: t._add(m, moves[m])
+		for m in moves:                                      # the first jab is worth what usually comes after it
+			var q: String = m; var part := 0.7
+			while moves[q].has("cancel") and part > 0.3: q = moves[q].cancel.into[0]; t.rows[m].damage += float(t.rows[q].damage) * part; part *= 0.8
 		_cache[id] = t
 	return _cache[id]
+static func clear_cache() -> void: _cache.clear()
 
+## boxes: [first frame, last frame, x0, x1, y0, y1], x = forward. start, end: active frames. free: first frame another action may start. best: the strongest hit.
 func _add(id: String, m: Dictionary) -> void:
-	var r := {"x0": 1e9, "x1": -1e9, "y0": 1e9, "y1": -1e9, "start": 999, "end": 0, "total": int(m.get("total", 40)), "damage": 0.0, "kill": 0.0, "angle": 45.0}
-	var best := 0.0; var groups := {}
-	for h in m.get("hitboxes", []):
-		var rad := float(h.radius)
-		for o in [h.offset, h.get("offset2", h.offset)]:
-			r.x0 = minf(r.x0, o[0] - rad); r.x1 = maxf(r.x1, o[0] + rad); r.y0 = minf(r.y0, o[1] - rad); r.y1 = maxf(r.y1, o[1] + rad)
-		r.start = mini(r.start, int(h.frames[0])); r.end = maxi(r.end, int(h.frames[1]))
-		var g = h.get("group", 0); groups[g] = maxf(groups.get(g, 0.0), float(h.damage))
-		var kb := float(h.damage) * float(h.kbg) / 100.0 + float(h.bkb) * 0.1
-		if kb > best: best = kb; r.kill = kb; r.angle = float(h.angle)
+	var r := {"id": id, "boxes": [], "start": 999, "end": 0, "total": int(m.total), "free": mini(int(m.cancel_frame), int(m.total) + 1), "damage": 0.0, "best": {}, "air": bool(m.air), "lag": int(m.landing_lag), "motion": m.motion, "grab": m.has("grab"), "heavy": bool(m.heavy)}
+	var groups := {}
+	for h: Dictionary in m.hitboxes:
+		_box(r, h.frames, h.offset, h.offset2, h.radius); groups[h.group] = maxf(groups.get(h.group, 0.0), h.damage)
+		if r.best.is_empty() or h.damage > r.best.damage: r.best = h
 	for g in groups: r.damage += groups[g]
-	if m.has("grab"):
-		var gr: Dictionary = m.grab; r.x0 = 0.0; r.x1 = gr.offset[0] + gr.radius; r.y0 = gr.offset[1] - gr.radius; r.y1 = gr.offset[1] + gr.radius; r.start = int(gr.frames[0]); r.end = int(gr.frames[1]); r.damage = 7.0
+	if m.has("grab"): _box(r, m.grab.frames, m.grab.offset, m.grab.offset, float(m.grab.radius)); r.damage = 7.0
 	rows[id] = r
+	var up := 0.0
+	for q: Dictionary in m.motion: up += maxf(0.0, float(q.get("vy", 0.0))) * (q.frames[1] - q.frames[0] + 1)
+	rise[id] = up
+func _box(r: Dictionary, fr: Array, a: Vector2, b: Vector2, rad: float) -> void:
+	r.boxes.append([int(fr[0]), int(fr[1]), minf(a.x, b.x) - rad, maxf(a.x, b.x) + rad, minf(a.y, b.y) - rad, maxf(a.y, b.y) + rad]); r.start = mini(r.start, int(fr[0])); r.end = maxi(r.end, int(fr[1]))
 
-## Does the move reach a body (centre rel, half width hw, half height hh)? rel.x is in front of the attacker.
-func reaches(id: String, rel: Vector2, hw: float, hh: float) -> bool:
-	if not rows.has(id): return false
+## First frame of the move on which it meets a body, or -1. mine, theirs: feet positions, one per frame, entry 0 = one frame after the press.
+## side: 1 or -1, where the attacker looks. half: half width of the body, tall: its height.
+func meets(id: String, mine: PackedVector2Array, theirs: PackedVector2Array, side: float, half: float, tall: float) -> int:
 	var r: Dictionary = rows[id]
-	return rel.x + hw > r.x0 and rel.x - hw < r.x1 and rel.y + hh > r.y0 and rel.y - hh < r.y1
+	for k in range(r.start, mini(r.end, mini(mine.size(), theirs.size())) + 1):
+		var d := theirs[k - 1] - mine[k - 1]; var x := d.x * side
+		for b: Array in r.boxes:
+			if k >= b[0] and k <= b[1] and x + half > b[2] and x - half < b[3] and d.y + tall > b[4] and d.y < b[5]: return k
+	return -1

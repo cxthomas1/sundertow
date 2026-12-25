@@ -12,7 +12,7 @@
      10.5
     ],
     "radius": 3.4,
-    "damage": 2.0,
+    "damage": 2.5,
     "angle": 361,
     "bkb": 18,
     "kbg": 25,
@@ -40,7 +40,7 @@
      10.5
     ],
     "radius": 3.4,
-    "damage": 2.0,
+    "damage": 2.5,
     "angle": 361,
     "bkb": 20,
     "kbg": 25,
@@ -68,7 +68,7 @@
      9
     ],
     "radius": 4.2,
-    "damage": 4.0,
+    "damage": 4.5,
     "angle": 361,
     "bkb": 45,
     "kbg": 95,
@@ -86,14 +86,14 @@
      9
     ],
     "offset": [
-     9,
-     4.5
+     8.3,
+     4.3
     ],
-    "radius": 4.8,
-    "damage": 8,
+    "radius": 4.4,
+    "damage": 9.5,
     "angle": 55,
     "bkb": 60,
-    "kbg": 96,
+    "kbg": 102,
     "effect": "blunt",
     "sfx": "hit_medium"
    },
@@ -103,14 +103,14 @@
      13
     ],
     "offset": [
-     9,
-     4.5
+     8.0,
+     4.2
     ],
     "radius": 4.0,
-    "damage": 5.5,
+    "damage": 6.5,
     "angle": 65,
     "bkb": 50,
-    "kbg": 85,
+    "kbg": 90,
     "effect": "blunt",
     "sfx": "hit_light"
    }
@@ -171,10 +171,10 @@
      8
     ],
     "radius": 4.4,
-    "damage": 7.5,
+    "damage": 9,
     "angle": 361,
     "bkb": 35,
-    "kbg": 101,
+    "kbg": 107,
     "effect": "blunt",
     "sfx": "hit_medium",
     "offset2": [
@@ -197,7 +197,7 @@
      14
     ],
     "radius": 4.4,
-    "damage": 5.5,
+    "damage": 6.5,
     "angle": 92,
     "bkb": 35,
     "kbg": 125,
@@ -214,7 +214,7 @@
      12
     ],
     "radius": 4.2,
-    "damage": 5.5,
+    "damage": 6.5,
     "angle": 92,
     "bkb": 35,
     "kbg": 125,
@@ -272,7 +272,7 @@
      2.2
     ],
     "radius": 3.0,
-    "damage": 5,
+    "damage": 6,
     "angle": 75,
     "bkb": 45,
     "kbg": 60,
@@ -330,17 +330,28 @@
      8
     ],
     "radius": 4.8,
-    "damage": 15,
+    "damage": 16,
     "angle": 361,
     "bkb": 30,
-    "kbg": 104,
+    "kbg": 110,
     "effect": "normal",
     "sfx": "hit_heavy",
     "offset2": [
      14.2,
      11.5
     ],
-    "tip": 1.0
+    "tip": 1.0,
+    "big": {
+     "offset": [
+      9,
+      7
+     ],
+     "offset2": [
+      20.5,
+      13.5
+     ],
+     "radius": 5.5
+    }
    }
   ],
   "charge": {
@@ -366,23 +377,23 @@
      8,
      12
     ],
-    "radius": 5.0,
-    "damage": 12,
+    "radius": 4.6,
+    "damage": 13,
     "angle": 88,
     "bkb": 35,
-    "kbg": 108,
+    "kbg": 114,
     "effect": "blunt",
     "sfx": "hit_heavy",
     "big": {
      "offset": [
-      7,
-      10
+      5.5,
+      8
      ],
      "offset2": [
-      12.5,
-      18.5
+      11.5,
+      15.5
      ],
-     "radius": 6.5
+     "radius": 5.5
     }
    },
    {
@@ -394,23 +405,23 @@
      0,
      21
     ],
-    "radius": 5.6,
-    "damage": 12,
+    "radius": 5.2,
+    "damage": 13,
     "angle": 88,
     "bkb": 35,
-    "kbg": 108,
+    "kbg": 114,
     "effect": "blunt",
     "sfx": "hit_heavy",
     "big": {
      "offset": [
-      -7,
-      24
+      -6.5,
+      21.5
      ],
      "offset2": [
-      5,
-      24
+      3,
+      21.5
      ],
-     "radius": 7.5
+     "radius": 6.6
     }
    }
   ],
@@ -504,16 +515,27 @@
      3
     ],
     "radius": 4.2,
-    "damage": 10,
+    "damage": 10.5,
     "angle": 32,
     "bkb": 35,
-    "kbg": 106,
+    "kbg": 112,
     "effect": "blunt",
     "sfx": "hit_heavy",
     "offset2": [
-     10.5,
+     9.6,
      3
-    ]
+    ],
+    "big": {
+     "offset": [
+      5,
+      4.5
+     ],
+     "offset2": [
+      13.5,
+      4.2
+     ],
+     "radius": 5.0
+    }
    },
    {
     "frames": [
@@ -525,26 +547,26 @@
      3
     ],
     "radius": 4.2,
-    "damage": 9,
+    "damage": 9.5,
     "angle": 32,
     "bkb": 35,
-    "kbg": 106,
+    "kbg": 112,
     "effect": "blunt",
     "sfx": "hit_heavy",
     "offset2": [
-     -9.5,
-     3.5
+     -9.0,
+     3.7
     ],
     "big": {
      "offset": [
-      -4,
-      4
+      -8.5,
+      5
      ],
      "offset2": [
-      -11.5,
-      4
+      -8.5,
+      11.5
      ],
-     "radius": 7
+     "radius": 5.5
     }
    }
   ],
@@ -638,10 +660,10 @@
      8
     ],
     "radius": 5.8,
-    "damage": 7,
+    "damage": 8.5,
     "angle": 361,
     "bkb": 25,
-    "kbg": 90,
+    "kbg": 95,
     "effect": "blunt",
     "sfx": "hit_medium",
     "offset2": [
@@ -655,16 +677,20 @@
      18
     ],
     "offset": [
-     0,
+     -3.6,
      8
     ],
-    "radius": 6.2,
-    "damage": 4.5,
+    "radius": 5.4,
+    "damage": 5.5,
     "angle": 361,
     "bkb": 20,
-    "kbg": 80,
+    "kbg": 85,
     "effect": "blunt",
-    "sfx": "hit_light"
+    "sfx": "hit_light",
+    "offset2": [
+     3.6,
+     8
+    ]
    }
   ],
   "air": true,
@@ -690,18 +716,18 @@
     ],
     "offset": [
      4,
-     9
+     8.6
     ],
-    "radius": 4.8,
-    "damage": 9.5,
+    "radius": 4.5,
+    "damage": 11,
     "angle": 45,
     "bkb": 25,
-    "kbg": 105,
+    "kbg": 111,
     "effect": "blunt",
     "sfx": "hit_medium",
     "offset2": [
-     12,
-     8
+     10.6,
+     7.9
     ]
    }
   ],
@@ -727,19 +753,19 @@
      9
     ],
     "offset": [
-     -4,
+     -3.5,
      9
     ],
-    "radius": 4.6,
-    "damage": 11,
+    "radius": 4.2,
+    "damage": 13,
     "angle": 361,
     "bkb": 22,
-    "kbg": 111,
+    "kbg": 118,
     "effect": "blunt",
     "sfx": "hit_heavy",
     "offset2": [
-     -13,
-     9.5
+     -9.4,
+     9
     ]
    }
   ],
@@ -769,10 +795,10 @@
      13.5
     ],
     "radius": 4.0,
-    "damage": 7,
+    "damage": 8.5,
     "angle": 80,
     "bkb": 15,
-    "kbg": 137,
+    "kbg": 145,
     "effect": "blunt",
     "sfx": "hit_medium",
     "offset2": [
@@ -791,10 +817,10 @@
      14.5
     ],
     "radius": 4.2,
-    "damage": 7,
+    "damage": 8.5,
     "angle": 80,
     "bkb": 15,
-    "kbg": 137,
+    "kbg": 145,
     "effect": "blunt",
     "sfx": "hit_medium",
     "offset2": [
@@ -859,10 +885,10 @@
     ],
     "offset": [
      1,
-     -2
+     -0.8
     ],
-    "radius": 5.0,
-    "damage": 10.5,
+    "radius": 4.4,
+    "damage": 12.5,
     "angle": 270,
     "bkb": 20,
     "kbg": 90,
@@ -876,10 +902,10 @@
     ],
     "offset": [
      1,
-     -2
+     -0.8
     ],
-    "radius": 4.4,
-    "damage": 8,
+    "radius": 4.2,
+    "damage": 9.5,
     "angle": 60,
     "bkb": 25,
     "kbg": 80,
@@ -952,10 +978,10 @@
   "hitboxes": [],
   "throw": {
    "release": 12,
-   "damage": 7,
+   "damage": 8.5,
    "angle": 45,
    "bkb": 60,
-   "kbg": 60,
+   "kbg": 64,
    "path": [
     [
      0,
@@ -983,10 +1009,10 @@
   "hitboxes": [],
   "throw": {
    "release": 15,
-   "damage": 9,
+   "damage": 10.5,
    "angle": 45,
    "bkb": 62,
-   "kbg": 70,
+   "kbg": 74,
    "back": true,
    "path": [
     [
@@ -1015,7 +1041,7 @@
   "hitboxes": [],
   "throw": {
    "release": 13,
-   "damage": 6,
+   "damage": 7,
    "angle": 90,
    "bkb": 70,
    "kbg": 62,
@@ -1046,7 +1072,7 @@
   "hitboxes": [],
   "throw": {
    "release": 14,
-   "damage": 5,
+   "damage": 6,
    "angle": 75,
    "bkb": 68,
    "kbg": 45,
@@ -1085,7 +1111,7 @@
      4
     ],
     "radius": 5,
-    "damage": 6,
+    "damage": 7,
     "angle": 361,
     "bkb": 50,
     "kbg": 50,
@@ -1102,7 +1128,7 @@
      4
     ],
     "radius": 5,
-    "damage": 6,
+    "damage": 7,
     "angle": 361,
     "bkb": 50,
     "kbg": 50,
@@ -1186,11 +1212,11 @@
      23
     ],
     "offset": [
-     7.5,
+     7,
      4
     ],
-    "radius": 5.4,
-    "damage": 7,
+    "radius": 5.0,
+    "damage": 8.5,
     "angle": 361,
     "bkb": 50,
     "kbg": 50,
@@ -1249,7 +1275,7 @@
    "vx": 2.5,
    "vy": 0.62,
    "gravity": 0.036,
-   "damage": 9,
+   "damage": 10.5,
    "angle": 361,
    "bkb": 35,
    "kbg": 75,
@@ -1279,7 +1305,7 @@
      3.6
     ],
     "radius": 5.4,
-    "damage": 3.5,
+    "damage": 4,
     "angle": 24,
     "bkb": 62,
     "kbg": 4,
@@ -1298,7 +1324,7 @@
      3.6
     ],
     "radius": 5.6,
-    "damage": 4.5,
+    "damage": 5.5,
     "angle": 22,
     "bkb": 78,
     "kbg": 4,
@@ -1317,7 +1343,7 @@
      4.5
     ],
     "radius": 6.2,
-    "damage": 8,
+    "damage": 9.5,
     "angle": 42,
     "bkb": 45,
     "kbg": 78,
@@ -1387,7 +1413,7 @@
      3
     ],
     "radius": 4.4,
-    "damage": 6,
+    "damage": 7,
     "angle": 65,
     "bkb": 45,
     "kbg": 60,
@@ -1452,7 +1478,7 @@
      6
     ],
     "radius": 5.8,
-    "damage": 6,
+    "damage": 7,
     "angle": 80,
     "bkb": 60,
     "kbg": 50,
@@ -1469,7 +1495,7 @@
      14
     ],
     "radius": 5.4,
-    "damage": 3,
+    "damage": 3.5,
     "angle": 75,
     "bkb": 40,
     "kbg": 60,
@@ -1515,7 +1541,7 @@
      8
     ],
     "radius": 5,
-    "damage": 5,
+    "damage": 6,
     "angle": 75,
     "bkb": 45,
     "kbg": 60,
@@ -1544,11 +1570,11 @@
      40
     ],
     "offset": [
-     2,
-     -1
+     1.6,
+     -0.2
     ],
-    "radius": 5.8,
-    "damage": 11,
+    "radius": 5.2,
+    "damage": 13,
     "angle": 275,
     "bkb": 28,
     "kbg": 82,
@@ -1585,7 +1611,7 @@
     2
    ],
    "radius": 10.0,
-   "damage": 7,
+   "damage": 8.5,
    "angle": 70,
    "bkb": 55,
    "kbg": 55,
@@ -1608,7 +1634,7 @@
      1
     ],
     "radius": 4,
-    "damage": 3,
+    "damage": 3.5,
     "angle": 80,
     "bkb": 30,
     "kbg": 40,

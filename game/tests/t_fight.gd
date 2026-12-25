@@ -42,7 +42,7 @@ func _track(t: TestRig, seen: Dictionary, n: int) -> void:
 func test_freeze_and_hitstun_frames(t: TestRig) -> void:
 	pair(t); t.f(1).percent = 20.0; t.tap(0, {"attack": true, "stick": Vector2(0.5, 0)}, 1)
 	t.run_until(func() -> bool: return t.f(1).hitlag > 0, 20); var h := t.last("hit"); var x := t.f(1).pos.x; var mf := t.f().move_frame
-	t.same(mf, 6, "hits on its first active frame"); t.same(h.hitlag, CombatMath.hitlag(h.damage), "hitlag"); t.near(h.damage, 7.5 * 1.05, 0.001, "fresh damage")
+	t.same(mf, 6, "hits on its first active frame"); t.same(h.hitlag, CombatMath.hitlag(h.damage), "hitlag"); t.near(h.damage, t.dmg("f_tilt") * 1.05, 0.001, "fresh damage")
 	t.run(h.hitlag - 1); t.same([t.f(1).pos.x, t.f().move_frame], [x, mf], "both stand still in the freeze"); t.run(1); t.check(t.f(1).pos.x > x, "then the victim flies"); t.same(t.f().move_frame, mf + 1, "and the move goes on")
 	var n := 1 + t.run_until(func() -> bool: return t.f(1).state != "hurt", 80); t.same(n, CombatMath.hitstun(h.kb) + 1, "hitstun of %.1f knockback" % h.kb)
 
@@ -78,7 +78,7 @@ func test_heavy_charge_and_go_big(t: TestRig) -> void:
 	pair(t, 11.0); t.hold(0, {"attack": true, "stick": R}); t.run(1); t.hold(0, {"attack": true}); t.run(30); t.check(t.f().charge > 0.3 and t.f().holding, "holding charges"); t.same(t.f().move_frame, 5, "waits on the charge frame"); t.hold(0, {}); t.run(15)
 	var d: float = t.last("hit").damage; t.check(d > 15.5 and d < 22.0, "half a charge hits harder: %.1f" % d); t.near(t.f().big, 1.0, 0.001, "nothing grows")
 	pair(t, 28.0); t.hold(0, {"cstick": R}); t.run(70); t.same(t.events("big").size(), 1, "full charge swells"); t.near(t.f().big, 2.5, 0.001, "2.5 times"); t.hold(0, {}); t.run(14); var h := t.last("hit")
-	t.check(not h.is_empty() and h.big, "reaches 28 u"); t.near(h.get("damage", 0.0), 15.0 * 1.4 * 1.05, 0.01, "1.4 times the damage"); t.run(60); t.near(t.f().big, 1.0, 0.001, "small again")
+	t.check(not h.is_empty() and h.big, "reaches 28 u"); t.near(h.get("damage", 0.0), t.dmg("f_heavy") * 1.4 * 1.05, 0.01, "1.4 times the damage"); t.run(60); t.near(t.f().big, 1.0, 0.001, "small again")
 	pair(t, 28.0); t.tap(0, {"cstick": R}); t.run(20); t.check(t.events("hit").is_empty(), "the normal heavy does not reach that far")
 
 func test_go_big_is_a_target(t: TestRig) -> void:
@@ -143,7 +143,7 @@ func test_di_bends_the_launch(t: TestRig) -> void:
 func test_staling_in_the_match(t: TestRig) -> void:
 	pair(t); var d := []
 	for k in 3: t.put(0, 0, 0, 1); t.put(1, 11, 0, -1); t.f(1).percent = 0.0; t.tap(0, {"attack": true, "stick": Vector2(0.5, 0)}); t.run(60); d.append(t.last("hit").damage)
-	t.near(d[0], 7.5 * 1.05, 0.001, "fresh"); t.near(d[1], 7.5 * 0.91, 0.001, "second"); t.near(d[2], 7.5 * (1 - 0.09 - 0.08545), 0.001, "third")
+	var x := t.dmg("f_tilt"); t.near(d[0], x * 1.05, 0.001, "fresh"); t.near(d[1], x * 0.91, 0.001, "second"); t.near(d[2], x * (1 - 0.09 - 0.08545), 0.001, "third")
 
 func test_meteor(t: TestRig) -> void:
 	pair(t, 0.0); t.put(1, 0, 0); t.put(0, 0, 25, 1); t.tap(0, {"cstick": D}); t.run_until(func() -> bool: return not t.events("hit").is_empty(), 20); t.run(20); t.check(t.f(1).pos.y > 0.5, "a grounded target bounces up")

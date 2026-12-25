@@ -34,6 +34,9 @@ Frame 1 of a move is the tick of the press. Total 25 = free on frame 26. During 
 4. Go Big makes a box reach 1.6 times as far. If the part grows sideways in that pose, give the hitbox `big {offset, offset2, radius}`.
 5. `launch` in a hit is a list of launch changes; only the largest counts.
 6. Look: `art/shot.sh res://src/tools/hitbox_sheet.gd -- <id> f_heavy,u_air out.png 6 300 [big,off,max=4]` (red hits, blue can be hit, yellow swollen part, green grab). Then run the tests, and add the fighter to the soak in `tests/t_soak.gd`.
+7. `fighter.json` `steps {walk, run, run_off: {len, at}}`: length of the walk and run animation and the frames where a foot lands (near foot first). They send `footstep {fighter, at, foot, run}`. `kit.gait(f)` names the entry. Without `steps` the ones in `rules.json` count.
+8. `fighter.json` `big_bones {bone: factor}`: how much more than `big` the part is DRAWN at Go Big (Skip's shoe 1.6: it is small now). Boxes do not read it: fit `big` in the hitboxes to the picture.
+9. `ai.json` (optional) for the CPU player: `jumpy`, `grab`, `zone` (0 to 1), `weights {move: 1 = normal}`, `specials {move: {as, near, far, rate, ...}}`. Jobs: `shot`, `call`, `rush`, `rise`, `drop`, `fetch`, `zip`. Reach, speed and strength of every move are measured from `moves.json` (`src/ai/move_table.gd`), so a new fighter plays without the file.
 
 ## Rules added by QA (each has a test in `tests/t_regress.gd`)
 - `SimLedge.arrive(f, landed := true)`: gives jumps back. Only a real landing (`landed`) resets the ledge count, a ledge jump does not.
@@ -43,4 +46,4 @@ Frame 1 of a move is the tick of the press. Total 25 = free on frame 26. During 
 - Skip: never two boots; the stage is solid for the boot; from below, the lace runs over the lip of the stage; when the boot is back in the air she may use the heel rocket again.
 - `SimPredict.is_final` counts the push during the freeze and searches the corners of the blast zone.
 
-Tests: `tests/run_tests.gd` (all, about 10 s) and, by hand, `tests/qa_formulas|stage|boot|input|multi|balance.gd [-- function part]`, `tests/qa_soak.gd -- <seed> <matches> <players> [stage]`.
+Tests: `tests/run_tests.gd` (all, about 30 s, with a search for loops in `t_loops.gd`); CPU matches: `tests/qa_cpu.gd -- <levels a,b> <matches> [seed]`, level `b` = a beginner and, by hand, `tests/qa_formulas|stage|boot|input|multi|balance.gd [-- function part]`, `tests/qa_soak.gd -- <seed> <matches> <players> [stage]`.

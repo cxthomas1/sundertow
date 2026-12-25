@@ -169,6 +169,8 @@ var ledge_climb: Dictionary
 var ledge_roll: Dictionary
 var ledge_jump: Dictionary
 var ledge_attack_dist: float
+# picture
+var steps: Dictionary
 # ultimate
 var meter_taken: float
 var meter_dealt: float

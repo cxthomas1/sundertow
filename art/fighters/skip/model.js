@@ -84,7 +84,7 @@ const parts=[
  {name:'bootfoot',bone:'foot_n',mat:2,tag:'boot',big:true,bound:[[0.000,0.000,0.049],0.239],res:0.0099,sdf:`p/=0.54;vec3 q=p; float d=box(q-vec3(0,.010,-.035),vec3(.158,.150,.170),.060); float toe=box(rX(q-vec3(0,-.020,.225),.16),vec3(.172,.112,.165),.085); d=smin(d,toe,.075);
    d=smax(d,dot(q-vec3(0,.115,.16),normalize(vec3(0,.80,.60))),.03); d=smax(d,-(q.y+.088),.012); d=smax(d,q.y-.135,.03); return (d)*0.54;`},
  {name:'toecap',bone:'foot_n',mat:3,tag:'boot',big:true,bound:[[0.000,-0.011,0.146],0.163],res:0.0087,sdf:`p/=0.54;vec3 q=p;float d=box(rX(q-vec3(0,-.020,.225),.16),vec3(.183,.122,.176),.092);d=smax(d,dot(q-vec3(0,.125,.165),normalize(vec3(0,.80,.60))),.03);d=smax(d,.245-q.z+abs(q.x)*.12,.012);return (smax(d,-(q.y+.088),.010))*0.54;`},
- {name:'bootsole',bone:'foot_n',mat:6,tag:'boot',big:true,bound:[[0.000,-0.065,0.049],0.239],res:0.0099,sdf:`p/=0.54;vec3 q=p-vec3(0,-.122,.095); q.y-=max(0.,q.z-.16)*.28; float d=box(q,vec3(.186,.046,.328),.030); d=smax(d,-box(p-vec3(0,-.172,.020),vec3(.30,.030,.045),.01),.008); for(int i=0;i<3;i++)d=smax(d,-(length(vec2(q.y+.052,q.z-.03-.085*float(i)))-.014),.006); return (d)*0.54;`},
+ {name:'bootsole',bone:'foot_n',mat:6,tag:'boot',big:true,bound:[[0.000,-0.065,0.049],0.239],res:0.0099,sdf:`p/=0.54;vec3 q=p-vec3(0,-.122,.095); q.y-=max(0.,q.z-.16)*.28; float d=box(q,vec3(.186,.046,.328),.030); return (d)*0.54;`},
  {name:'bolt',bone:'foot_n',sides:false,mat:5,tag:'boot',big:true,bound:[[-0.089,0.016,-0.016],0.071],res:0.0072,sdf:`p/=0.54;vec3 q=p-vec3(-.166,.035,-.030);vec2 a=abs(q.yz);float hx=max(a.x*.866+a.y*.5,a.y)-.056;float d=smax(hx,abs(q.x)-.026,.010);return (smax(d,-box(q-vec3(-.03,0,0),vec3(.016,.010,.09),.002),.004))*0.54;`},
  {name:'bolt2',bone:'foot_n',mat:5,tag:'boot',big:true,bound:[[0.089,0.016,-0.016],0.066],res:0.0074,sdf:`p/=0.54;vec3 q=p-vec3(.166,.035,-.030);vec2 a=abs(q.yz);return (smax(max(a.x*.866+a.y*.5,a.y)-.056,abs(q.x)-.026,.010))*0.54;`},
  {name:'rocket',bone:'foot_n',mat:8,tag:'boot',big:true,bound:[[0.000,-0.011,-0.130],0.104],res:0.0074,sdf:`p/=0.54;float d=cap(p,vec3(0,-.02,-.17),vec3(0,-.045,-.285),.062,.092);d=smax(d,-(p.z+.285)*1.-p.y*.18,.008);return (smax(d,-(cap(p,vec3(0,-.03,-.22),vec3(0,-.05,-.36),.035,.082)),.006))*0.54;`},
@@ -95,6 +95,11 @@ const parts=[
  {name:'lacetip',bone:'lace4',mat:5,tag:'boot',bound:[[0,-.10,0],.08],res:.009,sdf:`cap(p,vec3(0,-.080,0),vec3(0,-.135,0),.019,.013)`},
 ];
 const paint=`
+#ifdef CURRENT_RENDERER
+#define BROW enc(s1_c[4])*.92   // in the game: the hair colour of the palette, in shade
+#else
+#define BROW vec3(.62,.09,.16)  // in the sculpt tool there is only the first palette
+#endif
 vec4 paint(int part,vec3 p,vec3 n,int expr){
  vec4 c=vec4(0.);
  if(part==0&&p.z>0.02){ // face. expr: 0 idle 1 attack 2 hurt 3 ko 4 happy 5 blink 6 shout
@@ -108,7 +113,7 @@ vec4 paint(int part,vec3 p,vec3 n,int expr){
    if(e<1.06&&cut>-.003&&cut<.010)c=vec4(.13,.05,.10,2.); if(h.x>.026&&h.x<.052&&abs(h.y-(.024*op+(h.x-.026)*.55))<.006)c=vec4(.13,.05,.10,2.); }
   if(closed){float y=expr==4?h.y+.004-(.016-h.x*h.x*17.):expr==2?abs(h.y)-(.024+ -h.x*.62):h.y+.012+(.010-h.x*h.x*10.);if(abs(h.x)<.036&&abs(y)<(expr==2?.0065:.0062))c=vec4(.13,.05,.10,2.);}
   if(expr==3){vec2 q=abs(h);if(max(q.x,q.y)<.030&&abs(q.x-q.y)<.008)c=vec4(.13,.05,.10,2.);}
-  float bs=expr==1?-.62:expr==6?-.45:expr==2?.45:expr==4?-.05:-.12;float by=expr==1?.050:expr==2?.058:expr==4?.076:.068; float br=h.y-(by-bs*h.x*.8-h.x*h.x*5.);if(abs(br)<.0105-max(0.,h.x)*.11&&h.x>-.040&&h.x<.046)c=vec4(.62,.09,.16,2.);
+  float bs=expr==1?-.62:expr==6?-.45:expr==2?.45:expr==4?-.05:-.12;float by=expr==1?.050:expr==2?.058:expr==4?.076:.068; float br=h.y-(by-bs*h.x*.8-h.x*h.x*5.);if(abs(br)<.0105-max(0.,h.x)*.11&&h.x>-.040&&h.x<.046)c=vec4(BROW,2.);
   vec2 m=vec2(p.x-.006,p.y-.052);
   if(expr==0||expr==5){float y=m.y-m.x*m.x*7.;if(abs(y)<.0052&&abs(m.x)<.038)c=vec4(.24,.07,.10,2.);if(length(m-vec2(.040,.014))<.0065)c=vec4(.24,.07,.10,2.);}
   if(expr==1){float y=abs(m.y+.002)-.016+m.x*m.x*4.;if(y<0.&&abs(m.x)<.044)c=abs(m.y+.002)<.0022||abs(abs(m.x)-.016)<.0016?vec4(.45,.36,.45,2.):vec4(1.,.98,.94,2.);if(y>=0.&&y<.005&&abs(m.x)<.047)c=vec4(.24,.07,.10,2.);}

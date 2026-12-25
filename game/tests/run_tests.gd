@@ -8,7 +8,7 @@ class Watch extends Logger:
 	func _log_error(_fn: String, file: String, line: int, code: String, why: String, _ed: bool, _type: int, _bt: Array[ScriptBacktrace]) -> void:
 		if found.size() < 20: found.append("%s  (%s:%d)" % [why if why != "" else code, file, line])
 
-const FILES := ["t_math", "t_move", "t_fight", "t_defence", "t_ledge", "t_skip", "t_match", "t_regress", "t_brawl", "t_soak"]
+const FILES := ["t_math", "t_move", "t_fight", "t_defence", "t_ledge", "t_skip", "t_match", "t_loops", "t_regress", "t_brawl", "t_soak"]
 
 func _initialize() -> void:
 	var only := OS.get_cmdline_user_args(); var good := 0; var bad := 0; var t0 := Time.get_ticks_msec(); var watch := Watch.new(); OS.add_logger(watch)

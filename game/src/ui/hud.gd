@@ -25,7 +25,7 @@ func setup(sim: MatchSim) -> void:
 	var n := sim.fighters.size()
 	for f in sim.fighters:
 		var m := HudMarks.new(); var b := HudBlock.new(); add_child(m); marks.append(m); add_child(b); blocks.append(b)
-		b.name_cap = [25.0, 25.0, 26.0, 33.0][clampi(n, 1, 4) - 1]; b.compact = n >= 4; b.setup(f); m.setup(f, b.col, b.tag); m.hold_tag(240)
+		b.name_cap = [28.0, 28.0, 32.6, 41.2][clampi(n, 1, 4) - 1]; b.compact = n >= 4; b.setup(f); m.setup(f, b.col, b.tag); m.hold_tag(240)
 	for x: Node in [timer, banner]:
 		if x.get_parent() == null: add_child(x)
 	move_child(timer, -1); move_child(banner, -1); timer.position = Vector2(960, 0); banner.stop(); banner.warm(); _warm(); _seen_phase = ""; _layout(); _pixels(); tick(sim)
@@ -33,7 +33,7 @@ func setup(sim: MatchSim) -> void:
 func _warm() -> void:
 	for bw: float in [7.0, HudBlock.KEY, HudBlock.KEY_INK]: UiKit.warm_text("0123456789", HudBlock.CAP, bw)
 	for bw: float in [HudBlock.KEY - 1.0, HudBlock.KEY_INK - 1.0]: UiKit.warm_text("%", HudBlock.CAP * 0.44, bw, true)
-	UiKit.warm_text("%", HudBlock.CAP * 0.44, 6.0, true); UiKit.warm_text("0123456789M", 25.0, 6.0, true); UiKit.warm_text("0123456789:", 40.0); UiKit.warm_text("ULTIMATECPSKN×", 25.0, 0.0, true)
+	UiKit.warm_text("%", HudBlock.CAP * 0.44, 6.0, true); UiKit.warm_text("0123456789M", 28.0, 6.0, true); UiKit.warm_text("0123456789:", 40.0); UiKit.warm_text("ULTIMATECPSKN×", 28.0, 0.0, true)
 
 func _layout() -> void:
 	var n := clampi(blocks.size(), 1, 4); var s: float = SCALES[n] * minf(user_scale, 1880.0 / n / ((HudBlock.WIDTH + 40.0) * SCALES[n]))

@@ -13,7 +13,7 @@ const PLATE := Rect2(0, -172, 174, 172)
 
 var col := Color.WHITE; var tag := "P1"
 var f: SimFighter
-var max_stocks := 3; var name_text := ""; var name_cap := 25.0; var compact := false   # compact: four players, small blocks
+var max_stocks := 3; var name_text := ""; var name_cap := 28.0; var compact := false   # compact: four players, small blocks
 var px := 1.0
 var fade := 1.0
 # layers, back to front
@@ -122,15 +122,17 @@ func _rail(ci: CanvasItem) -> void:
 	UiKit.text(ci, tag, Vector2(x + cw * 0.5, y + 24 + name_cap * 0.5), name_cap, UiKit.INK, {"align": 0.5}, px)
 	# meter: a rack over the rail. Full: rack and name become one bright plate that says so
 	if full:
-		var sw := 116.0 if not compact else 128.0                                           # the spare bolts keep their place on the bright plate
+		var sw := 116.0 if not compact else 4.0                                           # the spare bolts keep their place on the bright plate
 		var w := (nx - x - 6.0 + 512.0 + 22.0 - nx) * clampf(1.0 - UiKit.away(full_f), 0.05, 1.0) if full_f < UiKit.SLIDE else 512.0 + 34.0 - nx
 		var p := UiKit.plate(Rect2(nx - 1, METER_Y - 2, w, 2.0 - METER_Y - 1), [0, 0, 0, 0], true, true); UiKit.enamel(ci, p, UiKit.CHARGE, {"lit": false}, px)
 		for i in 7:                                              # slanted bars run through it, on 4s
 			var bx := nx - 60.0 + fmod(i * 60.0 + (full_f / 4) * 10.0, 420.0)
 			for c in UiKit.clip(UiKit._ccw(p), UiKit._ccw(PackedVector2Array([Vector2(bx + 48, METER_Y - 2), Vector2(bx + 74, METER_Y - 2), Vector2(bx + 48, 0), Vector2(bx + 22, 0)]))): UiKit.fill(ci, c, Color("#C9F7FA"), px)
-		if full_f >= UiKit.SLIDE - 2: UiKit.text(ci, "ULTIMATE", Vector2(nx + 14.0, -36.0 + maxf(30.0, name_cap) * 0.5), maxf(30.0, name_cap), UiKit.INK, {"max_w": 512.0 - sw + 18.0 - nx - 14.0, "small": true}, px)
+		var turns := compact and (full_f / 60) % 3 == 2        # small blocks have no room for both: the word gives way to the bolts for one second in three
+		if full_f >= UiKit.SLIDE - 2 and not turns: UiKit.text(ci, "ULTIMATE", Vector2(nx + 14.0, -36.0 + maxf(30.0, name_cap) * 0.5), maxf(30.0, name_cap), UiKit.INK, {"max_w": 512.0 - sw + 18.0 - nx - 14.0, "small": true}, px)
 	else:
-		UiKit.text(ci, name_text, Vector2(nx, y + 24 + name_cap * 0.5), name_cap, UiKit.PAPER if not dark else UiKit.CPU, {"max_w": 512.0 - (minf(max_stocks, 3.0) * 33.0 - 6.0 if max_stocks <= 3 else 64.0 + (name_cap - 24.0) * 3.0) - 24.0 - nx}, px)
+		var room := 512.0 - (minf(max_stocks, 3.0) * 33.0 - 6.0 if max_stocks <= 3 else 64.0 + (name_cap - 24.0) * 3.0) - 24.0 - nx
+		if room > nw * 0.72: UiKit.text(ci, name_text, Vector2(nx, y + 24 + name_cap * 0.5), name_cap, UiKit.PAPER if not dark else UiKit.CPU, {"max_w": room}, px)      # a name nobody can read is left out: bust and tag say who it is
 		var m := UiKit.plate(Rect2(x + 8, METER_Y, MW, 18), [0, 0, 0, 0], true, true); var ms := UiShape.poly(m); UiKit.shape(ci, ms.backing(5.0), UiKit.INK, Transform2D(), px); UiKit.fill(ci, m, UiKit.INK2, px)
 		var fx := x + 8 + MW * clampf(f.meter / 100.0, 0.0, 1.0)
 		if f.meter > 1.0 and not dark:
@@ -140,8 +142,9 @@ func _rail(ci: CanvasItem) -> void:
 		for i in range(1, 4): var tx := x + 8 + MW * i / 4.0; UiKit.fill(ci, PackedVector2Array([Vector2(tx + 1, METER_Y), Vector2(tx + 5, METER_Y), Vector2(tx, METER_Y + 18), Vector2(tx - 4, METER_Y + 18)]), UiKit.INK, px)
 	# spare bolts, right end
 	var r0 := 13.0; var n := max_stocks; var sx := 512.0; var ink_hole := full; var cy := y * 0.5 if not full else -36.0
+	if compact and full and (full_f / 60) % 3 != 2: return
 	if n > 3 or (compact and full):
-		var gx := sx - 46.0 - (maxf(24.0, name_cap) - 24.0) * 3.0; UiKit.bolt(ci, Vector2(gx, cy), r0, -0.4, 2.0, px); UiKit.text(ci, "×%d" % stocks_seen, Vector2(gx + 18.0, cy + maxf(24.0, name_cap) * 0.5), maxf(24.0, name_cap), UiKit.INK if ink_hole else UiKit.PAPER, {}, px); return
+		var gx := sx - 46.0 - (maxf(28.0, name_cap) - 24.0) * 3.0; UiKit.bolt(ci, Vector2(gx, cy), r0, -0.4, 2.0, px); UiKit.text(ci, "×%d" % stocks_seen, Vector2(gx + 18.0, cy + maxf(28.0, name_cap) * 0.5), maxf(28.0, name_cap), UiKit.INK if ink_hole else UiKit.PAPER, {}, px); return
 	for i in n:
 		var c := Vector2(sx - (n - 1 - i) * 33.0, cy)
 		if i < stocks_seen: UiKit.bolt(ci, c, r0, -0.4, 2.0, px)

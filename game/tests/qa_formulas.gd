@@ -71,13 +71,13 @@ func qa_shield_stun_and_push(t: TestRig) -> String:   # 11.5
 	return ", ".join(out)
 
 func qa_boot_shot(t: TestRig) -> void:                # projectile: only the victim freezes, x0.7
-	Dummy.data(); t.start(["skip", "test_c"]); t.put(0, 0, 0, 1); t.put(1, 40, 0, -1); t.tap(0, {"special": true}); t.run_until(func() -> bool: return t.f(1).hitlag > 0, 50); var e := t.last("hit"); t.same(e.hitlag, lag(9.0 * 1.05, 0.7), "freeze of a shot"); t.same(t.f().hitlag, 0, "she does not freeze"); t.near(e.kb, kb(9.0 * 1.05, 9.0 * 1.015, 100.0, 35, 75), 0.001, "knockback")
+	Dummy.data(); t.start(["skip", "test_c"]); t.put(0, 0, 0, 1); t.put(1, 40, 0, -1); t.tap(0, {"special": true}); t.run_until(func() -> bool: return t.f(1).hitlag > 0, 50); var e := t.last("hit"); var b: Dictionary = t.f().data.moves.n_special.spawn; var d: float = b.damage; t.same(e.hitlag, lag(d * 1.05, 0.7), "freeze of a shot"); t.same(t.f().hitlag, 0, "she does not freeze"); t.near(e.kb, kb(d * 1.05, d * 1.015, 100.0, b.bkb, b.kbg), 0.001, "knockback")
 
 func qa_crouch_and_weight(t: TestRig) -> void:        # 0.85 and 0.67; weight 80
 	Dummy.data(); var k := []; var l := []
 	for c: bool in [false, true]:
 		t.start(["skip", "skip"]); t.put(0, 0, 0, 1); t.put(1, 10, 0, -1); t.f(1).percent = 40.0; t.hold(1, {"stick": Vector2(0, -0.6)} if c else {}); t.run(5); t.tap(0, {"attack": true, "stick": Vector2(0.5, 0)}); t.run_until(func() -> bool: return t.f(1).hitlag > 0, 20); k.append(t.last("hit").get("kb", 0.0)); l.append(t.last("hit").get("hitlag", 0))
-	t.near(k[0], kb(40.0 + 7.5 * 1.05, 7.5 * 1.015, 80.0, 35, 90), 0.001, "weight 80"); t.near(k[1] / k[0], 0.85, 0.0001, "crouch"); t.same(l[1], int(floorf(l[0] * 0.67)), "freeze of a crouch")
+	var b: Dictionary = t.f().data.moves.f_tilt.hitboxes[0]; t.near(k[0], kb(40.0 + b.damage * 1.05, b.damage * 1.015, 80.0, b.bkb, b.kbg), 0.001, "weight 80"); t.near(k[1] / k[0], 0.85, 0.0001, "crouch"); t.same(l[1], int(floorf(l[0] * 0.67)), "freeze of a crouch")
 
 func qa_meter_and_kills(t: TestRig) -> void:
 	Dummy.data(); t.start(["skip", "test_c"]); t.put(0, 0, 0, 1); t.put(1, 11, 0, -1); t.tap(0, {"cstick": Vector2(1, 0)}); t.run(70); var d: float = t.last("hit").damage; t.near(t.f().meter, d * 0.25, 1e-4, "dealt"); t.near(t.f(1).meter, d * 0.35, 1e-4, "taken"); t.f(1).percent = 300.0; t.put(1, 11, 0, -1); t.put(0, 0, 0, 1); t.tap(0, {"cstick": Vector2(1, 0)}); t.run(140); t.same([t.f().stats.kos, t.f(1).stats.falls, t.f(1).stocks], [1, 1, 2], "KO is counted for the attacker"); t.near(t.f(1).percent, 0.0, 0.001, "percent is back to 0")

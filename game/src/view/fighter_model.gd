@@ -13,8 +13,9 @@ var ink: ShaderMaterial
 var mi: MeshInstance3D
 var skel: RID
 var facing := 1
-var aura: Array[ShaderMaterial] = []     # outer and inner layer, empty without an aura
-var aura_power := 0.6             # 0 = off, 0.6 = resting, 1 = attacking with it
+var aura: ShaderMaterial = null   # flames of the giant's power round one part, null without
+var aura_power := 0.7             # 0 = off, 0.7 = resting, 1 = attacking with it, 1.5 = Go Big
+var _aura_card: MeshInstance3D = null; var _aura_bone := 0; var _aura_mid := Vector3.ZERO; var _aura_long := Vector3.ZERO; var _aura_high := 0.1
 var _aura_at := Vector2.ZERO; var _aura_lean := Vector2(0, 1); var _aura_clock := 0.0
 var chains := {}                 # name -> {bones:[idx], len, pts:[Vector3], prev:[...], cfg}
 var hidden := {}                 # bone name -> true: collapsed to zero size
@@ -58,13 +59,7 @@ func setup(fid: String, palette := 0) -> void:
 	mat = ShaderMaterial.new(); mat.shader = _shader(fid, meta.get("paint", ""))
 	if _ink == null: _ink = load("res://shaders/ink.gdshader")
 	ink = ShaderMaterial.new(); ink.shader = _ink; mat.next_pass = ink; mi.material_override = mat
-	if meta.has("aura") and meta.aura != null: # the giant's power shows round this part
-		var on := PackedInt32Array(); on.resize(96)
-		for i in meta.get("tags", {}).get(meta.aura.tag, []):
-			if not (meta.parts[int(i)] in meta.aura.get("without", [])): on[int(i)] = 1
-		for k in 2:
-			var am := ShaderMaterial.new(); am.shader = load("res://shaders/aura.gdshader"); am.set_shader_parameter("aura_part", on); am.set_shader_parameter("push", 0.34 - 0.08 * k); aura.append(am)
-		ink.next_pass = aura[0]; aura[0].next_pass = aura[1]
+	if meta.has("aura") and meta.aura != null: _make_aura(meta.aura)
 	set_palette(palette)
 	var l: Dictionary = meta.get("light", {})
 	if l.has("key"): mat.set_shader_parameter("key_dir", Vector3(l.key[0], l.key[1], l.key[2]))
@@ -94,9 +89,9 @@ func set_palette(k: int) -> void:
 		for key in g: g[key].append(Vector3(m[key][0], m[key][1], m[key][2]))
 		ty.append(int(m.type))
 	for key in g: mat.set_shader_parameter(key + "_c", g[key])
-	if not aura.is_empty():
+	if aura != null:
 		var own = pals[k % pals.size()].get("aura") if pals.size() > 0 else null; var gl := Color(str(own) if own != null else str(meta.aura.color)).srgb_to_linear(); var gc := Vector3(gl.r, gl.g, gl.b)
-		aura[0].set_shader_parameter("col", gc); aura[1].set_shader_parameter("col", gc.lerp(Vector3.ONE, 0.72))
+		aura.set_shader_parameter("col", gc); aura.set_shader_parameter("core", Vector3(pow(gc.x, 0.35), pow(gc.y, 0.35), pow(gc.z, 0.35)).lerp(Vector3.ONE, 0.30))
 	mat.set_shader_parameter("type_c", ty); ink.set_shader_parameter("line_c", g.line)
 
 ## MeshInstance3D drops a hand-made skeleton when it enters the tree, so attach again each time.
@@ -124,16 +119,32 @@ func apply(p: Dictionary, simulate := true) -> void:
 		if hidden.has(solver.names[i]): t.basis = Basis.from_scale(Vector3.ONE * 0.0001)
 		RenderingServer.skeleton_bone_set_transform(skel, i, t * solver.inv_rest[i])
 
+## The card the flames are drawn on, and the size of the part they burn round, measured in the rest pose. Model file: aura {tag, without, color, bone}.
+func _make_aura(d: Dictionary) -> void:
+	_aura_bone = solver.idx[d.get("bone", "foot_n")]; var on := {}
+	for i in meta.get("tags", {}).get(d.tag, []):
+		if not (meta.parts[int(i)] in d.get("without", [])): on[int(i)] = true
+	var ar := (mi.mesh as ArrayMesh).surface_get_arrays(0); var vs: PackedVector3Array = ar[Mesh.ARRAY_VERTEX]; var part: PackedFloat32Array = ar[Mesh.ARRAY_CUSTOM0]; var bi = ar[Mesh.ARRAY_BONES]; var box := AABB(); var first := true
+	for i in range(0, vs.size(), 7):
+		if not on.has(int(part[i * 4 + 3] + 0.5)) or int(bi[i * 4]) != _aura_bone: continue
+		var v := vs[i] - solver.rest[_aura_bone]
+		if first: box = AABB(v, Vector3.ZERO); first = false
+		box = box.expand(v)
+	_aura_mid = box.get_center(); var k := box.size.max_axis_index(); _aura_long[k] = box.size[k] * 0.5; _aura_high = (box.size.y if k != 1 else box.size.z) * 0.5
+	aura = ShaderMaterial.new(); aura.shader = load("res://shaders/aura.gdshader"); var q := QuadMesh.new(); q.size = Vector2.ONE
+	_aura_card = MeshInstance3D.new(); _aura_card.mesh = q; _aura_card.material_override = aura; _aura_card.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _aura_card.visible = false; add_child(_aura_card)
+
+## Calm at rest: three tongues that change shape every sixth frame. Five wild ones on threes when she strikes with it.
 func _aura(simulate: bool) -> void:
-	if aura.is_empty(): return
-	var g := mi.global_transform if mi.is_inside_tree() else mi.transform; var o := g * solver.out[solver.idx.foot_n].origin; var at := Vector2(o.x, o.y)
-	if simulate and chain_time_scale > 0.5: # flames lean away from the motion, and change shape every third frame like drawn ones
-		var v := (at - _aura_at).limit_length(0.5); _aura_lean = _aura_lean.lerp((Vector2(-0.75 * facing, 0.75) - v * 14.0).normalized(), 0.35); _aura_clock += 1.0
-	var fw := (g.basis * solver.out[solver.idx.foot_n].basis * Vector3(0, -0.02, 0.07)); var heart := at + Vector2(fw.x, fw.y)
-	_aura_at = at; var c := floorf(_aura_clock / 3.0) * 1.1; var k := aura_power
-	for i in 2:
-		var m := aura[i]; m.set_shader_parameter("clock", c + i * 0.7); m.set_shader_parameter("lean", _aura_lean); m.set_shader_parameter("heart", heart); m.set_shader_parameter("power", k); m.set_shader_parameter("floor_y", floor_y)
-		m.set_shader_parameter("size", 0.046 if i == 0 else 0.024); m.set_shader_parameter("tip", 0.34 if i == 0 else 0.17)
+	if aura == null: return
+	_aura_card.visible = aura_power > 0.01
+	if not _aura_card.visible: return
+	var out := global_transform if is_inside_tree() else transform; var t := mi.transform * solver.out[_aura_bone]; var m := t * _aura_mid; var w := out * m; var at := Vector2(w.x, w.y); var a := t.basis * _aura_long; var size := t.basis.y.length(); var wild := clampf((aura_power - 0.7) / 0.3, 0.0, 1.0)
+	if simulate and chain_time_scale > 0.5: # flames lean away from the motion
+		var v := (at - _aura_at).limit_length(0.5); _aura_lean = _aura_lean.lerp((Vector2(-0.30 * facing, 1.0) - v * (7.0 + 7.0 * wild)).normalized(), 0.3).normalized(); _aura_clock += 1.0
+	_aura_at = at; var step := 6.0 - 3.0 * wild; var fire := pow(size, 0.45); var tall := (0.55 + 0.02 * wild) * minf(aura_power / 0.7, 1.45) * fire; var reach := 2.0 * (a.length() + tall * 1.5)
+	var l := out.basis.inverse() * Vector3(_aura_lean.x, _aura_lean.y, 0.0); _aura_card.transform = Transform3D(Basis.from_scale(Vector3(reach, reach, 1.0)), Vector3(m.x, m.y, m.z - 0.55 * size))
+	for q: Array in [["reach", reach], ["axis", Vector2(a.x, a.y)], ["thick", _aura_high * size * (0.75 + 0.30 * wild)], ["lean", Vector2(l.x, l.y)], ["tall", tall], ["wide", (0.092 + 0.02 * wild) * pow(size, 0.75)], ["clock", floorf(_aura_clock / step) * (0.9 + 0.5 * wild)], ["count", 4 if wild < 0.5 else 5], ["wild", wild], ["floor_y", floor_y]]: aura.set_shader_parameter(q[0], q[1])
 
 const EXPR := {"idle": 0, "attack": 1, "hurt": 2, "ko": 3, "happy": 4, "blink": 5, "shout": 6}
 func _expr(x) -> int: return EXPR.get(x, 0) if x is String else int(x)
@@ -169,6 +180,35 @@ func _chains(p: Dictionary, simulate: bool) -> void:
 		var gi := g.affine_inverse(); var up := Vector3(0, 1, 0.2)
 		for i in n:
 			var a := gi * (pts[i] as Vector3); var b := gi * (pts[i+1] as Vector3); solver.out[ids[i]] = Transform3D(PoseSolver.limb(b - a, up), a)
+
+## Go Big: bones grow by k times their share (parts: bone -> share, fighter.json "big_bones"). A swollen foot stands on its sole and no part of it goes into the floor.
+func swell(pose: Dictionary, k: float, parts: Dictionary, grounded: bool) -> void:
+	var sc: Dictionary = (pose.get("sc", {}) as Dictionary).duplicate()
+	for b in parts: sc[b] = float(sc.get(b, 1.0)) * (1.0 + (k - 1.0) * float(parts[b]))
+	pose.sc = sc
+	if not grounded: return
+	for s in ["n", "f"]:
+		var g := float(sc.get("foot_" + s, 1.0)); var ft: Array = pose["f" + s]
+		if g <= 1.01: continue
+		if ft[1] < 0.35: ft = [ft[0], maxf(ft[1], (g - 1.0) * sole / solver.leg), ft[2]]; pose["f" + s] = ft
+		for i in 3: # the leg lifts it, and the hip follows as far as it can
+			solver.solve(pose); var low := lowest("foot_" + s)
+			if low > -0.02: break
+			var lift := -low / solver.leg; ft = pose["f" + s]; pose["f" + s] = [ft[0], ft[1] + lift, ft[2]]; var hip: Array = pose.p; pose.p = [hip[0], maxf(hip[1], minf(hip[1] + lift, 0.98)), hip[2]]
+
+## Lowest point of the skin of one bone in the pose just solved, in world units over the feet.
+var _skin := {}
+func lowest(bn: String) -> float:
+	var b: int = solver.idx[bn]
+	if not _skin.has(bn):
+		var ar := (mi.mesh as ArrayMesh).surface_get_arrays(0); var vs: PackedVector3Array = ar[Mesh.ARRAY_VERTEX]; var bi = ar[Mesh.ARRAY_BONES]; var bw = ar[Mesh.ARRAY_WEIGHTS]; var pt := PackedVector3Array()
+		for i in range(0, vs.size(), 23):
+			for q in 4:
+				if int(bi[i * 4 + q]) == b and bw[i * 4 + q] > 0.6: pt.append(vs[i] - solver.rest[b])
+		_skin[bn] = pt
+	var lo := 99.0; var t: Transform3D = solver.out[b]
+	for v: Vector3 in _skin[bn]: lo = minf(lo, (t * v).y)
+	return lo
 
 func bone_global(bn: String) -> Transform3D: return mi.global_transform * solver.out[solver.idx[bn]]
 func reset_chains() -> void: for c in chains.values(): c.pts = []

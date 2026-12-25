@@ -21,6 +21,8 @@
  "double_jump": 36,
  "jumps": 2,
  "jumpsquat": 3,
+ "steps": {"walk": {"len": 18, "at": [2, 10]}, "run": {"len": 20, "at": [2, 12]}, "run_off": {"len": 16, "at": [2, 10]}},
+ "big_bones": {"foot_n": 1.6},
  "height": 16,
  "width": 6.5,
  "hurtboxes": [

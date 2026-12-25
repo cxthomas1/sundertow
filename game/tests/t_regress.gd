@@ -10,7 +10,7 @@ func off(t: TestRig) -> void: t.tap(0, {"special": true}); t.run(70)
 func test_trade_is_even(t: TestRig) -> void:
 	pair(t); t.put(0, 0, 40, 1); t.put(1, 14, 40, -1); t.hold(0, {"cstick": R}); t.hold(1, {"cstick": L}); t.run_until(func() -> bool: return t.events("hit").size() > 0, 20); var h := t.events("hit"); t.same(h.size(), 2, "both hit")
 	if h.size() < 2: return
-	for k in 2: t.same(h[k].id, "f_air", "move of hit %d" % k); t.near(h[k].damage, 9.5 * 1.05, 0.001, "damage of hit %d" % k); t.same(t.f(k).stale, ["f_air"], "stale queue"); t.check(t.f(k).hitlag_victim, "%d is a victim in the freeze" % k); t.same(t.f(k).anim, "hurt_air", "pain pose of %d" % k)
+	for k in 2: t.same(h[k].id, "f_air", "move of hit %d" % k); t.near(h[k].damage, t.dmg("f_air") * 1.05, 0.001, "damage of hit %d" % k); t.same(t.f(k).stale, ["f_air"], "stale queue"); t.check(t.f(k).hitlag_victim, "%d is a victim in the freeze" % k); t.same(t.f(k).anim, "hurt_air", "pain pose of %d" % k)
 	t.near(h[0].kb, h[1].kb, 0.001, "same launch")
 
 ## The hold time stood still during a pummel, and so did mashing: 45 pummels from one grab at 0%.

@@ -5,7 +5,7 @@ extends RefCounted
 var fx: FxLayer; var f: SimFighter; var view: FighterView = null; var fam := "skip"; var by := -1
 var shield := FxShield.new(); var fly := FxRibbon.new(); var cord := FxRibbon.new(); var streak := FxRibbon.new(); var plume := FxRibbon.new(); var sweeps := {}; var active: FxSweep = null
 const LIMBS := {"foot_n": [Vector3(0.0, -0.09, 0.27), Vector3(0.0, 0.05, -0.02)], "foot_f": [Vector3(0.0, -0.05, 0.20), Vector3(0.0, 0.08, 0.0)], "hand_n": [Vector3(0.0, -0.09, 0.05), Vector3(0.0, 0.10, 0.0)], "hand_f": [Vector3(0.0, -0.09, 0.05), Vector3(0.0, 0.10, 0.0)]}
-var _swing_id := ""; var _swing_rows := 0; var _fly_kb := 0.0; var _ring := 0; var _charge: FxCel = null; var _flame: FxCel = null; var _glow: FxCel = null; var _disc: FxCel = null; var _nuts: Array[FxCel] = []; var _ghosts := 0; var _cord := 0; var _cord_at := Vector2.ZERO; var _lines := 0; var _step := 0; var _streak := 0; var _rock := 0; var _was := ""
+var _swing_id := ""; var _swing_rows := 0; var _fly_kb := 0.0; var _ring := 0; var _charge: FxCel = null; var _flame: FxCel = null; var _glow: FxCel = null; var _disc: FxCel = null; var _nuts: Array[FxCel] = []; var _ghosts := 0; var _cord := 0; var _cord_at := Vector2.ZERO; var _lines := 0; var _streak := 0; var _rock := 0; var _was := ""
 
 func setup(layer: FxLayer, fighter: SimFighter) -> void:
 	fx = layer; f = fighter; fam = fx.cfg.fighter_family.get(f.id, "skip"); fx.add_child(shield); shield.setup(f.index, fx.front); fx.back.add_child(fly); fly.begin(FxMat.family(fam), 1); fly.on = false; fx.front.add_child(cord); cord.begin(FxMat.family(fam), 4); fx.back.add_child(streak); fx.back.add_child(plume); plume.begin(FxMat.family("flame"), 2); plume.clear(); streak.begin(FxMat.family(fam), 2); streak.on = false
@@ -100,11 +100,6 @@ func _flight(frozen: bool, here: bool, t: int) -> void:
 func _loops(sim: MatchSim, here: bool, t: int) -> void:
 	# dodge pictures
 	if _ghosts > 0 and here and f.hitlag == 0: _ghosts -= 1; if _ghosts % 4 == 0: fx.ghost_of(f.index, 14, Vector2.ZERO)
-	# running feet
-	if here and f.state == "run" and f.grounded and not fx.step_events:
-		_step += 1
-		if _step % 11 == 5: fx._side("dust:step", f.pos - Vector2(f.facing * 2.5, 0), -f.facing)
-	else: _step = 0
 	# air lines behind a fast start
 	if _lines > 0 and here:
 		_lines -= 1

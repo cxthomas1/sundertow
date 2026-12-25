@@ -31,5 +31,7 @@
  "ledge_vulnerable": 2, "ledge_hang_min": 8, "ledge_hang_max": 300, "ledge_invuln_air": 60.0, "ledge_invuln_base": 44.0, "ledge_invuln_percent": 44.0, "ledge_invuln_clamp": [20.0, 90.0], "ledge_regrab": [1.0, 0.8, 0.5, 0.0], "ledge_max_grabs": 5, "ledge_cooldown": 24, "ledge_back_reach": 0.75, "ledge_trump_frames": 18, "ledge_trump_push": [1.1, 0.9], "ledge_overlap": [-3.0, 3.0],
  "ledge_climb": {"invuln": [1, 28], "total": 34, "dist": 7.0}, "ledge_roll": {"invuln": [1, 28], "total": 50, "dist": 34.0}, "ledge_jump": {"invuln": [1, 14], "total": 10, "vx": 0.9}, "ledge_attack_dist": 5.0,
 
+ "steps": {"walk": {"len": 32, "at": [0, 16]}, "run": {"len": 24, "at": [0, 12]}},
+
  "meter_taken": 0.35, "meter_dealt": 0.25, "meter_max": 100.0, "ultimate_press_window": 4
 }

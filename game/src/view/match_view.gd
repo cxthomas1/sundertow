@@ -12,6 +12,8 @@ var audio: AudioDirector
 var hud: Hud
 var _overlay := ColorRect.new(); var _ov_a := 0.0
 var with_hud := true
+var options := {"shake": 1.0, "fewer_flashes": false, "hud_size": 1.0, "tags": true}      # what the player has set
+var _hud_off := 0                    # ticks without HUD while a two-tone impact picture fills the screen
 
 func setup(s: MatchSim, stage_id: String, director: AudioDirector = null) -> void:
 	sim = s
@@ -19,12 +21,12 @@ func setup(s: MatchSim, stage_id: String, director: AudioDirector = null) -> voi
 	stage = load("res://src/view/stages/%s.gd" % stage_id).new(); add_child(stage); stage.setup(sim.stage)
 	add_child(cam); cam.setup(sim.stage.camera); cam.current = true
 	for f in sim.fighters: var v := FighterView.new(); add_child(v); v.setup(f, f.index); fighters.append(v)
-	fx = FxLayer.new(); add_child(fx); fx.setup(sim); fx.shake.connect(cam.shake); fx.screen_flash.connect(_on_flash)
+	fx = FxLayer.new(); add_child(fx); fx.setup(sim); fx.reduce_flashes = options.fewer_flashes; fx.shake.connect(func(d: Vector2, a: float, n: int) -> void: cam.shake(d, a * float(options.shake), n)); fx.impact_frame.connect(func(_k: String, n: int) -> void: _hud_off = 0 if options.fewer_flashes else n); fx.screen_flash.connect(_on_flash)
 	audio = director if director != null else AudioDirector.new()
 	if audio.get_parent() == null: add_child(audio)
 	audio.setup(sim)
 	var cl := CanvasLayer.new(); cl.layer = 5; add_child(cl); _overlay.set_anchors_preset(Control.PRESET_FULL_RECT); _overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE; _overlay.color = Color(1, 1, 1, 0); cl.add_child(_overlay)
-	if with_hud: hud = Hud.new(); add_child(hud); hud.setup(sim)
+	if with_hud: hud = Hud.new(); hud.user_scale = options.hud_size; hud.show_tags = options.tags; add_child(hud); hud.setup(sim)
 	cam.snap(Vector2(0, 26), 118.0)
 
 func _on_flash(c: Color, amount: float, _frames: int) -> void: _overlay.color = c; _ov_a = maxf(_ov_a, amount)
@@ -34,7 +36,8 @@ func tick() -> void:
 	var sh := float(get_viewport().get_visible_rect().size.y); cam.tick(sim); var px := cam.px_per_u(sh)
 	for v in fighters: v.tick(sim, sh, px)
 	_articles(px); stage.tick(sim); fx.on_events(sim, evs); fx.tick(sim); audio.on_events(sim, evs); audio.tick(sim)
-	if hud != null: hud.on_events(sim, evs); hud.tick(sim)
+	if hud != null: hud.on_events(sim, evs); hud.tick(sim); hud.visible = _hud_off <= 0
+	_hud_off -= 1
 	_ov_a = maxf(0.0, _ov_a - 0.09); _overlay.color.a = _ov_a
 
 func _react(evs: Array) -> void:

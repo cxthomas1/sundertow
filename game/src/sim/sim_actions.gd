@@ -9,7 +9,7 @@ static func run(sim: MatchSim, f: SimFighter) -> void:
 	match f.state:
 		"idle", "walk", "dash", "run", "skid", "turn", "crouch": ground(sim, f)
 		"jump", "double_jump", "fall", "tumble": air(sim, f)
-		"special_fall": _fall_only(f, sim.rules)
+		"special_fall": _fall_only(sim, f, sim.rules)
 		"attack": _in_move(sim, f)
 		"jumpsquat": _squat(sim, f)
 		"shield": _shield(sim, f)
@@ -175,14 +175,15 @@ static func air(sim: MatchSim, f: SimFighter) -> void:
 			i.use(b)
 			if SimMoves.start(sim, f, slot): return
 		SH: i.use(SH); air_dodge(sim, f); return
-	_fall_only(f, r)
+	_fall_only(sim, f, r)
 	if f.state == "tumble" and i.stick_flick and f.state_frame > 2: f.tumble = false; f.set_state("fall")
 
 ## Fast fall: also while an aerial runs.
-static func _fall_only(f: SimFighter, r: SimRules) -> void:
+static func _fall_only(sim: MatchSim, f: SimFighter, r: SimRules) -> void:
 	var i := f.inp
 	if not f.fast_falling and f.vel.y <= 0.0 and i.flick_y == -1 and i.flick_y_age <= r.fast_fall_buffer and i.stick.y <= -0.5 and f.state != "tumble":
 		f.fast_falling = true; i.flick_y_age = SimInput.NONE; f.vel.y = -f.stat("fast_fall", f.data.fast_fall)
+		sim.emit("fast_fall", {"fighter": f.index, "at": f.center()})
 
 static func air_dodge(sim: MatchSim, f: SimFighter) -> void:
 	var r := sim.rules; var st := f.inp.stick; f.air_dodged = true; f.tumble = false; f.kb_vel *= 0.4
@@ -202,7 +203,7 @@ static func _in_move(sim: MatchSim, f: SimFighter) -> void:
 		var b := i.newest([A, C])
 		if b == A and i.dir[A].length() < r.stick_dead:
 			for id: String in m.cancel.get("into", []): i.use(A); SimMoves.start(sim, f, id); return
-	if not f.grounded and (m.air or m.id == "n_special"): _fall_only(f, r)
+	if not f.grounded and (m.air or m.id == "n_special"): _fall_only(sim, f, r)
 
 # ---------- shield
 static func _shield(sim: MatchSim, f: SimFighter) -> void:

@@ -1,0 +1,64 @@
+/* The page around the game. Colours and lettering of the game: src/ui/theme_kit.gd. */
+@font-face { font-family: Display; src: url(display.woff) format("woff"); font-display: block; }
+@font-face { font-family: Body; src: url(body.woff) format("woff"); font-display: swap; }
+:root {
+	--ink: #1A0F24; --ink2: #33234A; --paper: #FBF2DE; --paper2: #E4D3B4; --tomato: #E8392C; --tomato2: #A8142C;
+	--yellow: #FFC928; --blue: #2F8FFF; --mint: #8FE8F2; --green: #27B36A; --violet: #6B5A85;
+	--l: env(safe-area-inset-left, 0px); --r: env(safe-area-inset-right, 0px); --t: env(safe-area-inset-top, 0px); --b: env(safe-area-inset-bottom, 0px);
+	--k: 1;                    /* size of all controls */
+	color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--ink); color: var(--paper); font: 500 16px/1.4 Body, system-ui, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+body { position: fixed; inset: 0; }
+[hidden] { display: none !important; }
+
+#picture { position: absolute; }
+#canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; }
+
+/* ---------- waiting */
+#load { position: absolute; inset: 0; background: var(--tomato); overflow: hidden; display: grid; align-items: center; padding: calc(20px + var(--t)) calc(24px + var(--r)) calc(20px + var(--b)) calc(24px + var(--l)); transition: transform .32s cubic-bezier(.6, 0, .9, .4); }
+#load::before { content: ""; position: absolute; inset: -20% -20% -20% 46%; background: var(--yellow); border-left: 10px solid var(--ink); transform: skewX(-11deg); }
+#load .hero { position: absolute; right: max(-5vw, calc(50% - 700px)); bottom: -6%; height: 104%; max-width: 62vw; object-fit: contain; object-position: right bottom; }
+.words { position: relative; width: min(50vw, 660px); }
+h1 { margin: 0; font: 400 clamp(36px, 7.2vw, 96px)/.9 Display, sans-serif; color: var(--paper); -webkit-text-stroke: clamp(5px, .9vw, 9px) var(--ink); paint-order: stroke fill; filter: drop-shadow(4px 6px 0 var(--ink)); }
+.tag { margin: 12px 0 22px; display: inline-block; background: var(--ink); padding: 5px 16px 6px; font: 400 clamp(13px, 2.1vw, 20px)/1.2 Display, sans-serif; text-transform: uppercase; transform: skewX(-11deg); }
+.bar { height: 26px; width: 94%; margin-left: 5px; background: var(--ink); padding: 5px; transform: skewX(-11deg); }
+.bar i { display: block; height: 100%; width: 0; background: var(--mint); transition: width .2s linear; }
+#note { margin: 10px 0 0; font-weight: 700; min-height: 1.4em; }
+body:not(.loading) #load { transform: translateX(-104%); }
+body.failed .bar { display: none; }
+@media (orientation: portrait) {
+	#load { align-items: start; padding-top: calc(9vh + var(--t)); }
+	#load::before { inset: 44% -30% -20% -30%; border-left: 0; border-top: 10px solid var(--ink); transform: skewY(-9deg); }
+	#load .hero { right: 50%; transform: translateX(50%); bottom: -1%; height: 62%; max-width: 112vw; }
+	.words { width: 100%; }
+	h1 { font-size: 12.4vw; }
+	.tag { font-size: 15px; }
+}
+
+/* ---------- touch controls */
+#pad { position: absolute; inset: 0; pointer-events: none; }
+#pad > * { pointer-events: auto; }
+#stickzone { position: absolute; left: 0; bottom: 0; width: 44%; top: 16%; touch-action: none; }
+#ring { position: absolute; width: calc(128px * var(--k)); height: calc(128px * var(--k)); margin: calc(-64px * var(--k)); border-radius: 50%; background: color-mix(in srgb, var(--ink) 42%, transparent); border: calc(5px * var(--k)) solid var(--ink); }
+#ring svg { position: absolute; inset: 0; fill: var(--paper); opacity: .8; }
+#knob { position: absolute; left: 50%; top: 50%; width: calc(62px * var(--k)); height: calc(62px * var(--k)); margin: calc(-31px * var(--k)); border-radius: 50%; background: linear-gradient(135deg, var(--paper) 0 62%, var(--paper2) 62%); border: calc(4px * var(--k)) solid var(--ink); }
+.key { position: absolute; display: grid; place-content: center; justify-items: center; border-radius: 50%; border: calc(5px * var(--k)) solid var(--ink); background: linear-gradient(135deg, var(--c) 0 64%, var(--d) 64%); color: var(--f, var(--paper)); font: 400 calc(12.5px * var(--k))/1 Display, sans-serif; touch-action: none; padding: 0; }
+.key svg { width: calc(var(--i) * var(--k)); height: calc(var(--i) * var(--k)); fill: currentColor; stroke: var(--ink); stroke-width: 1.6; paint-order: stroke fill; stroke-linejoin: round; margin-bottom: calc(1px * var(--k)); }
+.key span { -webkit-text-stroke: calc(3px * var(--k)) var(--ink); paint-order: stroke fill; color: var(--paper); }
+.key.on { transform: scale(.9); filter: brightness(1.18); }
+#pause { position: absolute; right: calc(8px + var(--r)); top: calc(8px + var(--t)); width: 46px; height: 46px; border: 0; padding: 11px; background: none; }
+#pause svg { fill: var(--paper); stroke: var(--ink); stroke-width: 4; paint-order: stroke fill; display: block; }
+#turn { display: none; }
+body.wide .key, body.wide #ring { opacity: .84; }
+body.wide.touch.menu #pad { display: none; }
+body.tall { background: linear-gradient(101deg, var(--blue) 0 54%, #1C5FC0 54.2%); }
+body.tall #turn { display: block; position: absolute; left: 0; right: 0; bottom: calc(14px + var(--b)); margin: 0; text-align: center; font-weight: 700; font-size: 14px; color: var(--paper); pointer-events: none; }
+body.tall #picture { border-bottom: 8px solid var(--ink); box-sizing: content-box; }
+body.tall #stickzone { top: auto; height: var(--room); width: 46%; }
+body.tall #pause { top: auto; bottom: calc(var(--room) - 56px); }
+body.tall #ring { background: var(--ink2); }
+
+#stats { position: absolute; left: calc(6px + var(--l)); top: calc(6px + var(--t)); background: var(--ink); color: var(--paper); font: 500 13px/1.35 ui-monospace, monospace; padding: 5px 8px; white-space: pre; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { #load, .bar i { transition: none; } }

@@ -23,6 +23,8 @@ func on_hit(_sim: MatchSim, _f: SimFighter, _hit: Dictionary, _victim: SimFighte
 func on_hurt(_sim: MatchSim, _f: SimFighter, _hit: Dictionary, _attacker: SimFighter) -> void: pass
 ## Change a base value: walk, dash, run, traction, air_speed, air_accel, gravity, fall, fast_fall, extra_jumps, go_big (0 = not allowed), weight.
 func stat(_f: SimFighter, _name: String, value: float) -> float: return value
+## Name of the loop its feet are in now, an entry of "steps" in fighter.json.
+func gait(f: SimFighter) -> String: return f.state
 func land(_sim: MatchSim, _f: SimFighter) -> void: pass
 ## Frames of the ultimate, called instead of nothing: the kit does all of it. See kits/skip.gd.
 func ultimate_frame(_sim: MatchSim, _f: SimFighter) -> void: pass

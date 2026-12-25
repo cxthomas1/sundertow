@@ -41,11 +41,9 @@ var _later: Array[Dictionary] = []
 var _loops := {}                    # fighter index -> charge loop player
 var _cues := {}                     # "fighter/move" -> [[frame, sound], ...]
 var _move_seen := {}                # fighter index -> [move id, last frame played]
-var _step_seen := {}
 var _art_vy := {}
 var _cinema_frame := -1
 var _phase := ""
-var _sim_steps := false
 var _duck := {"db": 0.0, "lp": 0.0, "hold": 0.0, "rel": 0.001, "t": 999.0}
 var _duck_db := 0.0
 var _duck_lp := 0.0                 # 0 open .. 1 fully at the wanted cut-off
@@ -118,8 +116,8 @@ static func _get_info(sound: String) -> Dictionary:
 
 ## Call when a match begins (again for every rematch).
 func setup(sim: MatchSim) -> void:
-	_sim = sim; _now = 0; _phase = ""; _sim_steps = false; _paused = false; _cinema_frame = -1
-	for d in [_last_start, _move_seen, _step_seen, _art_vy, _cues]: d.clear()
+	_sim = sim; _now = 0; _phase = ""; _paused = false; _cinema_frame = -1
+	for d in [_last_start, _move_seen, _art_vy, _cues]: d.clear()
 	_later.clear(); _stop_loops(); warm_up()
 	if auto_music:
 		if _music_name != "": stop_music(0.25)
@@ -134,7 +132,7 @@ func on_events(sim: MatchSim, events: Array) -> void:
 			"launch": var kb: float = e.get("kb", 90.0); var th: Array = _cfg.launch_kb; play("launch_%d" % (1 if kb < th[0] else (2 if kb < th[1] else 3)), x)
 			"swing": _play_named(_swing_of(sim, e), x)
 			"move": _move_seen[e.fighter] = [e.id, 0]
-			"footstep": _sim_steps = true; _step(sim.fighters[e.fighter], int(e.get("foot", _now / 10 % 2)))
+			"footstep": _step(sim.fighters[e.fighter], int(e.foot))
 			"spawn", "despawn": _article_event(e, t, x)
 			"fx":
 				var map: Dictionary = _fighter_cfg(sim, e.get("fighter", -1)).get("fx", {}); var s: String = map.get(e.name, e.name)
@@ -189,7 +187,7 @@ func tick(sim: MatchSim) -> void:
 	for i in range(_later.size() - 1, -1, -1):
 		var q: Dictionary = _later[i]
 		if _now >= q.at: _play_named(q.play, q.x, q.vol); _later.remove_at(i)
-	for f: SimFighter in sim.fighters: _charge(f); _move_cues(sim, f); _steps(f)
+	for f: SimFighter in sim.fighters: _charge(f); _move_cues(sim, f)
 	_articles(sim); _cinema(sim)
 
 func _on_phase(_s: MatchSim, _from: String, to: String) -> void:
@@ -260,14 +258,6 @@ func _cinema(sim: MatchSim) -> void:
 			var at := int(f.data.moves.get("ultimate", {}).get("ultimate", {}).get(q[0].substr(7), -1))
 			if at > _cinema_frame and at <= n: _play_named(q[1], f.pos.x)
 	_cinema_frame = n
-
-func _steps(f: SimFighter) -> void:
-	if _sim_steps or f.hitlag > 0 or not f.grounded: return
-	var s: Dictionary = _cfg.fighters.get(f.id, {}).get("steps", _cfg.steps_default)
-	if not s.has(f.state): _step_seen.erase(f.index); return
-	var n := posmod(int(f.anim_frame), int(s[f.state].len)); var i: int = s[f.state].at.find(float(n))
-	if i >= 0 and _step_seen.get(f.index, -1) != n: _step(f, i)
-	_step_seen[f.index] = n
 
 func _step(f: SimFighter, foot: int) -> void:
 	var c: Dictionary = _cfg.fighters.get(f.id, {}); var own: Array = c.get("step_sounds", _cfg.step_sounds_default)

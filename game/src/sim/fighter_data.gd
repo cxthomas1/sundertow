@@ -9,6 +9,7 @@ var id := ""
 var raw := {}               # fighter.json as it is
 var moves := {}             # id -> move
 var kit_data := {}          # raw.kit
+var steps := {}             # {walk, run, and with "_off" without the giant part: {len: frames of the loop, at: [near foot comes down, far foot]}}
 var weight: float
 var walk: float
 var dash: float
@@ -67,6 +68,7 @@ func _read_stats(d: Dictionary) -> void:
 	weight = d.weight; walk = d.walk; dash = d.dash; run = d.run; dash_frames = int(d.dash_frames); traction = d.traction
 	air_speed = d.air_speed; air_accel = d.air_accel; air_friction = d.get("air_friction", 0.012)
 	gravity = d.gravity; fall = d.fall; fast_fall = d.fast_fall
+	steps = d.get("steps", rules.steps)
 	jumps = int(d.get("jumps", 2)); jumpsquat = int(d.get("jumpsquat", 3))
 	height = d.height; width = d.width
 	kit_data = d.get("kit", {})

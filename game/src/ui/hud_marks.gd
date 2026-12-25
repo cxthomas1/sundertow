@@ -24,7 +24,7 @@ func tick(head: Vector2, mid: Vector2, screen: Vector2, u_px: float) -> void:
 	# tag: the full plate while the fighter is small or has just appeared, else only the pointer
 	var l := tag_hold > 0 or u_px * f.data.height < 150.0
 	pin.visible = not out and l; pointer.visible = not out and not l
-	var at := Vector2(roundf(clampf(head.x, 40.0, screen.x - 40.0)), roundf(maxf(head.y - 14.0, 62.0))); pin.position = at; pointer.position = at
+	var at := Vector2(roundf(clampf(head.x, 40.0, screen.x - 40.0)), roundf(maxf(head.y - 14.0, 70.0))); pin.position = at; pointer.position = at
 	# bubble
 	if not out: off_f = -1; bubble.visible = false; arrow.visible = false; dist.visible = false; return
 	off_f += 1
@@ -39,8 +39,8 @@ func tick(head: Vector2, mid: Vector2, screen: Vector2, u_px: float) -> void:
 	dist.position = c + Vector2(0, R + 40.0 if c.y < screen.y * 0.5 else -R - 14.0)
 
 func _pin(ci: CanvasItem) -> void:
-	var w := UiKit.width(tag, 23.0) + 26.0; var p := PackedVector2Array([Vector2(-w * 0.5, -48), Vector2(w * 0.5, -48), Vector2(w * 0.5, -20), Vector2(w * 0.5 - 7, -12), Vector2(12, -12), Vector2(0, 2), Vector2(-12, -12), Vector2(-w * 0.5, -12)])
-	UiKit.enamel(ci, p, col, {"edge": 5.0, "lit": false}, px); UiKit.text(ci, tag, Vector2(0, -18.5), 23.0, UiKit.INK, {"align": 0.5}, px)
+	var w := UiKit.width(tag, 28.0) + 28.0; var p := PackedVector2Array([Vector2(-w * 0.5, -57), Vector2(w * 0.5, -57), Vector2(w * 0.5, -20), Vector2(w * 0.5 - 7, -12), Vector2(12, -12), Vector2(0, 2), Vector2(-12, -12), Vector2(-w * 0.5, -12)])
+	UiKit.enamel(ci, p, col, {"edge": 5.0, "lit": false}, px); UiKit.text(ci, tag, Vector2(0, -20.5), 28.0, UiKit.INK, {"align": 0.5}, px)
 func _pointer(ci: CanvasItem) -> void: UiKit.enamel(ci, PackedVector2Array([Vector2(-15, -21), Vector2(15, -21), Vector2(0, 0)]), col, {"edge": 5.0, "lit": false}, px)
 
 func _oct(r: float) -> PackedVector2Array: return UiKit.plate(Rect2(-r, -r, r * 2, r * 2), [r * 0.72, r * 0.34, r * 0.72, r * 0.34])
@@ -54,4 +54,4 @@ func _bubble(ci: CanvasItem) -> void:
 		for v in g: uv.append((v - o) / sz)
 		ci.draw_colored_polygon(g, Color.WHITE, uv, tx)
 func _arrow(ci: CanvasItem) -> void: UiKit.enamel(ci, PackedVector2Array([Vector2(R - 6, -26), Vector2(R + 27, 0), Vector2(R - 6, 26)]), col, {"edge": 6.0, "lit": false}, px)
-func _dist(ci: CanvasItem) -> void: UiKit.text(ci, "%d M" % dist_seen, Vector2.ZERO, 25.0, UiKit.PAPER, {"align": 0.5, "back": UiKit.INK, "back_w": 6.0}, px)
+func _dist(ci: CanvasItem) -> void: UiKit.text(ci, "%d M" % dist_seen, Vector2.ZERO, 28.0, UiKit.PAPER, {"align": 0.5, "back": UiKit.INK, "back_w": 6.0}, px)

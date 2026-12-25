@@ -12,6 +12,8 @@ Limits without a source are our own first guesses.
 
 **Status, 25 December.** G1 nearly met (`ROSTER.md`). Open: no record of the 64 px shape test. The name had one quick web search, no trademark check.
 
+**First release: a web app for phones** (the client's decision, 25 December). The game must be playable on a phone in the browser, with touch controls, and go on Cloudflare as a folder of files. Windows and Linux builds come after that. The client has a private playable page that is renewed at every gate, so this is also how a person finally feels and hears the game.
+
 ## 1. Phases and gates
 
 | Gate | Starts when | Passes when | If not |
@@ -25,6 +27,14 @@ Limits without a source are our own first guesses.
 | **G7 Beta** | G6 | Content lock. Search finds no placeholder. Balance, flash and sound checks pass. A fresh critic judges recordings as "picky fighting game player and art director" | Cut the item. Never ship a placeholder |
 | **G8 Polish** | G7 | Every "must" in section 8 has evidence. At most three loops: record, critic marks, fix the worst five, compare | Accept or cut |
 | **G9 Release candidate** | G8, values frozen | No class S or A bug. 3,000 matches and 30 minutes of random menu presses without a hang or error. Exported build gives the same hashes and starts from an empty folder | New candidate, all checks again |
+
+**What the phone adds to every gate from G4 on**
+- `python3 web/build.py <folder>` works and the page starts in a phone-sized browser. Renew the client's page after each gate.
+- Every screen can be used with a thumb alone: targets of 44 points or more on a 390 point high phone, no words that need a keyboard ("PRESS F").
+- Fighters and numbers can be read on a 6 inch screen: the camera stands closer, the HUD is bigger.
+- Loading: at most 40 MB before the first match, music afterwards. No file over 25 MB (the build cuts bigger ones).
+- 60 pictures a second on a three year old phone. We cannot measure that here: hold the pause button for a second and the page shows it. The size of the 3D picture goes down by itself if needed.
+- The rules stay the same on every device. Touch changes how a move is pressed, never what it does.
 
 After G9: hand over the build, known issues and a half-page look back.
 
@@ -140,6 +150,8 @@ At most 20 minutes and six questions. No answer: we decide, note it, go on.
 | Risk | Early sign | Answer |
 |---|---|---|
 | Not fun, and nobody here can feel it | Go Big off plays just as well | Grey build to the client early |
+| Phone too slow, too hot or out of memory | The client's numbers from the pause button | Smaller models, music as a stream, fewer effects at once |
+| Touch controls feel worse than a pad | Client misses jumps or hits the wrong button | Move and size the buttons with the client, buttons can be changed in the options |
 | Looks like a mobile game | Critic says "stock" or "plastic" | One pose first, no animation before it passes |
 | "Finished" work never ran | Report without picture or log | `features.json` starts all false |
 | Art runs ahead of play | New art while the match loop is broken | Art stops until a match runs |

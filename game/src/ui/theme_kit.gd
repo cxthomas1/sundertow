@@ -44,8 +44,8 @@ static func measure(n: Node) -> bool:
 	pixel = p; return true
 
 # ---------- type
-## Letter heights in units at 1080p (capitals). Nothing under 22 reaches the screen.
-const TEXT := {"huge": 260.0, "title": 120.0, "head": 64.0, "label": 34.0, "small": 26.0}
+## Letter heights in units at 1080p (capitals). Nothing under 28 reaches the screen, except licence texts.
+const TEXT := {"huge": 260.0, "title": 120.0, "head": 64.0, "label": 34.0, "small": 28.0}
 const CAP := 0.7                         # capital height / font size
 static var _glyph := {}; static var _small := {}; static var _adv := {}; static var _kern := {}
 static var _fonts := {}
@@ -80,7 +80,9 @@ static func width(s: String, cap: float, track := 0.0) -> float: return line(s, 
 
 ## Display text. pos = left end of the base line, cap = height of the capitals. o: align 0..1, back = colour behind the letters, back_w = its width,
 ## drop = Vector2 offset of a second backing (a solid edge, not a soft shadow), track, small (default by size), max_w = squeeze to fit. Returns the width.
+static var least := [999.0, ""]          # the smallest letters drawn so far, for tools: [height, words]
 static func text(ci: CanvasItem, s: String, pos: Vector2, cap: float, col: Color, o := {}, px := -1.0) -> float:
+	if cap < least[0]: least = [cap, s]
 	var l := line(s, o.get("track", 0.0)); var k := cap / CAP / 1000.0; var w: float = l[1] * k; var kx := k; var small: bool = o.get("small", cap < 40.0)
 	if o.has("max_w") and w > o.max_w: kx = k * float(o.max_w) / w; w = o.max_w
 	var rid := ci.get_canvas_item(); var x0: float = pos.x - w * float(o.get("align", 0.0)); var p := pixel if px < 0.0 else px
@@ -168,7 +170,7 @@ static var _bolt := {}
 static func _bolt_parts() -> Dictionary:
 	if _bolt.is_empty():
 		var c := PackedVector2Array(); var hi := PackedVector2Array(); var lo := PackedVector2Array()
-		for i in 28: var a := TAU * i / 28.0; c.append(Vector2(cos(a), sin(a)))
+		for i in 44: var a := TAU * i / 44.0; c.append(Vector2(cos(a), sin(a)))
 		c = _ccw(c); hi = Transform2D(0.0, Vector2(0.30, 0.34)) * c; lo = Transform2D(0.0, Vector2(-0.24, -0.28)) * c
 		_bolt = {"face": UiShape.from([c]), "hi": UiShape.from(Geometry2D.clip_polygons(c, hi)), "lo": UiShape.from(Geometry2D.clip_polygons(c, lo)),
 			"slot": UiShape.poly(PackedVector2Array([Vector2(-0.80, -0.15), Vector2(0.80, -0.15), Vector2(0.80, 0.15), Vector2(-0.80, 0.15)]))}

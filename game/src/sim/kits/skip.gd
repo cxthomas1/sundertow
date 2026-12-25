@@ -30,6 +30,8 @@ func stat(f: SimFighter, name: String, v: float) -> float:
 		"go_big": return 0.0
 	return v
 
+func gait(f: SimFighter) -> String: return f.state if on(f) or f.state != "run" else "run_off"
+
 func can_start(_sim: MatchSim, f: SimFighter, slot: String) -> String:
 	return slot + "_off" if not on(f) and slot in ["n_special", "s_special", "u_special", "d_special"] else slot
 
