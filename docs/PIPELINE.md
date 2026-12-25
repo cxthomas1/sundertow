@@ -80,7 +80,7 @@ Each department is an agent role. All share `docs/STYLE_GUIDE.md`.
 
 Wind-up budget, frames before the hit: jab 2, neutral air 4, side tilt 6, up smash 10, side smash 15. If a pose needs more, ask for a slower move.
 
-**Order.** Skip goes through all 12 first. Humph, High Five and Morsel then do steps 1 to 3 **together** and fight each other in grey. Then they overlap by one step. Test the risky part of each kit first: the boot as an object, the tank, the lamps, the bitten ledge.
+**Order.** Skip goes through all 12 first. Humph, High Five and Qualm then do steps 1 to 3 **together** and fight each other in grey. Then they overlap by one step. Test the risky part of each kit first: the boot as an object, the tank, the lamps, the second thoughts.
 
 ## 4. Building one stage
 

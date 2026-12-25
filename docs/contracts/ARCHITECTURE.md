@@ -50,7 +50,7 @@ Do not edit another owner's files. If a contract does not fit, write the need in
 - `launch_angle` in degrees and `launch_kb` of the last hit
 - `big: float` (1 = normal, up to 2.5 during Go Big), `charge: float` (0..1 while a heavy is held)
 - `anim: String`, `anim_frame: float`. **What to draw.** Move animations use the move's `anim` (default = its id) and `anim_frame` = `move_frame`, so key frames in `anim.json` line up with hitbox frames.
-- `vars: Dictionary`: public kit values for HUD and view. Skip `{boot:true}`, Humph `{tank:0..100}`, High Five `{lamps:[5 bools], blade:0..1}`, Morsel `{full:int, bites:[l, r]}`
+- `vars: Dictionary`: public kit values for HUD and view. Skip `{boot:true}`, Humph `{tank:0..100}`, High Five `{lamps:[5 bools], blade:0..1}`, Qualm see `docs/kits/qualm/KIT.md`
 - `dead: bool`, `respawn: int`
 
 `SimArticle` (projectiles, the boot, the door, rubble): `id:int, kind:String, owner:int, pos, vel, angle, facing, age:int, hitlag:int, vars:Dictionary, alive`.

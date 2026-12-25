@@ -11,7 +11,8 @@ Rules of play are free to use. Pictures, sounds, characters, names and the way t
 **Characters.** Three things must be ours at once: the outline in black, the colours, and the idea behind them. Known risks:
 - Humph (alien, jetpack): never green or grey skin, bulging bare head, silver suit with a fin, or a zap gun with rings.
 - High Five (hero robot): never a V-shaped forehead fin, white-blue-red-yellow robot colours, red and gold armour, a round chest light, visor eyes with a chin block, or five suited heroes who shout a transformation call.
-- Morsel (jaw): never a yellow circle or a round eating head.
+- Qualm (floating psychic): never a cat-like or animal body, tail, neck tube, horns, round finger tips, grey-lilac and purple colours, a dark ball charged between two hands, or a bare giant brain. Her specials may not match any one known psychic fighter's set.
+- Morsel (jaw, later): never a yellow circle or a round eating head.
 - Skip: her own hair shape, high-top and lace. Never a cap, gloves with buttons, or a ring.
 
 **Screen.** Our plates, bolts, lettering, shield and hit marks are drawn by us and have to look like ours in a small picture. A three-platform stage is a common layout; every painted thing on it must be our own.

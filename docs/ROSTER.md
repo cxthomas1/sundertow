@@ -44,6 +44,21 @@ A hero robot crewed by five tiny pilots, one per finger. Our own design: the hel
 - Down special **Strike a Pose**: the full hero pose. Coloured smoke bursts behind him (hits behind and above). Finish it untouched and one lamp lights.
 - Ultimate **All Together Now**: five voices, one stage-high beam sword, one cut. He turns his back, and then it explodes.
 
+### Qualm. The back of the giant's mind. Villain, floating psychic. Archetype: light, tall, hits hard (weight about 84)
+(The user's wish, 2026-12-25: the villain floats and has psychic powers. Name and kit are ours.)
+The giant used a tenth of its mind. Qualm is the rest: the small voice at the back of the head that says "are you sure?". Nobody ever listened to her, and now everybody will. Tall, elegant, unhurried, terribly polite. She never touches the ground if she can help it.
+- **Floats.** She glides instead of walking and can hover in the air for a short, visible time.
+- **Moves things with her mind.** Fighters, shots and loose objects, Skip's boot too.
+- **Second thoughts.** What she does can happen twice: a thought stays where she was and acts again a moment later. Both players can see it and plan for it.
+- Weakness: light, big, slow to get going up close. Whoever gets past the thoughts wins.
+- **Clear of Mewtwo and other known psychics:** no cat or alien-animal body, no tail, no tube at the neck, no horns or ears, no round finger tips, no grey-lilac skin, no dark ball charged between two hands as her main shot, never the same four specials. No bare giant brain. She is a person in worn enamel, cloth and brass from this world.
+- Specials and ultimate: `docs/kits/qualm/KIT.md`.
+
+## Designed, not built yet
+Ticker (heart, hero, power on the beat), Miss Direct (left pointing finger, villain, acrobat), Blare (voice, villain, power, and the biased announcer), King Caput (the crown who thinks he is the head, main villain, gadget). Kits: `docs/pitch/panel.json` with the panel's fixes.
+
+Moved here from the first release when the user chose a psychic villain:
+
 ### Morsel. The jaw. Villain, super heavy. Archetype A (weight 130)
 Bone white 60%, slate 40%, cherry-checked napkin. Signature part: the jaw. Low and wide, a heavyweight wrestler's body with a strong bone jaw like a helmet guard, five square teeth, small eyes above it. The jaw is broad but belongs to the body. Violet aura between the teeth. A food critic with lovely manners.
 - **Stage bites.** He bites the edge of the stage: the ledge moves in by 14 u for 8 s, bite mark and all. One bite per side. Afterwards his mouth is full for 3 s: no bites and no grabs, but Spit Take is a boulder.
@@ -52,6 +67,3 @@ Bone white 60%, slate 40%, cherry-checked napkin. Signature part: the jaw. Low a
 - Up special **Lockjaw**: a jaw-first leap that clamps on to a ledge from far away.
 - Down special **Bite to Eat**: bites the floor. Near an edge: the stage bite. Elsewhere: a small shockwave.
 - Ultimate **All You Can Eat**: dives under and comes up with the jaw at its old giant size, on the half of the stage he picked.
-
-## Designed, not built yet
-Ticker (heart, hero, power on the beat), Miss Direct (left pointing finger, villain, acrobat), Blare (voice, villain, power, and the biased announcer), King Caput (the crown who thinks he is the head, main villain, gadget). Kits: `docs/pitch/panel.json` with the panel's fixes.
