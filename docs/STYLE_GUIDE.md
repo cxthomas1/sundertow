@@ -40,5 +40,5 @@ One theme, many arrangements, 144 / 150 / 160 BPM. Brass, organ, drums, handclap
 ## Aura
 The giant's part of each fighter burns with a flat, drawn aura (`shaders/aura.gdshader`, `aura` in the model file): two layers, no blur, tongues that lean away from the motion, one colour per palette that stands out from both the fighter and the sky. Rest 0.7, attack 1.0, Go Big 1.5. No oversized body parts.
 
-## Guard
-Eight bolted enamel plates in the fighter's colour round an open middle. Plates fall as the guard wears down. Never a see-through ball.
+## Shield
+One word for it everywhere: **shield**. Eight bolted enamel plates in the fighter's colour round an open middle. Plates fall as the shield wears down. Never a see-through ball.

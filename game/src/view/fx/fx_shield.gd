@@ -1,7 +1,7 @@
 class_name FxShield
 extends Node3D
-## The guard of one fighter: eight bolted plates of the giant's enamel that snap shut round the body. The middle stays open, so the fighter is always in clear view.
-## Health is counted in plates: a spent plate falls away and only its thin outline stays. The ring also gets smaller, as the simulation's guard does.
+## The shield of one fighter: eight bolted plates of the giant's enamel that snap shut round the body. The middle stays open, so the fighter is always in clear view.
+## Health is counted in plates: a spent plate falls away and only its thin outline stays. The ring also gets smaller, as the simulation's shield does.
 
 const N := 8
 var ring := FxRibbon.new(); var on := false; var life := 0; var closing := 0; var hit_age := 99; var health := 1.0
