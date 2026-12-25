@@ -293,6 +293,7 @@ func warm() -> void:
 	for f: String in fams:
 		for s in 2:
 			var m := MeshInstance3D.new(); m.mesh = FxArt.book("glint")[0][2] if s == 0 else _halo_book[0][0]; m.material_override = FxMat.family(f) if s == 0 else FxMat.halo(f); _warm(m, i); i += 1
+	for a in actors: var m := MeshInstance3D.new(); m.mesh = a.shield.stone.mesh; m.material_override = a.shield.mat; _warm(m, i); i += 1
 	var g := MeshInstance3D.new(); g.mesh = a_mesh(); g.material_override = ghosts[0].mat; _warm(g, i); i += 1
 	for sm: ShaderMaterial in [screen.bm, screen.im]: var m := MeshInstance3D.new(); m.mesh = screen.back.mesh; m.material_override = sm; m.extra_cull_margin = 9000.0; _warm(m, i, sm == screen.im); i += 1
 	screen.im.set_shader_parameter("show", 0.0); _warm_left = 3

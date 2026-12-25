@@ -272,7 +272,7 @@ static func _block(p: FxPen, k: int, n: int) -> void:
 		var a := (i - 2) * 0.42 + p.rng.randf_range(-0.1, 0.1); var r := 1.2 + 4.2 * e * p.rng.randf_range(0.7, 1.1); if k == 0 or k == n - 1: continue
 		var h := p.circle(FxPen.dir(a) * r, 0.62 * (1.0 - 0.65 * u) + 0.1, 6); p.grow(h, ink * 0.8, I, Vector2(0.05, -0.07)); p.fan(FxPen.dir(a) * r, h, M if i % 2 else Li)
 
-## The perfect guard: a brass nut opens round a cross star. Crisp and very readable, the clearest mark after the KO.
+## The perfect shield: a brass nut opens round a cross star. Crisp and very readable, the clearest mark after the KO.
 static func _parry(p: FxPen, k: int, n: int) -> void:
 	var u := float(k) / (n - 1); var e := FxPen.out(u * 1.15); var ink := 0.26; var R := 3.0 + 5.6 * e; var w := [2.2, 1.9, 1.5, 1.1, 0.8, 0.55, 0.34, 0.2][k] as float; var tw := 0.12 * k; var o := PackedVector2Array(); var nn := PackedVector2Array(); var oi := PackedVector2Array(); var ni := PackedVector2Array(); var hx := PackedVector2Array()
 	for i in 48:                                                            # outside six-sided with cut corners, inside round
@@ -294,7 +294,7 @@ static func _clash(p: FxPen, k: int, n: int) -> void:
 		var up := 1.0 if i % 2 else -1.0; var a := up * (PI * 0.5 + (i / 2 - 2) * 0.24); var r0 := 0.6 + 4.6 * e; var l: float = (6.5 - absf(i / 2 - 2) * 1.7) * [0.8, 1.2, 1.0, 0.75, 0.5, 0.3, 0.1][k]; p.ray(FxPen.dir(a) * r0, FxPen.dir(a) * (r0 + l), 1.15 * (1.0 - 0.7 * u), W if k < 3 else Li, 0.25, ink)
 	if k < 3: var sp := _spikes(p, 8, 4.4 - 0.8 * k, 0.0, 0.0, 0.6); var c := p.star(Vector2.ZERO, sp, 1.7, 0.5); p.grow(c, ink, I); p.fan(Vector2.ZERO, c, M); p.fan(Vector2.ZERO, p.star(Vector2.ZERO, sp, 1.5, 0.5, 0.7), W)
 
-## The guard bursts: flat glass-and-enamel facets fly off, big ones first.
+## The shield bursts: flat glass-and-enamel facets fly off, big ones first.
 static func _shards(p: FxPen, k: int, n: int) -> void:
 	var u := float(k) / (n - 1); var e := FxPen.out(u); var ink := 0.2
 	if k < 6: p.ring(Vector2.ZERO, 7.0 + 8.0 * e, 1.7 * (1.0 - 1.1 * u) + 0.1, W if k < 2 else Li, 5, Vector2.ONE, 0.0, ink, 0.9 - 0.6 * u, 0.4)

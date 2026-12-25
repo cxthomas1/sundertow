@@ -8,7 +8,7 @@ const LIMBS := {"foot_n": [Vector3(0.0, -0.09, 0.27), Vector3(0.0, 0.05, -0.02)]
 var _swing_id := ""; var _swing_rows := 0; var _fly_kb := 0.0; var _ring := 0; var _charge: FxCel = null; var _flame: FxCel = null; var _glow: FxCel = null; var _disc: FxCel = null; var _nuts: Array[FxCel] = []; var _ghosts := 0; var _cord := 0; var _cord_at := Vector2.ZERO; var _lines := 0; var _step := 0; var _streak := 0; var _rock := 0; var _was := ""
 
 func setup(layer: FxLayer, fighter: SimFighter) -> void:
-	fx = layer; f = fighter; fam = fx.cfg.fighter_family.get(f.id, "skip"); fx.add_child(shield); shield.setup(fam, fx.front); fx.back.add_child(fly); fly.begin(FxMat.family(fam), 1); fly.on = false; fx.front.add_child(cord); cord.begin(FxMat.family(fam), 4); fx.back.add_child(streak); fx.back.add_child(plume); plume.begin(FxMat.family("flame"), 2); plume.clear(); streak.begin(FxMat.family(fam), 2); streak.on = false
+	fx = layer; f = fighter; fam = fx.cfg.fighter_family.get(f.id, "skip"); fx.add_child(shield); shield.setup(f.index, fx.front); fx.back.add_child(fly); fly.begin(FxMat.family(fam), 1); fly.on = false; fx.front.add_child(cord); cord.begin(FxMat.family(fam), 4); fx.back.add_child(streak); fx.back.add_child(plume); plume.begin(FxMat.family("flame"), 2); plume.clear(); streak.begin(FxMat.family(fam), 2); streak.on = false
 	for l in LIMBS: var s := FxSweep.new(); fx.back.add_child(s); s.begin(FxMat.family(fam), 3); s.on = false; sweeps[l] = s
 
 # ---------------------------------------------------------------- places on the body, in u

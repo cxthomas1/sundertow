@@ -41,4 +41,4 @@ One theme, many arrangements, 144 / 150 / 160 BPM. Brass, organ, drums, handclap
 The giant's part of each fighter burns with a flat, drawn aura (`shaders/aura.gdshader`, `aura` in the model file): two layers, no blur, tongues that lean away from the motion, one colour per palette that stands out from both the fighter and the sky. Rest 0.7, attack 1.0, Go Big 1.5. No oversized body parts.
 
 ## Shield
-One word for it everywhere: **shield**. Eight bolted enamel plates in the fighter's colour round an open middle. Plates fall as the shield wears down. Never a see-through ball.
+One word for it everywhere: **shield**. A see-through, faceted shell of energy in the player's colour, held by one brass bolt (the user's choice, 2026-12-25). Flat facets, light edges, a slow current that climbs it, clear in the middle so the fighter keeps their colours. It cracks pane by pane and gets smaller as it wears down. Never a smooth, glossy, round bubble.
