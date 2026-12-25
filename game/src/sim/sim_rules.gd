@@ -16,10 +16,10 @@ var stick_dead: float
 var walk_stick: float
 var dash_stick: float
 var run_stick: float
-var smash_stick: float
+var heavy_stick: float
 var crouch_stick: float
 var flick_frames: int
-var dash_smash_window: int
+var dash_heavy_window: int
 var special_stick: float
 var walk_to_dash: int
 var plat_pass_stick: float
@@ -107,7 +107,7 @@ var shield_drop: int
 var shield_min_size: float
 var shield_stun_mult: float
 var shield_stun_add: float
-var shield_stun_smash: float
+var shield_stun_heavy: float
 var shield_stun_air: float
 var shield_stun_projectile: float
 var shield_hitlag: float

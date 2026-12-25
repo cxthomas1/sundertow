@@ -25,7 +25,7 @@ func test_meter(t: TestRig) -> void:
 	Dummy.data(); t.start(["skip", "test_c"]); t.put(0, 0, 0, 1); t.put(1, 11, 0, -1); t.tap(0, {"attack": true, "stick": Vector2(0.5, 0)}); t.run(10); var d: float = t.last("hit").damage; t.near(t.f().meter, d * 0.25, 0.001, "dealt"); t.near(t.f(1).meter, d * 0.35, 0.001, "taken"); t.f().meter = 99.9; t.run(40); t.put(0, 0, 0, 1); t.put(1, 11, 0, -1); t.tap(0, {"attack": true, "stick": Vector2(0.5, 0)}); t.run(10); t.same(t.events("meter_full").size(), 1, "one event when it is full"); t.near(t.f().meter, 100.0, 0.001, "stops at 100")
 
 func test_three_in_one_fight(t: TestRig) -> void:
-	Dummy.data(); t.start(["skip", "test_c", "test_c"]); t.put(0, 0, 0, 1); t.put(1, 10, 0, -1); t.put(2, 13, 0, -1); t.tap(0, {"cstick": Vector2(1, 0)}); t.run(20); t.same(t.events("hit").size(), 2, "one smash hits both"); t.check(t.last("hit").hitlag < CombatMath.hitlag(15 * 1.05), "shorter freeze with three players")
+	Dummy.data(); t.start(["skip", "test_c", "test_c"]); t.put(0, 0, 0, 1); t.put(1, 10, 0, -1); t.put(2, 13, 0, -1); t.tap(0, {"cstick": Vector2(1, 0)}); t.run(20); t.same(t.events("hit").size(), 2, "one heavy hits both"); t.check(t.last("hit").hitlag < CombatMath.hitlag(15 * 1.05), "shorter freeze with three players")
 
 ## The same seed and inputs give the same hash on every tick, twice.
 func test_determinism(t: TestRig) -> String:

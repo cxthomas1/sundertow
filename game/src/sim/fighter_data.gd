@@ -115,7 +115,7 @@ static func _clean_move(mid: String, src: Dictionary) -> Dictionary:
 	m.special_fall = bool(m.get("special_fall", false))
 	m.until_land = bool(m.get("until_land", false))
 	m.air_uses = int(m.get("air_uses", 0))
-	m.smash = m.has("charge")
+	m.heavy = m.has("charge")
 	m.hitboxes = m.get("hitboxes", [])
 	m.first_hit = 0; m.last_hit = 0
 	var i := 0

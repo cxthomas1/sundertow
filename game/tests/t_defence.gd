@@ -29,7 +29,7 @@ func test_shield_break(t: TestRig) -> void:
 	pair(t); t.hold(1, {"shield": true}); t.run(340); t.same(t.events("shield_break").size(), 1, "holding it for ever breaks it too")
 
 func test_out_of_shield(t: TestRig) -> void:
-	for c: Array in [[{"shield": true, "jump": true}, "jumpsquat", ""], [{"shield": true, "special": true, "stick": Vector2(0, 1)}, "attack", "u_special"], [{"shield": true, "cstick": Vector2(0, 1)}, "attack", "u_smash"], [{"shield": true, "attack": true}, "attack", "grab"], [{"shield": true, "stick": D}, "spot_dodge", ""], [{"shield": true, "stick": R}, "roll_b", ""], [{"shield": true, "stick": L}, "roll_f", ""]]:
+	for c: Array in [[{"shield": true, "jump": true}, "jumpsquat", ""], [{"shield": true, "special": true, "stick": Vector2(0, 1)}, "attack", "u_special"], [{"shield": true, "cstick": Vector2(0, 1)}, "attack", "u_heavy"], [{"shield": true, "attack": true}, "attack", "grab"], [{"shield": true, "stick": D}, "spot_dodge", ""], [{"shield": true, "stick": R}, "roll_b", ""], [{"shield": true, "stick": L}, "roll_f", ""]]:
 		pair(t); t.hold(1, {"shield": true}); t.run(12); t.hold(1, c[0]); t.run(1); t.same([t.f(1).state, t.f(1).move.get("id", "")], [c[1], c[2]], "out of shield")
 	pair(t); t.hold(1, {"shield": true}); t.run(12); t.hold(1, {"shield": true, "attack": true}); t.run(1); var n := 1 + t.run_until(func() -> bool: return t.f(1).state == "grab_hold", 40); t.same(n, 11, "grab from shield is four frames slower"); t.same(t.f().state, "held", "and catches")
 	pair(t); t.tap(1, {"shield": true}); t.run(2); t.same(t.f(1).state, "shield", "stays up for three frames"); t.run(1); t.same(t.f(1).state, "shield_drop", "then drops"); t.run(11); t.same(t.f(1).state, "idle", "in eleven")

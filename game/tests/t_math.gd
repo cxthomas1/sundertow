@@ -31,7 +31,7 @@ func test_jump_numbers(t: TestRig) -> void:           # 11.7: [height, gravity] 
 		var v := FighterData.jump_speeds(r[0], r[1]); t.near(v.x, r[2], 0.011, "v0 for %d" % r[0]); t.near(v.y, r[3], 0.002, "launch_g for %d" % r[0]); t.near(v.x - 4.0 * v.y, r[4], 0.011, "v4 for %d" % r[0])
 
 func test_shield_numbers(t: TestRig) -> void:         # 5.1 / 11.10: advantage on shield = stun - (total - hit frame)
-	for r: Array in [["jab 1", 2.5, 1.0, 18, 3, -11], ["f tilt", 9, 1.0, 28, 7, -12], ["f smash", 16, 0.725, 48, 16, -21], ["u smash", 14, 0.725, 44, 11, -23], ["dash attack", 9, 1.0, 38, 8, -21]]:
+	for r: Array in [["jab 1", 2.5, 1.0, 18, 3, -11], ["f tilt", 9, 1.0, 28, 7, -12], ["f heavy", 16, 0.725, 48, 16, -21], ["u heavy", 14, 0.725, 44, 11, -23], ["dash attack", 9, 1.0, 38, 8, -21]]:
 		t.near(CombatMath.shieldstun(r[1], r[2]) - (r[3] - r[4]), r[5], 0.0, r[0])
 
 func test_staling(t: TestRig) -> void:                # 6

@@ -1,4 +1,4 @@
-// SKIP, the giant's left boot. Small springy runner, one huge yellow boot. Light yellow and cream, tomato red hair and lace, dark skin.
+// SKIP, the giant's left boot. Small springy runner. Her left shoe is a piece of the giant: normal size, enamel, bolted, with a rocket heel and an aura. Light yellow and cream, tomato red hair and lace, dark skin.
 const M=[{name:'none',base:'#ff00ff'},
  {name:'skin',base:'#96593a',type:'skin',sh1:'#74402f',sh2:'#4d2426',line:'#35161a'},
  {name:'yellow',base:'#ffc928',type:'enamel',sh1:'#df8a16',sh2:'#a4530f',hi:'#fff3bd',line:'#5a2a08'},
@@ -14,10 +14,9 @@ const bones={
  pelvis:{parent:null,pos:[0,.80,0]}, chest:{parent:'pelvis',pos:[0,.95,0]}, head:{parent:'chest',pos:[0,1.225,.01]},
  uarm_n:{parent:'chest',pos:[-.150,1.165,0]}, farm_n:{parent:'uarm_n',pos:[-.150,.945,0]}, hand_n:{parent:'farm_n',pos:[-.150,.735,0]},
  uarm_f:{parent:'chest',pos:[.150,1.165,0]}, farm_f:{parent:'uarm_f',pos:[.150,.945,0]}, hand_f:{parent:'farm_f',pos:[.150,.735,0]},
- thigh_n:{parent:'pelvis',pos:[-.082,.77,0]}, shin_n:{parent:'thigh_n',pos:[-.082,.455,0]}, foot_n:{parent:'shin_n',pos:[-.082,.165,0]},
+ thigh_n:{parent:'pelvis',pos:[-.082,.77,0]}, shin_n:{parent:'thigh_n',pos:[-.082,.430,0]}, foot_n:{parent:'shin_n',pos:[-.082,.092,0]},
  thigh_f:{parent:'pelvis',pos:[.082,.77,0]}, shin_f:{parent:'thigh_f',pos:[.082,.425,0]}, foot_f:{parent:'shin_f',pos:[.082,.085,0]},
- lace0:{parent:'shin_n',pos:[-.082,.42,-.17],chain:'lace',index:0,dir:[-1,.25,0,0]}, lace1:{parent:'lace0',pos:[-.082,.30,-.17],chain:'lace',index:1}, lace2:{parent:'lace1',pos:[-.082,.18,-.17],chain:'lace',index:2},
- lace3:{parent:'lace2',pos:[-.082,.06,-.17],chain:'lace',index:3}, lace4:{parent:'lace3',pos:[-.082,-.06,-.17],chain:'lace',index:4} };
+ lace0:{parent:'shin_n',pos:[-.082,0.262,-.100],chain:'lace',index:0,dir:[-1,.25,0,0]}, lace1:{parent:'lace0',pos:[-.082,0.166,-.100],chain:'lace',index:1}, lace2:{parent:'lace1',pos:[-.082,0.070,-.100],chain:'lace',index:2}, lace3:{parent:'lace2',pos:[-.082,-0.026,-.100],chain:'lace',index:3}, lace4:{parent:'lace3',pos:[-.082,-0.122,-.100],chain:'lace',index:4} };
 const LACE=['lace0','lace1','lace2','lace3','lace4'];
 const parts=[
  // ---- head
@@ -71,31 +70,29 @@ const parts=[
  // ---- legs. near leg carries the boot
  {name:'thigh',bone:'thigh',sides:true,mat:3,bound:[[0,-.15,0],.27],sdf:`cap(p,vec3(0,0,0),vec3(0,-.31,.0),.094,.070)`},
  {name:'knee',bone:'shin',sides:true,mat:5,bound:[[0,.0,.05],.11],res:.012,sdf:`float d=ell(p-vec3(0,.005,.045),vec3(.052,.062,.042));return d;`},
+ {name:'shin_n',bone:'shin_n',mat:3,bound:[[0,-.10,0],.22],sdf:`float d=cap(p,vec3(0,0,0),vec3(0,-.20,0),.069,.072);return smax(d,-(p.y+.225),.012);`},
  {name:'shin_f',bone:'shin_f',mat:3,bound:[[0,-.14,0],.24],sdf:`float d=cap(p,vec3(0,0,0),vec3(0,-.23,0),.069,.074);return smax(d,-(p.y+.262),.012);`},
  {name:'sock_f',bone:'shin_f',mat:4,bound:[[0,-.28,0],.12],sdf:`cap(p,vec3(0,-.22,0),vec3(0,-.33,0),.044,.044)`},
  {name:'shoe_f',bone:'foot_f',mat:7,bound:[[0,-.02,.05],.22],res:.013,sdf:`float d=ell(p-vec3(0,-.012,-.01),vec3(.058,.062,.075));d=smin(d,ell(p-vec3(0,-.030,.085),vec3(.056,.044,.080)),.05);return smax(d,-(p.y+.055),.01);`},
  {name:'shoesole_f',bone:'foot_f',mat:3,bound:[[0,-.065,.05],.18],res:.012,sdf:`box(p-vec3(0,-.066,.040),vec3(.060,.020,.128),.018)`},
- {name:'sock_n',bone:'shin_n',mat:4,tag:'noboot',bound:[[0,-.14,0],.24],sdf:`cap(p,vec3(0,0,0),vec3(0,-.27,0),.066,.045)`},
- {name:'toes_n',bone:'foot_n',mat:4,tag:'noboot',bound:[[0,-.05,.05],.20],sdf:`float d=ell(p-vec3(0,-.055,.0),vec3(.050,.055,.066));return smin(d,ell(p-vec3(0,-.078,.075),vec3(.050,.036,.072)),.05);`},
+ {name:'sock_n',bone:'shin_n',mat:4,tag:'noboot',bound:[[0,-.14,0],.24],sdf:`cap(p,vec3(0,-.18,0),vec3(0,-.325,0),.046,.044)`},
+ {name:'toes_n',bone:'foot_n',mat:4,tag:'noboot',bound:[[0,-.05,.05],.20],sdf:`float d=ell(p-vec3(0,-.030,.0),vec3(.048,.050,.062));return smin(d,ell(p-vec3(0,-.050,.070),vec3(.048,.034,.070)),.05);`},
  // ---- THE BOOT: shaft on the shin, foot on the foot bone, bolt at the ankle, rocket in the heel
- {name:'bootshaft',bone:'shin_n',mat:2,tag:'boot',big:true,bound:[[0,-.13,0],.33],res:.015,sdf:`
-   vec3 q=p-vec3(0,-.13,-.005); float r=.150+.045*smoothstep(-.12,.16,q.y); vec2 a=abs(q.xz*vec2(1.08,1.)); float oct=max(max(a.x,a.y),(a.x+a.y)*.7071); float d=(oct-r)*.92; d=smax(d,abs(q.y)-.165,.035);
-   d=smax(d,-(length(q.xz)-.115+max(0.,.02-q.y)*4.),.015);return d;`},
- {name:'bootcuff',bone:'shin_n',mat:3,tag:'boot',big:true,bound:[[0,.03,0],.28],res:.014,sdf:`vec3 q=p-vec3(0,.030,-.005);vec2 a=abs(q.xz*vec2(1.08,1.));float oct=max(max(a.x,a.y),(a.x+a.y)*.7071);float d=smax(oct-.216,abs(q.y)-.036,.022);return smax(d,-(length(q.xz)-.125),.012);`},
- {name:'bootfoot',bone:'foot_n',mat:2,tag:'boot',big:true,bound:[[0,.0,.09],.42],res:.016,sdf:`
-   vec3 q=p; float d=box(q-vec3(0,.010,-.035),vec3(.158,.150,.170),.060); float toe=box(rX(q-vec3(0,-.020,.225),.16),vec3(.172,.112,.165),.085); d=smin(d,toe,.075);
-   d=smax(d,dot(q-vec3(0,.115,.16),normalize(vec3(0,.80,.60))),.03); d=smax(d,-(q.y+.088),.012); d=smax(d,q.y-.135,.03); return d;`},
- {name:'toecap',bone:'foot_n',mat:3,tag:'boot',big:true,bound:[[0,-.02,.27],.28],res:.014,sdf:`vec3 q=p;float d=box(rX(q-vec3(0,-.020,.225),.16),vec3(.183,.122,.176),.092);d=smax(d,dot(q-vec3(0,.125,.165),normalize(vec3(0,.80,.60))),.03);d=smax(d,.245-q.z+abs(q.x)*.12,.012);return smax(d,-(q.y+.088),.010);`},
- {name:'bootsole',bone:'foot_n',mat:6,tag:'boot',big:true,bound:[[0,-.12,.09],.42],res:.016,sdf:`
-   vec3 q=p-vec3(0,-.122,.095); q.y-=max(0.,q.z-.16)*.28; float d=box(q,vec3(.186,.046,.328),.030); d=smax(d,-box(p-vec3(0,-.172,.020),vec3(.30,.030,.045),.01),.008); for(int i=0;i<3;i++)d=smax(d,-(length(vec2(q.y+.052,q.z-.03-.085*float(i)))-.014),.006); return d;`},
- {name:'bolt',bone:'foot_n',sides:false,mat:5,tag:'boot',big:true,bound:[[-.165,.03,-.03],.11],res:.011,sdf:`vec3 q=p-vec3(-.166,.035,-.030);vec2 a=abs(q.yz);float hx=max(a.x*.866+a.y*.5,a.y)-.056;float d=smax(hx,abs(q.x)-.026,.010);return smax(d,-box(q-vec3(-.03,0,0),vec3(.016,.010,.09),.002),.004);`},
- {name:'bolt2',bone:'foot_n',mat:5,tag:'boot',big:true,bound:[[.165,.03,-.03],.10],res:.012,sdf:`vec3 q=p-vec3(.166,.035,-.030);vec2 a=abs(q.yz);return smax(max(a.x*.866+a.y*.5,a.y)-.056,abs(q.x)-.026,.010);`},
- {name:'rocket',bone:'foot_n',mat:8,tag:'boot',big:true,bound:[[0,-.02,-.24],.17],res:.012,sdf:`float d=cap(p,vec3(0,-.02,-.17),vec3(0,-.045,-.285),.062,.092);d=smax(d,-(p.z+.285)*1.-p.y*.18,.008);return smax(d,-(cap(p,vec3(0,-.03,-.22),vec3(0,-.05,-.36),.035,.082)),.006);`},
- {name:'rocketglow',bone:'foot_n',mat:10,tag:'boot',big:true,bound:[[0,-.04,-.24],.08],res:.012,sdf:`ell(p-vec3(0,-.036,-.248),vec3(.050,.050,.024))`},
- {name:'bootlace',bone:'foot_n',mat:4,tag:'boot',big:true,bound:[[0,.10,.10],.20],res:.011,sdf:`vec3 q=p;q.x=abs(q.x);float d=1.;for(int i=0;i<3;i++){float k=float(i);vec3 a=vec3(0,.135-.030*k,.115+.045*k);d=min(d,cap(q,a,a+vec3(.100,-.030,.030),.016,.014));}return d;`},
- {name:'bow',bone:'shin_n',mat:4,tag:'boot',big:true,bound:[[-.02,-.10,.19],.17],res:.011,sdf:`float d=sph(p,vec3(0,-.095,.172),.026);d=smin(d,lock(p,vec3(0,-.095,.175),vec3(-.11,-.02,.23),vec3(-.15,-.13,.20),.030),.01);d=smin(d,lock(p,vec3(0,-.095,.175),vec3(.10,-.02,.23),vec3(.14,-.13,.20),.030),.01);return d;`},
- {name:'lace',chain:LACE,mat:4,tag:'boot',width:.06,box:[[-.06,-.62,-.05],[.06,.05,.05]],res:.013,sdf:`float d=box(p-vec3(0,-.285,0),vec3(.030,.310,.013),.012);return d;`},
- {name:'lacetip',bone:'lace4',mat:5,tag:'boot',bound:[[0,-.13,0],.10],res:.011,sdf:`cap(p,vec3(0,-.10,0),vec3(0,-.175,0),.026,.018)`},
+ {name:'bootshaft',bone:'shin_n',mat:2,tag:'boot',big:true,bound:[[0,-.235,0],.17],res:.0095,sdf:`
+   vec3 q=p-vec3(0,-.240,-.004); float r=.082+.016*smoothstep(-.07,.09,q.y); vec2 a=abs(q.xz*vec2(1.06,1.)); float oct=max(max(a.x,a.y),(a.x+a.y)*.7071); float d=(oct-r)*.94; d=smax(d,abs(q.y)-.092,.018); return d;`},
+ {name:'bootcuff',bone:'shin_n',mat:3,tag:'boot',big:true,bound:[[0,-.150,0],.15],res:.009,sdf:`vec3 q=p-vec3(0,-.150,-.004);vec2 a=abs(q.xz*vec2(1.06,1.));float oct=max(max(a.x,a.y),(a.x+a.y)*.7071);return smax(oct-.106,abs(q.y)-.020,.012);`},
+ {name:'bootfoot',bone:'foot_n',mat:2,tag:'boot',big:true,bound:[[0.000,0.000,0.049],0.239],res:0.0099,sdf:`p/=0.54;vec3 q=p; float d=box(q-vec3(0,.010,-.035),vec3(.158,.150,.170),.060); float toe=box(rX(q-vec3(0,-.020,.225),.16),vec3(.172,.112,.165),.085); d=smin(d,toe,.075);
+   d=smax(d,dot(q-vec3(0,.115,.16),normalize(vec3(0,.80,.60))),.03); d=smax(d,-(q.y+.088),.012); d=smax(d,q.y-.135,.03); return (d)*0.54;`},
+ {name:'toecap',bone:'foot_n',mat:3,tag:'boot',big:true,bound:[[0.000,-0.011,0.146],0.163],res:0.0087,sdf:`p/=0.54;vec3 q=p;float d=box(rX(q-vec3(0,-.020,.225),.16),vec3(.183,.122,.176),.092);d=smax(d,dot(q-vec3(0,.125,.165),normalize(vec3(0,.80,.60))),.03);d=smax(d,.245-q.z+abs(q.x)*.12,.012);return (smax(d,-(q.y+.088),.010))*0.54;`},
+ {name:'bootsole',bone:'foot_n',mat:6,tag:'boot',big:true,bound:[[0.000,-0.065,0.049],0.239],res:0.0099,sdf:`p/=0.54;vec3 q=p-vec3(0,-.122,.095); q.y-=max(0.,q.z-.16)*.28; float d=box(q,vec3(.186,.046,.328),.030); d=smax(d,-box(p-vec3(0,-.172,.020),vec3(.30,.030,.045),.01),.008); for(int i=0;i<3;i++)d=smax(d,-(length(vec2(q.y+.052,q.z-.03-.085*float(i)))-.014),.006); return (d)*0.54;`},
+ {name:'bolt',bone:'foot_n',sides:false,mat:5,tag:'boot',big:true,bound:[[-0.089,0.016,-0.016],0.071],res:0.0072,sdf:`p/=0.54;vec3 q=p-vec3(-.166,.035,-.030);vec2 a=abs(q.yz);float hx=max(a.x*.866+a.y*.5,a.y)-.056;float d=smax(hx,abs(q.x)-.026,.010);return (smax(d,-box(q-vec3(-.03,0,0),vec3(.016,.010,.09),.002),.004))*0.54;`},
+ {name:'bolt2',bone:'foot_n',mat:5,tag:'boot',big:true,bound:[[0.089,0.016,-0.016],0.066],res:0.0074,sdf:`p/=0.54;vec3 q=p-vec3(.166,.035,-.030);vec2 a=abs(q.yz);return (smax(max(a.x*.866+a.y*.5,a.y)-.056,abs(q.x)-.026,.010))*0.54;`},
+ {name:'rocket',bone:'foot_n',mat:8,tag:'boot',big:true,bound:[[0.000,-0.011,-0.130],0.104],res:0.0074,sdf:`p/=0.54;float d=cap(p,vec3(0,-.02,-.17),vec3(0,-.045,-.285),.062,.092);d=smax(d,-(p.z+.285)*1.-p.y*.18,.008);return (smax(d,-(cap(p,vec3(0,-.03,-.22),vec3(0,-.05,-.36),.035,.082)),.006))*0.54;`},
+ {name:'rocketglow',bone:'foot_n',mat:10,tag:'boot',big:true,bound:[[0.000,-0.022,-0.130],0.055],res:0.0074,sdf:`p/=0.54;return (ell(p-vec3(0,-.036,-.248),vec3(.050,.050,.024)))*0.54;`},
+ {name:'bootlace',bone:'foot_n',mat:4,tag:'boot',big:true,bound:[[0.000,0.054,0.054],0.120],res:0.0072,sdf:`p/=0.54;vec3 q=p;q.x=abs(q.x);float d=1.;for(int i=0;i<3;i++){float k=float(i);vec3 a=vec3(0,.135-.030*k,.115+.045*k);d=min(d,cap(q,a,a+vec3(.100,-.030,.030),.016,.014));}return (d)*0.54;`},
+ {name:'bow',bone:'shin_n',mat:4,tag:'boot',big:true,bound:[[-.01,-.215,.12],.12],res:.0085,sdf:`float d=sph(p,vec3(0,-.215,.098),.017);d=smin(d,lock(p,vec3(0,-.215,.10),vec3(-.075,-.165,.135),vec3(-.100,-.240,.115),.020),.007);d=smin(d,lock(p,vec3(0,-.215,.10),vec3(.068,-.165,.135),vec3(.094,-.240,.115),.020),.007);return d;`},
+ {name:'lace',chain:LACE,mat:4,tag:'boot',width:.05,box:[[-.05,-.52,-.04],[.05,.04,.04]],res:.011,sdf:`float d=box(p-vec3(0,-.235,0),vec3(.022,.250,.011),.010);return d;`},
+ {name:'lacetip',bone:'lace4',mat:5,tag:'boot',bound:[[0,-.10,0],.08],res:.009,sdf:`cap(p,vec3(0,-.080,0),vec3(0,-.135,0),.019,.013)`},
 ];
 const paint=`
 vec4 paint(int part,vec3 p,vec3 n,int expr){
@@ -122,7 +119,7 @@ vec4 paint(int part,vec3 p,vec3 n,int expr){
  }
  return c;}
 `;
-export default { bones, parts, paint, materials:M, chains:{lace:{bones:LACE,len:.12,stiff:.12,drag:.10,gravity:.6}},
+export default { bones, parts, paint, materials:M, aura:{tag:'boot',without:['lace','lacetip'],color:'#1c8dff'}, chains:{lace:{bones:LACE,len:.096,stiff:.12,drag:.10,gravity:.6}},
  stance:{p:[0,.95,0],pr:[2,34,0],c:[7,30,0],h:[-1,26,0],hn:[.42,-.42,.22],hf:[.40,-.30,-.30],en:[-.6,-.6,.55],ef:[-.5,-.7,-.4],fn:[.20,0,.16],ff:[-.30,0,-.14],kn:[1,0,.30],kf:[1,0,.1],tn:[0,24],tf:[0,34]},
  camera:{target:[.02,.80,0],height:1.95}, palettes:[
-  {name:'Sunny'}, {name:'Rust Belt',mats:{2:'#d9552c',9:'#d9552c',4:'#33b7c4',7:'#4b3a66'}}, {name:'Deep Space',mats:{2:'#3b4fd0',9:'#3b4fd0',4:'#ffd24a',7:'#7a2f8f',3:'#e6ecff'}}, {name:'Mint',mats:{2:'#5fd6a4',9:'#5fd6a4',4:'#ff6f91',7:'#2d5f7a'}} ] };
+  {name:'Sunny'}, {name:'Rust Belt',aura:'#ff8a1c',mats:{2:'#d9552c',9:'#d9552c',4:'#33b7c4',7:'#4b3a66'}}, {name:'Deep Space',aura:'#b04dff',mats:{2:'#3b4fd0',9:'#3b4fd0',4:'#ffd24a',7:'#7a2f8f',3:'#e6ecff'}}, {name:'Mint',aura:'#ff4f8f',mats:{2:'#5fd6a4',9:'#5fd6a4',4:'#ff6f91',7:'#2d5f7a'}} ] };

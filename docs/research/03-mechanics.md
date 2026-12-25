@@ -540,8 +540,8 @@ Auto-cancel windows: frames 1-3 and the last 25% of the aerial.
 
 | | Startup | Total | Damage | Reach |
 |---|---|---|---|---|
-| Super-heavy | +40-60% | +30-40% | x1.45 | x1.3 |
-| Heavy | +20-30% | +20% | x1.25 | x1.15 |
+| Super-heavy | +25%, side smash +45% [CORRECTED 25 Dec, cast comparison] | +15%, side smash +30% [CORRECTED 25 Dec, cast comparison] | x1.4 | x1.3 |
+| Heavy | +5-10%, side smash +20% [CORRECTED 25 Dec, cast comparison] | +5% [CORRECTED 25 Dec, cast comparison] | x1.2 | x1.15 |
 | Medium | 1 | 1 | 1 | 1 |
 | Light | -15-25% | -10-15% | x0.75-0.8 | x0.85 |
 | Weapon user | +10-15% | +10% | x1.0, tip x1.25, close x0.8 | x1.4 |

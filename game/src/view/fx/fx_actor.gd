@@ -8,7 +8,7 @@ const LIMBS := {"foot_n": [Vector3(0.0, -0.09, 0.27), Vector3(0.0, 0.05, -0.02)]
 var _swing_id := ""; var _swing_rows := 0; var _fly_kb := 0.0; var _ring := 0; var _charge: FxCel = null; var _flame: FxCel = null; var _glow: FxCel = null; var _disc: FxCel = null; var _nuts: Array[FxCel] = []; var _ghosts := 0; var _cord := 0; var _cord_at := Vector2.ZERO; var _lines := 0; var _step := 0; var _streak := 0; var _rock := 0; var _was := ""
 
 func setup(layer: FxLayer, fighter: SimFighter) -> void:
-	fx = layer; f = fighter; fam = fx.cfg.fighter_family.get(f.id, "skip"); fx.add_child(shield); shield.setup(f.index, fx.front); fx.back.add_child(fly); fly.begin(FxMat.family(fam), 1); fly.on = false; fx.front.add_child(cord); cord.begin(FxMat.family(fam), 4); fx.back.add_child(streak); fx.back.add_child(plume); plume.begin(FxMat.family("flame"), 2); plume.clear(); streak.begin(FxMat.family(fam), 2); streak.on = false
+	fx = layer; f = fighter; fam = fx.cfg.fighter_family.get(f.id, "skip"); fx.add_child(shield); shield.setup(fam, fx.front); fx.back.add_child(fly); fly.begin(FxMat.family(fam), 1); fly.on = false; fx.front.add_child(cord); cord.begin(FxMat.family(fam), 4); fx.back.add_child(streak); fx.back.add_child(plume); plume.begin(FxMat.family("flame"), 2); plume.clear(); streak.begin(FxMat.family(fam), 2); streak.on = false
 	for l in LIMBS: var s := FxSweep.new(); fx.back.add_child(s); s.begin(FxMat.family(fam), 3); s.on = false; sweeps[l] = s
 
 # ---------------------------------------------------------------- places on the body, in u
@@ -55,13 +55,13 @@ func swing(id: String, at: Vector2) -> void:
 	var best := ""; var d := 1e9
 	for l: String in LIMBS: var q := bone(l, LIMBS[l][0]).distance_to(at) * (0.8 if l == "foot_n" and f.vars.get("boot", true) else 1.0); if q < d: d = q; best = l
 	if active != null and active != sweeps[best]: active.on = false
-	var s: FxSweep = sweeps[best]; var smash: bool = f.move.get("smash", false) or f.move.has("big"); var now := bone(best, LIMBS[best][0]); var root := hip() if best.begins_with("foot") else bone("chest")
+	var s: FxSweep = sweeps[best]; var heavy: bool = f.move.get("heavy", false) or f.move.has("big"); var now := bone(best, LIMBS[best][0]); var root := hip() if best.begins_with("foot") else bone("chest")
 	if s.rows.size() > 1:                                                   # a straight blow has no arc to show
 		var r: Array = s.rows[mini(2, s.rows.size() - 1)]; var turn := absf(wrapf((now - root).angle() - ((r[0] as Vector2) - (r[2] as Vector2)).angle(), -PI, PI))
 		if turn < 0.75 or best.begins_with("hand"):
 			var c := fx.aim(fx.cel("thrust", fam, now + (now - root).normalized() * 1.5, false, 3), (now - root).angle()); c.s0 = 1.0 if best.begins_with("foot") else 0.72; c.s1 = c.s0; c.follow = f; c.at -= f.pos
 			if best.begins_with("hand"): return
-	active = s; active.on = true; active.drain = 0.0; _swing_id = id; _swing_rows = 3; active.width = 1.3 if smash else (1.0 if best == "foot_n" else 0.85); active.speed = 0.13 if smash else 0.19
+	active = s; active.on = true; active.drain = 0.0; _swing_id = id; _swing_rows = 3; active.width = 1.3 if heavy else (1.0 if best == "foot_n" else 0.85); active.speed = 0.13 if heavy else 0.19
 
 # ---------------------------------------------------------------- every frame
 func tick(sim: MatchSim) -> void:
@@ -101,13 +101,15 @@ func _loops(sim: MatchSim, here: bool, t: int) -> void:
 	# dodge pictures
 	if _ghosts > 0 and here and f.hitlag == 0: _ghosts -= 1; if _ghosts % 4 == 0: fx.ghost_of(f.index, 14, Vector2.ZERO)
 	# running feet
-	if here and f.state == "run" and f.grounded and not fx.step_events: _step += 1; if _step % 11 == 5: fx._side("dust:step", f.pos - Vector2(f.facing * 2.5, 0), -f.facing)
+	if here and f.state == "run" and f.grounded and not fx.step_events:
+		_step += 1
+		if _step % 11 == 5: fx._side("dust:step", f.pos - Vector2(f.facing * 2.5, 0), -f.facing)
 	else: _step = 0
 	# air lines behind a fast start
 	if _lines > 0 and here:
 		_lines -= 1
 		if _lines % 2 == 0: var c := fx.cel("lines", "hero", f.center() + Vector2(-f.facing * 5.0, fx.rng.randf_range(-6.0, 6.0)), false, 1); c.stretch.x = f.facing; c.vel = Vector2(f.vel.x * 0.35, 0)
-	# a held smash
+	# a held heavy
 	var ch := f.charge if here and f.state == "attack" and f.holding else 0.0
 	if ch > 0.0:
 		if _charge == null or _charge.tag != "charge%d" % f.index: _charge = fx.cel("charge", fam, Vector2.ZERO, false, 7); _charge.loop = true; _charge.tag = "charge%d" % f.index; _charge.pin = big_middle

@@ -6,10 +6,10 @@ const SAW := 0.105                       # slope of the cut through the word
 const DEF := {
 	"ready": {"text": "READY", "cap": 176.0, "at": Vector2(960, 392), "life": 112, "style": "cut"},
 	"go": {"text": "GO!", "cap": 232.0, "at": Vector2(960, 392), "life": 44, "style": "slam"},
-	"final": {"text": "FINAL STOCK", "cap": 60.0, "at": Vector2(960, 170), "life": 100, "style": "strip"},
-	"sudden": {"text": "SUDDEN DEATH", "cap": 130.0, "at": Vector2(960, 392), "life": 80, "style": "cut"},
+	"final": {"text": "LAST BOLT", "cap": 60.0, "at": Vector2(960, 170), "life": 100, "style": "strip"},
+	"sudden": {"text": "LAST LEGS", "cap": 130.0, "at": Vector2(960, 392), "life": 80, "style": "cut"},
 	"time": {"text": "TIME!", "cap": 216.0, "at": Vector2(960, 400), "life": 9999, "style": "band"},
-	"game": {"text": "GAME!", "cap": 216.0, "at": Vector2(960, 400), "life": 9999, "style": "band"}}
+	"game": {"text": "TOPPLED!", "cap": 216.0, "at": Vector2(960, 400), "life": 9999, "style": "band"}}
 var px := 1.0
 var id := ""; var f := -1; var who := ""; var who_col := Color.WHITE
 var _words := {}

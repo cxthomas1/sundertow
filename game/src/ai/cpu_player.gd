@@ -7,7 +7,7 @@ const LV := {
 	"react": [45, 38, 32, 28, 24, 21, 18, 16, 14], "think": [40, 34, 28, 24, 20, 17, 14, 12, 10], "jitter": [12, 10, 8, 6, 5, 4, 3, 2, 1],
 	"drop": [0.30, 0.24, 0.18, 0.14, 0.10, 0.07, 0.05, 0.03, 0.02], "block": [0.05, 0.12, 0.20, 0.30, 0.40, 0.50, 0.60, 0.68, 0.75],
 	"di": [0.0, 0.1, 0.25, 0.4, 0.5, 0.65, 0.8, 0.9, 0.95], "tech": [0.0, 0.05, 0.15, 0.3, 0.4, 0.55, 0.7, 0.8, 0.9], "aggro": [0.35, 0.42, 0.5, 0.56, 0.62, 0.68, 0.74, 0.8, 0.85], "guard": [0.0, 0.0, 0.1, 0.2, 0.35, 0.5, 0.7, 0.85, 1.0]}
-const FREE := ["idle", "walk", "dash", "run", "skid", "turn", "crouch", "jump", "double_jump", "fall", "fast_fall", "air", "shield"]
+const FREE := ["idle", "walk", "dash", "run", "skid", "turn", "crouch", "jump", "double_jump", "fall", "fast_fall", "air", "shield", "tumble", "shield_drop"]
 
 var level := 5
 var rng := RandomNumberGenerator.new()   # own generator, seeded from the match, never the simulation's
@@ -117,16 +117,17 @@ func _ledge(f) -> void:
 func _throw(sim, f, t) -> void:
 	var toward := signf(f.pos.x) if absf(f.pos.x) > 25.0 else float(f.facing); var hits := 1 if t.percent > 40.0 else 0; var steps := []
 	for i in hits: steps.append([1, Vector2.ZERO, Vector2.ZERO, ["attack"]]); steps.append([9, Vector2.ZERO, Vector2.ZERO, []])
-	var d := Vector2(toward, 0) if t.percent > 70.0 or absf(f.pos.x) > 45.0 else [Vector2(0, -1), Vector2(0, 1)][rng.randi() % 2]; steps.append([2, d, Vector2.ZERO, []]); _plan(steps, false)
+	var d: Vector2 = Vector2(toward, 0) if t.percent > 70.0 or absf(f.pos.x) > 45.0 else [Vector2(0, -1), Vector2(0, 1)][rng.randi() % 2]; steps.append([2, d, Vector2.ZERO, []]); _plan(steps, false)
 
-func _charge_hold(f, o: InputFrame) -> InputFrame: # keep a smash held while the target is off stage or stunned
+func _charge_hold(f, o: InputFrame) -> InputFrame: # keep a heavy held while the target is off stage or stunned
 	if f.charge > 0.0 and _hold > 0: _hold -= 1; o.cstick = _hold_dir; o.attack = true
 	return o
 var _hold := 0
 var _hold_dir := Vector2.ZERO
 
 func _defend(sim, f, s: Dictionary) -> bool:
-	if not f.grounded or s.move.is_empty(): return false
+	if not f.grounded: return false
+	if s.move.is_empty(): return _guard_ahead(sim, f, s)
 	var t := MoveTable.get_for(_tid(sim, f), {}); var id := str(s.move.get("id", "")); if not t.rows.has(id): return false
 	var r: Dictionary = t.rows[id]; var now: int = s.mf + _seen.size() - 1
 	if now > int(r.end) or int(r.start) - now > 10: return false
@@ -137,6 +138,16 @@ func _defend(sim, f, s: Dictionary) -> bool:
 	if key % 7 == 0: _plan([[2, Vector2(-s.dir, 0), Vector2.ZERO, ["shield"]], [8, Vector2.ZERO, Vector2.ZERO, []]], false)
 	else: _plan([[hold, Vector2.ZERO, Vector2.ZERO, ["shield"]], [2, Vector2.ZERO, Vector2.ZERO, ["shield", "attack"] if s.dist < 15.0 else []], [3, Vector2.ZERO, Vector2.ZERO, []]], false)
 	debug = "block"; return true
+## Most attacks are faster than anybody's reaction. People block because somebody is coming at them, so this looks at the approach, not at the attack.
+func _guard_ahead(sim, f, s: Dictionary) -> bool:
+	var coming: float = -signf(s.rel.x) * s.vel.x; var above: bool = not s.grounded and s.vel.y < 0.4 and s.rel.y < 26.0
+	if s.stun > 0 or s.shield or s.dist > 30.0 or (coming < 0.9 and not (above and s.dist < 16.0)): return false
+	var key := hash(["ahead", sim.frame / 30, f.index]); if key % 100 >= int(55.0 * _l("block")): return false
+	match key % 9:
+		0: _plan([[2, Vector2(0, -1), Vector2.ZERO, ["shield"]], [6, Vector2.ZERO, Vector2.ZERO, []]], false); debug = "spot dodge"
+		1: _plan([[2, Vector2.ZERO, Vector2.ZERO, ["shield"]], [2, Vector2(-s.dir, 0), Vector2.ZERO, ["shield"]], [6, Vector2.ZERO, Vector2.ZERO, []]], false); debug = "roll"
+		_: _plan([[10 + key % 12, Vector2.ZERO, Vector2.ZERO, ["shield"]], [2, Vector2.ZERO, Vector2.ZERO, ["shield", "attack"] if s.dist < 18.0 else []], [2, Vector2.ZERO, Vector2.ZERO, []]], false); debug = "guard"
+	return true
 func _tid(sim, f) -> String: var t = _target(sim, f); return t.id if t != null else f.id
 
 func _choose(sim, f, t, s: Dictionary) -> void:
@@ -148,7 +159,7 @@ func _choose(sim, f, t, s: Dictionary) -> void:
 	if s.inv > 10: _plan([[12, Vector2(-s.dir, 0), Vector2.ZERO, []]]); return
 	for id in pool:
 		if not tab.rows.has(id): continue
-		var r: Dictionary = tab.rows[id]; var lead := float(r.start) * 0.7; var face := float(f.facing) if not f.grounded else s.dir
+		var r: Dictionary = tab.rows[id]; var lead := float(r.start) * 0.7; var face: float = float(f.facing) if not f.grounded else s.dir
 		var rel := Vector2((s.rel.x + s.vel.x * lead * 0.5 - f.vel.x * lead) * face, s.rel.y + 8.0 - (f.vel.y * lead if not f.grounded else 0.0)); var hw := 4.0 + level * 0.15
 		if id == "dash_attack": rel.x -= 18.0
 		if not tab.reaches(id, rel, hw, 8.0): continue
@@ -169,7 +180,7 @@ func _note(id: String) -> void: _recent.push_back(id); if _recent.size() > 5: _r
 func _do(f, s: Dictionary, id: String) -> void:
 	_note(id); debug = id; var d: float = s.dir; var fx := float(f.facing); var st := Vector2.ZERO; var cs := Vector2.ZERO; var b := []; var pre := []
 	if _jit() > 0 and f.grounded: pre.append([_jit() + 1, Vector2.ZERO, Vector2.ZERO, []])
-	if f.grounded and d != fx and id != "d_smash" and id != "u_smash" and id != "u_tilt": pre.append([2, Vector2(d * 0.5, 0), Vector2.ZERO, []])
+	if f.grounded and d != fx and id != "d_heavy" and id != "u_heavy" and id != "u_tilt": pre.append([2, Vector2(d * 0.5, 0), Vector2.ZERO, []])
 	match id:
 		"jab1": _plan(pre + [[1, Vector2.ZERO, Vector2.ZERO, ["attack"]], [6, Vector2.ZERO, Vector2.ZERO, []], [1, Vector2.ZERO, Vector2.ZERO, ["attack"]], [7, Vector2.ZERO, Vector2.ZERO, []], [1, Vector2.ZERO, Vector2.ZERO, ["attack"]], [3, Vector2.ZERO, Vector2.ZERO, []]]); return
 		"grab": b = ["grab"]
@@ -177,15 +188,15 @@ func _do(f, s: Dictionary, id: String) -> void:
 		"u_tilt": st = Vector2(0, 0.5); b = ["attack"]
 		"d_tilt": st = Vector2(0, -0.6); pre.append([1, st, Vector2.ZERO, []]); b = ["attack"]
 		"dash_attack": pre.append([5, Vector2(d, 0), Vector2.ZERO, []]); st = Vector2(d, 0); b = ["attack"]
-		"f_smash": cs = Vector2(d, 0)
-		"u_smash": cs = Vector2(0, 1)
-		"d_smash": cs = Vector2(0, -1)
+		"f_heavy": cs = Vector2(d, 0)
+		"u_heavy": cs = Vector2(0, 1)
+		"d_heavy": cs = Vector2(0, -1)
 		"n_air": b = ["attack"]
 		"f_air": cs = Vector2(fx, 0); st = Vector2(d * 0.8, 0)
 		"b_air": cs = Vector2(-fx, 0); st = Vector2(d * 0.8, 0)
 		"u_air": cs = Vector2(0, 1); st = Vector2(d * 0.5, 0)
 		"d_air": cs = Vector2(0, -1)
-	if id.ends_with("_smash"): _hold = (rng.randi_range(8, 40) if s.stun > 20 or s.state == "shield_break" else rng.randi_range(0, 6)); _hold_dir = cs
+	if id.ends_with("_heavy"): _hold = (rng.randi_range(8, 40) if s.stun > 20 or s.state == "shield_break" else rng.randi_range(0, 6)); _hold_dir = cs
 	_plan(pre + [[2, st, cs, b], [2, st if not f.grounded else Vector2.ZERO, Vector2.ZERO, []]])
 
 func _edgeguard(f, s: Dictionary, edge: float) -> void:

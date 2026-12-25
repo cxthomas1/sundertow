@@ -19,7 +19,7 @@ Code: `game/src/view/fx/`, shaders: `game/shaders/fx/`, numbers and colours: `ga
 ## Known problems
 - Speed and feel in motion, and GPU cost, cannot be judged here.
 - Black parts of the marks vanish on the dark violet background; the light parts carry the shape.
-- The crescent of a thrust drifts a little far from the boot on `d_smash`.
+- The crescent of a thrust drifts a little far from the boot on `d_heavy`.
 - The boat hull gets speckled in the impact frame (its tone lies near the threshold `split_near`).
 - `fx_sheet.gd` prints "Pages in use" and "Leaked instance dependency" when it quits. No nodes are lost during play; cause not found.
 

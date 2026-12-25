@@ -2,7 +2,7 @@
  "_note": "Match rules shared by every fighter. Source: docs/research/03-mechanics.md section 11. Frames at 60 per second, distances in u. Owner: gameplay programmer.",
 
  "buffer": 9, "coyote": 4, "plat_drop_buffer": 6, "fast_fall_buffer": 6, "tech_window": 11, "tech_lockout": 40,
- "stick_dead": 0.28, "walk_stick": 0.25, "dash_stick": 0.8, "run_stick": 0.55, "smash_stick": 0.8, "crouch_stick": 0.5, "flick_frames": 3, "dash_smash_window": 3, "special_stick": 0.5, "walk_to_dash": 8, "plat_pass_stick": 0.7,
+ "stick_dead": 0.28, "walk_stick": 0.25, "dash_stick": 0.8, "run_stick": 0.55, "heavy_stick": 0.8, "crouch_stick": 0.5, "flick_frames": 3, "dash_heavy_window": 3, "special_stick": 0.5, "walk_to_dash": 8, "plat_pass_stick": 0.7,
 
  "ready_frames": 150, "over_frames": 90, "over_slow": 2, "respawn_wait": 60, "respawn_platform": 300, "respawn_invuln": 120, "respawn_invuln_min": 60, "respawn_y": 70.0, "sudden_death_percent": 300.0, "sudden_death_ready": 90,
 
@@ -15,7 +15,7 @@
 
  "go_big_scale": 2.5, "go_big_grow": 6, "go_big_shrink": 8, "go_big_linger": 6, "go_big_reach": 1.6, "go_big_launch": 1.0, "go_big_target_mult": 1.3, "go_big_clash_push": 1.6, "go_big_clash_frames": 26, "go_big_part_from": 1.3,
 
- "shield_max": 50.0, "shield_drain": 0.15, "shield_regen": 0.08, "shield_damage_mult": 1.2, "shield_min_hold": 3, "shield_drop": 11, "shield_min_size": 0.45, "shield_stun_mult": 0.8, "shield_stun_add": 2.0, "shield_stun_smash": 0.725, "shield_stun_air": 0.33, "shield_stun_projectile": 0.29, "shield_hitlag": 0.67, "shield_push": 0.09, "shield_push_max": 1.3, "shield_push_attacker": 0.04, "shield_grab_delay": 4,
+ "shield_max": 50.0, "shield_drain": 0.15, "shield_regen": 0.08, "shield_damage_mult": 1.2, "shield_min_hold": 3, "shield_drop": 11, "shield_min_size": 0.45, "shield_stun_mult": 0.8, "shield_stun_add": 2.0, "shield_stun_heavy": 0.725, "shield_stun_air": 0.33, "shield_stun_projectile": 0.29, "shield_hitlag": 0.67, "shield_push": 0.09, "shield_push_max": 1.3, "shield_push_attacker": 0.04, "shield_grab_delay": 4,
  "shield_break_pop": 1.9, "shield_break_stun": 300, "shield_break_min": 120, "shield_after_break": 37.5,
  "parry_window": 4, "parry_rest": 30, "parry_attacker_hitlag": 14, "parry_defender_hitlag": 5,
 

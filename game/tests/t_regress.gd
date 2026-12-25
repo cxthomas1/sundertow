@@ -80,7 +80,7 @@ func test_strongest_of_two_hits_counts(t: TestRig) -> void:
 		Dummy.data(); t.start(["skip", "skip", "test_c"], {"teams": [0, 0, 1]}); var s := order; var j := 1 - order; t.put(s, 0, 0, 1); t.put(j, 30, 0, -1); t.put(2, 16, 0, -1); t.f(2).percent = 90.0
 		t.tap(s, {"cstick": R}); t.run(10); t.tap(j, {"attack": true}); t.run(8); var h := t.events("hit").filter(func(e: Dictionary) -> bool: return e.victim == 2)
 		if not t.check(h.size() == 2 and h[0].frame == h[1].frame, "two hits in one frame: %s" % [h.map(func(e: Dictionary) -> int: return e.frame)]): continue
-		t.near(t.f(2).launch_kb, maxf(h[0].kb, h[1].kb), 0.01, "launch of the smash, hit order %d" % order)
+		t.near(t.f(2).launch_kb, maxf(h[0].kb, h[1].kb), 0.01, "launch of the heavy, hit order %d" % order)
 
 func test_parry_stops_two_at_once(t: TestRig) -> void:
 	t.start(["skip", "skip", "skip"]); t.put(0, 0, 0, 1); t.put(1, 13, 0, -1); t.put(2, 26, 0, -1); t.hold(0, {"attack": true}); t.hold(2, {"attack": true}); t.run(1); t.hold(0, {}); t.hold(2, {}); t.hold(1, {"shield": true}); t.run(3)

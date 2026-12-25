@@ -37,7 +37,7 @@ static func ground(sim: MatchSim, f: SimFighter, attacks_only := false) -> void:
 			if _ground_attack(sim, f): return
 		C:
 			var d: Vector2 = i.dir[C]; i.use(C)
-			if SimMoves.start(sim, f, _smash(d), _side(d)): return
+			if SimMoves.start(sim, f, _heavy(d), _side(d)): return
 		SH:
 			i.use(SH); raise_shield(sim, f); return
 		T:
@@ -47,21 +47,21 @@ static func ground(sim: MatchSim, f: SimFighter, attacks_only := false) -> void:
 	if i.held[SH] and f.state != "dash": raise_shield(sim, f); return
 	_stick(sim, f)
 
-static func _smash(d: Vector2) -> String:
-	return "f_smash" if absf(d.x) >= absf(d.y) else ("u_smash" if d.y > 0.0 else "d_smash")
+static func _heavy(d: Vector2) -> String:
+	return "f_heavy" if absf(d.x) >= absf(d.y) else ("u_heavy" if d.y > 0.0 else "d_heavy")
 ## Facing asked for by a direction: 0 = keep.
 static func _side(d: Vector2) -> int: return int(signf(d.x)) if absf(d.x) > 0.25 and absf(d.x) >= absf(d.y) else 0
 
-## Stick strength decides: a quick full push with the button = smash, a held or light push = tilt.
+## Stick strength decides: a quick full push with the button = heavy, a held or light push = tilt.
 static func _ground_attack(sim: MatchSim, f: SimFighter) -> bool:
 	var i := f.inp; var r := sim.rules; var d: Vector2 = i.dir[A]; var slot := "jab1"
-	var moving := f.state == "run" or (f.state == "dash" and f.state_frame > r.dash_smash_window + 1); var side := _side(d)
+	var moving := f.state == "run" or (f.state == "dash" and f.state_frame > r.dash_heavy_window + 1); var side := _side(d)
 	if d.length() >= r.stick_dead and absf(d.y) > absf(d.x):
-		var up := d.y > 0.0; var hard := absf(d.y) >= r.smash_stick and i.flick_with(A, 1, 1 if up else -1, r.dash_smash_window)
-		slot = ("u_smash" if hard else "u_tilt") if up else ("d_smash" if hard else "d_tilt")
+		var up := d.y > 0.0; var hard := absf(d.y) >= r.heavy_stick and i.flick_with(A, 1, 1 if up else -1, r.dash_heavy_window)
+		slot = ("u_heavy" if hard else "u_tilt") if up else ("d_heavy" if hard else "d_tilt")
 	elif moving: slot = "dash_attack"; side = 0
 	elif d.length() >= r.stick_dead:
-		slot = "f_smash" if absf(d.x) >= r.smash_stick and i.flick_with(A, 0, side, r.dash_smash_window) else "f_tilt"
+		slot = "f_heavy" if absf(d.x) >= r.heavy_stick and i.flick_with(A, 0, side, r.dash_heavy_window) else "f_tilt"
 	i.use(A)
 	return SimMoves.start(sim, f, slot, side)
 
@@ -90,7 +90,7 @@ static func jumpsquat(sim: MatchSim, f: SimFighter) -> void:
 
 static func raise_shield(sim: MatchSim, f: SimFighter) -> void:
 	var i := f.inp; var r := sim.rules
-	if i.flick_x != 0 and i.flick_x_age <= r.dash_smash_window and absf(i.stick.x) >= r.dash_stick and f.state != "run": roll(sim, f, i.flick_x); return
+	if i.flick_x != 0 and i.flick_x_age <= r.dash_heavy_window and absf(i.stick.x) >= r.dash_stick and f.state != "run": roll(sim, f, i.flick_x); return
 	if f.shield <= 0.5: return
 	f.set_state("shield"); f.parry_ok = sim.frame - f.last_raise > r.parry_rest; f.last_raise = sim.frame
 	f.parry_left = r.parry_window if f.parry_ok else 0
@@ -134,12 +134,12 @@ static func drop(_sim: MatchSim, f: SimFighter) -> void:
 	f.inp.flick_y_age = SimInput.NONE; f.drop_through = f.surface
 	f.set_state("fall"); SimMotion.leave_ground(f); f.vel.y = -0.5
 
-# ---------- jumpsquat: up smash, up special and grab come straight out of it. An attack waits and makes it a short hop.
+# ---------- jumpsquat: up heavy, up special and grab come straight out of it. An attack waits and makes it a short hop.
 static func _squat(sim: MatchSim, f: SimFighter) -> void:
 	var i := f.inp
 	if not i.held[J]: f.jump_released = true
 	if i.pending(S) and i.dir[S].y >= sim.rules.special_stick and i.dir[S].y > absf(i.dir[S].x): _special(sim, f); return
-	if i.pending(C) and i.dir[C].y > absf(i.dir[C].x): i.use(C); SimMoves.start(sim, f, "u_smash"); return
+	if i.pending(C) and i.dir[C].y > absf(i.dir[C].x): i.use(C); SimMoves.start(sim, f, "u_heavy"); return
 	if i.pending(G): i.use(G); SimMoves.start(sim, f, "grab")
 
 static func jump(sim: MatchSim, f: SimFighter, kind: String) -> void:
@@ -213,14 +213,14 @@ static func _shield(sim: MatchSim, f: SimFighter) -> void:
 			if i.dir[S].y >= r.special_stick and i.dir[S].y > absf(i.dir[S].x): _drop_shield(sim, f); _special(sim, f); return
 			i.age[S] = -1
 		G, A:
-			var up: bool = i.pending(A) and i.dir[A].y >= r.smash_stick and i.flick_with(A, 1, 1, r.dash_smash_window)
+			var up: bool = i.pending(A) and i.dir[A].y >= r.heavy_stick and i.flick_with(A, 1, 1, r.dash_heavy_window)
 			i.use(G if i.pending(G) else A); _drop_shield(sim, f)
-			if SimMoves.start(sim, f, "u_smash" if up else "grab") and not up: f.move_frame = 1 - r.shield_grab_delay
+			if SimMoves.start(sim, f, "u_heavy" if up else "grab") and not up: f.move_frame = 1 - r.shield_grab_delay
 			return
 		C:
 			var d: Vector2 = i.dir[C]; i.use(C)
 			if absf(d.x) >= absf(d.y): roll(sim, f, int(signf(d.x)))
-			elif d.y > 0.0: _drop_shield(sim, f); SimMoves.start(sim, f, "u_smash")
+			elif d.y > 0.0: _drop_shield(sim, f); SimMoves.start(sim, f, "u_heavy")
 			else: dodge(sim, f, "spot_dodge", r.spot_dodge)
 			return
 	if i.flick_y == -1 and i.flick_y_age <= 2 and i.stick.y < -0.5: i.flick_y_age = SimInput.NONE; dodge(sim, f, "spot_dodge", r.spot_dodge); return

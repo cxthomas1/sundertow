@@ -18,10 +18,10 @@ func qa_buffer_after_every_move(t: TestRig) -> String:
 				t.same([t.f().state, t.f().move.get("id", "")], ACTS[b], "%s, %s pressed %d frames early" % [id, b, early])
 	return "%d cases" % n
 
-func qa_after_go_big(t: TestRig) -> String:           # each button after the big smash; hit, whiff, blocked and held to the end
+func qa_after_go_big(t: TestRig) -> String:           # each button after the big heavy; hit, whiff, blocked and held to the end
 	var n := 0
-	for id: String in ["f_smash", "u_smash", "d_smash"]:
-		var dir: Vector2 = {"f_smash": R, "u_smash": U, "d_smash": D}[id]
+	for id: String in ["f_heavy", "u_heavy", "d_heavy"]:
+		var dir: Vector2 = {"f_heavy": R, "u_heavy": U, "d_heavy": D}[id]
 		for how: String in ["whiff", "hit", "held", "button"]:
 			for b: String in ACTS:
 				Dummy.data(); t.start(["skip", "test_c"]); t.put(0, -40, 0, 1); t.put(1, 60 if how != "hit" else -26, 0, -1); t.run(4)
@@ -41,8 +41,8 @@ func qa_press_during_freeze(t: TestRig) -> String:    # jab, press again during 
 		if not t.events("move").any(func(e: Dictionary) -> bool: return e.id == "jab2"): lost.append(k)
 	t.check(lost.is_empty(), "lost when pressed on freeze frame %s" % [lost]); return "7 cases"
 
-func qa_landing_buffer(t: TestRig) -> void:           # jump, shield, grab, smash pressed up to 9 frames before the end of a landing
-	for c: Array in [[{"jump": true}, "jumpsquat", ""], [{"grab": true}, "attack", "grab"], [{"cstick": U}, "attack", "u_smash"], [{"attack": true, "stick": Vector2(0, -0.5)}, "attack", "d_tilt"]]:
+func qa_landing_buffer(t: TestRig) -> void:           # jump, shield, grab, heavy pressed up to 9 frames before the end of a landing
+	for c: Array in [[{"jump": true}, "jumpsquat", ""], [{"grab": true}, "attack", "grab"], [{"cstick": U}, "attack", "u_heavy"], [{"attack": true, "stick": Vector2(0, -0.5)}, "attack", "d_tilt"]]:
 		t.start(["skip"]); t.put(0, 0, 30, 1); t.f().jumps_left = 0; t.tap(0, {"cstick": R}); t.run_until(func() -> bool: return t.f().state == "land", 60); t.check(t.f().state == "land", "lands in the aerial"); t.run(1); t.tap(0, c[0]); t.run(9); t.same([t.f().state, t.f().move.get("id", "")], [c[1], c[2]], "after landing: %s" % [c[0]])
 
 func qa_fast_fall_in_freeze(t: TestRig) -> void:      # 11.7: a flick during the freeze of an aerial counts after it

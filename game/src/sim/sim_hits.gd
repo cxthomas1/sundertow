@@ -99,7 +99,7 @@ static func make_hit(h: Dictionary, id: String) -> Dictionary:
 
 ## The hit that box h of fighter a gives to v: charge, short hop, Go Big and the kit are in it.
 static func attack_hit(sim: MatchSim, a: SimFighter, h: Dictionary, v: SimFighter, part := false) -> Dictionary:
-	var r := sim.rules; var hit := make_hit(h, str(a.move.get("id", h.get("id_move", "")))); hit.kind = "smash" if a.move.get("smash", false) else ("air" if a.move.get("air", false) else "")
+	var r := sim.rules; var hit := make_hit(h, str(a.move.get("id", h.get("id_move", "")))); hit.kind = "heavy" if a.move.get("heavy", false) else ("air" if a.move.get("air", false) else "")
 	hit.dir = _dir(h, a.pos, a.facing, v); hit.part = part
 	if a.move.has("charge"): hit.damage *= lerpf(1.0, a.move.charge.mult, a.charge)
 	if a.go_big: hit.launch.append(r.go_big_launch); hit.big = true
@@ -147,7 +147,7 @@ static func _block(sim: MatchSim, a: SimFighter, v: SimFighter, hit: Dictionary,
 	v.shield -= d * r.shield_damage_mult
 	var kind := 1.0
 	if art != null: kind = r.shield_stun_projectile
-	elif hit.get("kind") == "smash": kind = r.shield_stun_smash
+	elif hit.get("kind") == "heavy": kind = r.shield_stun_heavy
 	elif hit.get("kind") == "air": kind = r.shield_stun_air
 	var stun := CombatMath.shieldstun(d * hit.shieldstun, kind, r)
 	freeze(v, lag, true); v.launch_kb = 0.0; v.set_state("shield_stun", stun); v.state_frame = 0; v.vel.x = hit.dir * minf(r.shield_push_max, (stun + 1) * r.shield_push)

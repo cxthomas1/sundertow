@@ -6,7 +6,7 @@ Rules only: no nodes, no pictures, no sound, no `Input`. `MatchSim.setup(cfg)`, 
 1. `stage.tick`, controls into `f.inp` (presses, 9-frame buffer, flicks).
 2. Each fighter: timers; frozen (`hitlag`) stops here, the last freeze frame reads DI and starts the launch; `SimStates.advance` (next frame, state over?) -> `SimActions.run` (what a press starts) -> `SimStates.drive` / `SimMoves.drive` (speed of this frame) -> `SimLedge` or `SimMotion` (move, collide, land, then gravity) -> `kit.tick` -> Go Big size.
 3. Holds, pushing bodies apart, articles.
-4. `SimHits.run`: boxes, clashes, all hits found, then all applied. Then `SimGrab.run`. Then `SimAnim`, blast zones, end of the match.
+4. `SimHits.run`: boxes, clashes (even: both stop; else the stronger attack goes on and may hit), all hits found, all prepared (`attack_hit`: damage, charge, staling as they are before anybody is hurt), then all applied; of two launches in one frame the stronger counts. Then `SimGrab.run`. Then `SimAnim`, blast zones, end of the match.
 
 Frame 1 of a move is the tick of the press. Total 25 = free on frame 26. During `cinema` only its owner is ticked. In phase `over` every second tick is empty (half speed); `match_end` comes at the start of it.
 
@@ -34,3 +34,13 @@ Frame 1 of a move is the tick of the press. Total 25 = free on frame 26. During 
 4. Go Big makes a box reach 1.6 times as far. If the part grows sideways in that pose, give the hitbox `big {offset, offset2, radius}`.
 5. `launch` in a hit is a list of launch changes; only the largest counts.
 6. Look: `art/shot.sh res://src/tools/hitbox_sheet.gd -- <id> f_smash,u_air out.png 6 300 [big,off,max=4]` (red hits, blue can be hit, yellow swollen part, green grab). Then run the tests, and add the fighter to the soak in `tests/t_soak.gd`.
+
+## Rules added by QA (each has a test in `tests/t_regress.gd`)
+- `SimLedge.arrive(f, landed := true)`: gives jumps back. Only a real landing (`landed`) resets the ledge count, a ledge jump does not.
+- The hold clock and mashing run on during pummels. A new move (ultimate) lets go of a held victim (`SimGrab.let_go`).
+- `SimInput.newest(buttons, but_a, but_b)`: the last two are presses to skip, for example a jump press with no jump left.
+- An ultimate waits on its startup frame while another `cinema` runs.
+- Skip: never two boots; the stage is solid for the boot; from below, the lace runs over the lip of the stage; when the boot is back in the air she may use the heel rocket again.
+- `SimPredict.is_final` counts the push during the freeze and searches the corners of the blast zone.
+
+Tests: `tests/run_tests.gd` (all, about 10 s) and, by hand, `tests/qa_formulas|stage|boot|input|multi|balance.gd [-- function part]`, `tests/qa_soak.gd -- <seed> <matches> <players> [stage]`.

@@ -3,7 +3,9 @@ render_mode unshaded, cull_front, shadows_disabled;
 // Inverted hull outline with a constant pixel width, heavier on the shadow side, pushed back so joints of one body do not get lines.
 uniform float width_px = 3.0; uniform vec3 ink = vec3(0.0065, 0.0035, 0.017); uniform vec3 line_c[24]; uniform float push = 0.045; uniform vec2 key2 = vec2(-0.51, 0.86); uniform vec4 flash = vec4(1.0, 1.0, 1.0, 0.0);
 uniform bool part_off[96]; varying flat int v_m;
+uniform float floor_y = -1000.0;
 void vertex(){
+	{ float dy = floor_y - (MODEL_MATRIX * vec4(VERTEX, 1.0)).y; if (dy > 0.0) VERTEX += inverse(mat3(MODEL_MATRIX)) * vec3(0.0, dy, 0.0); }
 	v_m = int(CUSTOM1.z + 0.5);
 	vec4 vp = MODELVIEW_MATRIX * vec4(VERTEX, 1.0); vec3 nn = normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	float nl = length(nn.xy); vec2 o = nn.xy / max(nl, 0.40); float w = width_px * CUSTOM1.y * (1.0 - 0.35 * dot(o, key2));

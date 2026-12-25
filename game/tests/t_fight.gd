@@ -1,5 +1,5 @@
 extends RefCounted
-## Hits: freeze, hitstun, launch, KO in the running match, staling, smashes, Go Big, grab and throws, techs.
+## Hits: freeze, hitstun, launch, KO in the running match, staling, heavies, Go Big, grab and throws, techs.
 
 const R := Vector2(1, 0); const L := Vector2(-1, 0); const U := Vector2(0, 1); const D := Vector2(0, -1)
 
@@ -7,7 +7,7 @@ func pair(t: TestRig, gap := 11.0, o := {}, ids := ["skip", "test_c"]) -> void:
 	Dummy.data(); t.start(ids, o); t.put(0, 0, 0, 1); t.put(1, gap, 0, -1)
 
 func test_every_skip_move_reaches_its_active_frames(t: TestRig) -> String:
-	var ground := {"jab1": {"attack": true}, "f_tilt": {"attack": true, "stick": Vector2(0.5, 0)}, "u_tilt": {"attack": true, "stick": Vector2(0, 0.5)}, "d_tilt": {"attack": true, "stick": Vector2(0, -0.5)}, "f_smash": {"cstick": R}, "u_smash": {"cstick": U}, "d_smash": {"cstick": D},
+	var ground := {"jab1": {"attack": true}, "f_tilt": {"attack": true, "stick": Vector2(0.5, 0)}, "u_tilt": {"attack": true, "stick": Vector2(0, 0.5)}, "d_tilt": {"attack": true, "stick": Vector2(0, -0.5)}, "f_heavy": {"cstick": R}, "u_heavy": {"cstick": U}, "d_heavy": {"cstick": D},
 		"grab": {"grab": true}, "n_special": {"special": true}, "s_special": {"special": true, "stick": R}, "u_special": {"special": true, "stick": U}, "d_special": {"special": true, "stick": D}}
 	var air := {"n_air": {"attack": true}, "f_air": {"cstick": R}, "b_air": {"cstick": L}, "u_air": {"cstick": U}, "d_air": {"cstick": D}}
 	var seen := {}
@@ -47,13 +47,13 @@ func test_freeze_and_hitstun_frames(t: TestRig) -> void:
 	var n := 1 + t.run_until(func() -> bool: return t.f(1).state != "hurt", 80); t.same(n, CombatMath.hitstun(h.kb) + 1, "hitstun of %.1f knockback" % h.kb)
 
 func test_ko_in_the_match(t: TestRig) -> String:     # the running match gives what the prediction says
-	var want := SimPredict.ko_percent(SimStage.load_id("test_flat"), Dummy.data(), SimRules.get_rules(), Dummy.hit("f_smash"), 0.0); var got := -1
+	var want := SimPredict.ko_percent(SimStage.load_id("test_flat"), Dummy.data(), SimRules.get_rules(), Dummy.hit("f_heavy"), 0.0); var got := -1
 	for p in range(want - 8, want + 16, 2):
-		pair(t, 11.0, {}, ["test_c", "test_c"]); t.put(0, -11, 0, 1); t.put(1, 0, 0, -1); t.f(1).percent = p; t.f().stale = ["f_smash"]; t.f().data.moves.f_smash.hitboxes[0].damage = 16.0 / 0.91
+		pair(t, 11.0, {}, ["test_c", "test_c"]); t.put(0, -11, 0, 1); t.put(1, 0, 0, -1); t.f(1).percent = p; t.f().stale = ["f_heavy"]; t.f().data.moves.f_heavy.hitboxes[0].damage = 16.0 / 0.91
 		t.tap(0, {"cstick": R}); t.run(130)
 		if not t.events("ko").is_empty() and t.last("ko").side == "right": got = p; break
-	t.f().data.moves.f_smash.hitboxes[0].damage = 16.0
-	t.near(got, want, 6.0, "f smash KO percent"); return "%d (predicted %d)" % [got, want]
+	t.f().data.moves.f_heavy.hitboxes[0].damage = 16.0
+	t.near(got, want, 6.0, "f heavy KO percent"); return "%d (predicted %d)" % [got, want]
 
 func test_final_hit(t: TestRig) -> void:
 	pair(t, 11.0, {"stocks": 1}); t.f(1).percent = 180.0; t.tap(0, {"cstick": R}); t.run(25); t.same(t.events("final_hit").size(), 1, "zoom on a sure KO"); t.check(t.f(1).hitlag_total > t.last("hit").hitlag, "longer freeze"); t.run(240)
@@ -74,12 +74,12 @@ func test_u_tilt_does_not_loop(t: TestRig) -> String:
 		if n > best: best = n; at = p
 	t.check(best <= 4, "%d up tilts in a row without a gap, from %d%%" % [best, at]); return "at most %d in a row, from %d%%" % [best, at]
 
-func test_smash_charge_and_go_big(t: TestRig) -> void:
+func test_heavy_charge_and_go_big(t: TestRig) -> void:
 	pair(t, 11.0); t.hold(0, {"attack": true, "stick": R}); t.run(1); t.hold(0, {"attack": true}); t.run(30); t.check(t.f().charge > 0.3 and t.f().holding, "holding charges"); t.same(t.f().move_frame, 5, "waits on the charge frame"); t.hold(0, {}); t.run(15)
 	var d: float = t.last("hit").damage; t.check(d > 15.5 and d < 22.0, "half a charge hits harder: %.1f" % d); t.near(t.f().big, 1.0, 0.001, "nothing grows")
 	pair(t, 28.0); t.hold(0, {"cstick": R}); t.run(70); t.same(t.events("big").size(), 1, "full charge swells"); t.near(t.f().big, 2.5, 0.001, "2.5 times"); t.hold(0, {}); t.run(14); var h := t.last("hit")
 	t.check(not h.is_empty() and h.big, "reaches 28 u"); t.near(h.get("damage", 0.0), 15.0 * 1.4 * 1.05, 0.01, "1.4 times the damage"); t.run(60); t.near(t.f().big, 1.0, 0.001, "small again")
-	pair(t, 28.0); t.tap(0, {"cstick": R}); t.run(20); t.check(t.events("hit").is_empty(), "the normal smash does not reach that far")
+	pair(t, 28.0); t.tap(0, {"cstick": R}); t.run(20); t.check(t.events("hit").is_empty(), "the normal heavy does not reach that far")
 
 func test_go_big_is_a_target(t: TestRig) -> void:
 	var kb := []
@@ -151,7 +151,7 @@ func test_meteor(t: TestRig) -> void:
 
 ## Every big box is bigger than the normal one and reaches at least as far, also the ones that say where they sit.
 func test_go_big_boxes_grow(t: TestRig) -> void:
-	for id in ["f_smash", "u_smash", "d_smash"]:
+	for id in ["f_heavy", "u_heavy", "d_heavy"]:
 		var m: Dictionary = FighterData.get_for("skip").moves[id]
 		for h: Dictionary in m.hitboxes:
 			var a := SimMoves.box_at(h, 1.0, m.big.reach); var b := SimMoves.box_at(h, m.big.reach, m.big.reach); var far := [0.0, 0.0]

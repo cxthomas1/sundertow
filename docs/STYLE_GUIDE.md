@@ -36,3 +36,9 @@ An exploded drawing of a machine, painted in flat enamel. Big plain capitals, st
 
 ## Sound
 One theme, many arrangements, 144 / 150 / 160 BPM. Brass, organ, drums, handclaps, big and optimistic. Hits peak at once with a short tail. Loudness order: KO, hits and parry, explosions, specials, dodges, whiffs, landings, steps. The KO ping is a single clear brass bolt.
+
+## Aura
+The giant's part of each fighter burns with a flat, drawn aura (`shaders/aura.gdshader`, `aura` in the model file): two layers, no blur, tongues that lean away from the motion, one colour per palette that stands out from both the fighter and the sky. Rest 0.7, attack 1.0, Go Big 1.5. No oversized body parts.
+
+## Guard
+Eight bolted enamel plates in the fighter's colour round an open middle. Plates fall as the guard wears down. Never a see-through ball.

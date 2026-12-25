@@ -4,7 +4,7 @@ extends RefCounted
 
 const LAUNCH_SPEED := 0.03      # u per frame for each point of knockback
 const LAUNCH_DECAY := 0.051     # u per frame lost every frame
-const SAKURAI := 361.0          # "default" angle: flat for weak hits, 38 degrees for strong ones
+const AUTO_ANGLE := 361.0          # "default" angle: flat for weak hits, 38 degrees for strong ones
 
 ## Knockback. p = percent after the hit, d = damage, w = weight, r = product of all other multipliers.
 static func knockback(p: float, d: float, w: float, bkb: float, kbg: float, r := 1.0) -> float:
@@ -33,7 +33,7 @@ static func hitstun(kb: float, tumble_kb := 80.0) -> int:
 
 ## Angle in degrees, away from the attacker. 361 depends on knockback, and on whether the target stands.
 static func resolve_angle(angle: float, kb: float, grounded: bool) -> float:
-	if angle != SAKURAI: return angle
+	if angle != AUTO_ANGLE: return angle
 	if not grounded: return 38.0
 	return 38.0 * clampf((kb - 60.0) / 28.0, 0.0, 1.0)
 

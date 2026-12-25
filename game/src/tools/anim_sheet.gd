@@ -1,7 +1,7 @@
 extends SceneTree
 ## Animator's sheet: chosen frames of animations with floor line, hitboxes and a real run-up for the lace.
 ## art/shot.sh res://src/tools/anim_sheet.gd -- <fighter> <spec> out.png [cols] [cell_px] [flags]
-## spec: items split by ";". "f_smash" = its key frames, "f_smash@0,5,14" = these frames, "run/2" = every 2nd frame, "=stand" = one pose.
+## spec: items split by ";". "f_heavy" = its key frames, "f_heavy@0,5,14" = these frames, "run/2" = every 2nd frame, "=stand" = one pose.
 ## flags, split by ",": box (draw hitboxes), sil (black shape), off (boot off), span=3.4 (world units per cell), flip (face left)
 ## <fighter> may be "_mech", "_alien" or "_jaw": box dolls with very different proportions, to judge the shared animations.
 func _initialize() -> void:

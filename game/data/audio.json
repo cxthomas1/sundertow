@@ -67,7 +67,7 @@
  "swing": {
   "default": "whiff_medium",
   "jab1": "whiff_light", "jab2": "whiff_light", "jab3": "whiff_medium", "d_tilt": "whiff_light", "u_tilt": "whiff_light", "f_tilt": "whiff_medium", "dash_attack": "whiff_medium",
-  "f_smash": "whiff_heavy", "u_smash": "whiff_heavy", "d_smash": "whiff_heavy",
+  "f_heavy": "whiff_heavy", "u_heavy": "whiff_heavy", "d_heavy": "whiff_heavy",
   "n_air": "whiff_medium", "f_air": "whiff_medium", "b_air": "whiff_heavy", "u_air": "whiff_light", "d_air": "whiff_heavy",
   "grab": "whiff_light", "dash_grab": "whiff_light", "getup_attack": "whiff_medium", "ledge_attack": "whiff_medium"
  },

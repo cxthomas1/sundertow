@@ -1,0 +1,21 @@
+# Originality rules
+
+Rules of play are free to use. Pictures, sounds, characters, names and the way they are drawn belong to whoever made them. So: learn how a genre works, then make everything ourselves. These rules hold for every department.
+
+**Never**
+- Open, rip, decompile, emulate or trace another game. No files, sounds, fonts, screenshots or recordings from one go into this project, not even as placeholders.
+- Copy one fighter's move list. Numbers come from our own tuning and tests. A move may share at most four of its six main numbers (first hit, total, damage, angle, base, growth) with any single move of another game.
+- Use another game's names for things a player sees or a file is called. Ours: **heavy attack**, **Go Big**, **bolts** (lives), **ultimate**, **LAST BOLT**, **LAST LEGS**, **TOPPLED!**
+- Name, show or hint at another game in the title, store page, tags, trailer or credits. Not "like X", not "from fans of X".
+
+**Characters.** Three things must be ours at once: the outline in black, the colours, and the idea behind them. Known risks:
+- Humph (alien, jetpack): never green or grey skin, bulging bare head, silver suit with a fin, or a zap gun with rings.
+- High Five (hero robot): never a V-shaped forehead fin, white-blue-red-yellow robot colours, red and gold armour, a round chest light, visor eyes with a chin block, or five suited heroes who shout a transformation call.
+- Morsel (jaw): never a yellow circle or a round eating head.
+- Skip: her own hair shape, high-top and lace. Never a cap, gloves with buttons, or a ring.
+
+**Screen.** Our plates, bolts, lettering, shield and hit marks are drawn by us and have to look like ours in a small picture. A three-platform stage is a common layout; every painted thing on it must be our own.
+
+**Licences.** Godot Engine (MIT) and its parts: the credits screen shows `Engine.get_license_text()` and `Engine.get_copyright_info()`. Inter (SIL Open Font License): its licence file ships with the game. Nothing else from outside. New outside material needs a line here first.
+
+**Not settled by this page:** a trademark search for the name and a lawyer's look before the game is sold.

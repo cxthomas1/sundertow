@@ -1,8 +1,8 @@
 extends SceneTree
 ## Draws the fighter at the active frames of its moves, with what the simulation really uses on top.
 ## art/shot.sh res://src/tools/hitbox_sheet.gd -- <fighter> <moves|states|all> out.png [cols] [cell_px] [flags]
-## moves: "f_smash,u_tilt" (each active frame, at most 6 a move), "f_smash@5,14,16" (these frames), "all". States: "=idle,crouch,down,shield".
-## flags, split by ",": big (fully charged smash), off (kit value boot = false), span=3.6 (world units a cell), max=6 (frames a move), clean (no boxes)
+## moves: "f_heavy,u_tilt" (each active frame, at most 6 a move), "f_heavy@5,14,16" (these frames), "all". States: "=idle,crouch,down,shield".
+## flags, split by ",": big (fully charged heavy), off (kit value boot = false), span=3.6 (world units a cell), max=6 (frames a move), clean (no boxes)
 ## Red = hits, blue = can be hit, yellow = swollen part as a target, green = grab, violet = shield. White cross = f.pos.
 
 const RED := Color("ff2a2a"); const BLUE := Color("1f6bff"); const YELLOW := Color("ffb400"); const GREEN := Color("14b85a"); const VIOLET := Color("a04be0")

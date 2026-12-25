@@ -75,7 +75,7 @@ static func extra(sim: MatchSim) -> String:
 		if f.meter < 0.0 or f.meter > 100.0: return who + "meter %.1f" % f.meter
 		if f.stocks < 0: return who + "stocks %d" % f.stocks
 		if f.invuln > 160: return who + "protected for %d" % f.invuln
-		if f.state == "hurt" and not f.launch_pending and f.hitlag == 0 and f.hitstun > 90: return who + "hitstun %d" % f.hitstun
+		if f.state == "hurt" and not f.launch_pending and f.hitlag == 0 and f.hitstun > CombatMath.hitstun(f.launch_kb, sim.rules.tumble_kb): return who + "hitstun %d, knockback %.0f allows %d" % [f.hitstun, f.launch_kb, CombatMath.hitstun(f.launch_kb, sim.rules.tumble_kb)]
 		if f.id == "skip":
 			var b: SimArticle = f.kit.boot
 			if f.vars.boot and b != null: return who + "boot on and boot on the stage"

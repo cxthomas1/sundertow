@@ -2,7 +2,7 @@ class_name MoveTable
 extends RefCounted
 ## What each move of a fighter reaches and when, computed from the move data. The CPU needs no hand-written ranges.
 static var _cache := {}
-const GROUND := ["jab1", "f_tilt", "u_tilt", "d_tilt", "f_smash", "u_smash", "d_smash", "dash_attack"]
+const GROUND := ["jab1", "f_tilt", "u_tilt", "d_tilt", "f_heavy", "u_heavy", "d_heavy", "dash_attack"]
 const AIR := ["n_air", "f_air", "b_air", "u_air", "d_air"]
 var rows := {}      # id -> {x0, x1, y0, y1, start, end, total, damage, kill, angle}
 

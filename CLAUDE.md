@@ -25,4 +25,4 @@ node art/sculpt/sculpt.mjs mesh <id>                                          # 
 6. Stay in your own files. Needs from others go in `docs/contracts/REQUESTS.md`.
 7. GDScript: tabs, static types where they help, `class_name` on shared classes. In `:=` with an Array or Dictionary element, write the type instead.
 8. Four CPU cores and no GPU here. One render at a time per person, no loops of renders, keep checks under a minute. Real-time speed and feel cannot be judged in this container: say so, never claim it.
-9. Original work only. Nothing that could be mistaken for Smash, Destroy All Humans, Gundam, Iron Man or any other property.
+9. Original work only: `docs/ORIGINALITY.md`. Nothing that could be mistaken for another property, and no other game's words for ours.

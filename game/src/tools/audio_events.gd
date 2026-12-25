@@ -11,7 +11,7 @@ func _initialize() -> void:
 	for p in [["block", "block"], ["parry", "parry"], ["clash", "clash"], ["ko", "ko_boom"], ["final_hit", "final_hit"], ["respawn", "respawn"], ["jump", "jump"], ["double_jump", "double_jump"], ["dash", "dash"], ["skid", "skid"], ["fast_fall", "fast_fall"], ["footstep", "step_"], ["tech", "tech"], ["knockdown", "knockdown"], ["dodge", "dodge"], ["ledge_grab", "ledge_grab"], ["shield_on", "shield_on"], ["shield_off", "shield_off"], ["shield_break", "shield_break"], ["grab", "grab"], ["throw", "throw"], ["grab_break", "tech"], ["bounce", "land_heavy"], ["big", "go_big"], ["meter_full", "meter_full"], ["ult_start", "ult_start"], ["ult_hit", ""]]: list.append([{"type": p[0], "fighter": 0, "victim": 1, "attacker": 0, "a": 0, "b": 1, "at": at}, p[1]])
 	list.append([{"type": "land", "fighter": 0, "at": at, "heavy": false}, "land"]); list.append([{"type": "land", "fighter": 0, "at": at, "heavy": true}, "land_heavy"])
 	for q in [[85.0, "launch_1"], [120.0, "launch_2"], [180.0, "launch_3"]]: list.append([{"type": "launch", "victim": 0, "kb": q[0], "at": at}, q[1]])
-	for m in ["jab1", "f_tilt", "f_smash", "d_air", "grab"]: list.append([{"type": "swing", "fighter": 0, "id": m, "at": at}, "whiff_"])
+	for m in ["jab1", "f_tilt", "f_heavy", "d_air", "grab"]: list.append([{"type": "swing", "fighter": 0, "id": m, "at": at}, "whiff_"])
 	for n in ["skip_boot_kick", "skip_lace_yank", "skip_whistle", "skip_rocket", "skip_skim", "skip_heel_fall", "skip_heel_land", "skip_giant_stomp", "skip_boot_on", "boot_bounce"]: list.append([{"type": "fx", "fighter": 0, "name": n, "at": at}, n])
 	for c: Array in list:
 		for k in 40: d.tick(sim)

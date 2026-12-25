@@ -67,12 +67,12 @@ func test_buffer_is_nine_frames(t: TestRig) -> void:
 
 func test_attack_directions(t: TestRig) -> void:
 	var cases := {"jab1": {"attack": true}, "f_tilt": {"attack": true, "stick": Vector2(0.5, 0)}, "u_tilt": {"attack": true, "stick": Vector2(0, 0.5)}, "d_tilt": {"attack": true, "stick": Vector2(0, -0.5)},
-		"f_smash": {"attack": true, "stick": R}, "u_smash": {"attack": true, "stick": U}, "d_smash": {"attack": true, "stick": D}}
+		"f_heavy": {"attack": true, "stick": R}, "u_heavy": {"attack": true, "stick": U}, "d_heavy": {"attack": true, "stick": D}}
 	for k: String in cases:
 		t.start(["skip"]); t.put(0, 0, 0, 1); t.run(3); t.tap(0, cases[k], 1); t.same(t.f().move.get("id"), k, "stick and attack")
-	for c: Array in [["f_smash", R], ["f_smash", L], ["u_smash", U], ["d_smash", D]]:
+	for c: Array in [["f_heavy", R], ["f_heavy", L], ["u_heavy", U], ["d_heavy", D]]:
 		t.start(["skip"]); t.put(0, 0, 0, 1); t.tap(0, {"cstick": c[1]}, 1); t.same(t.f().move.get("id"), c[0], "c-stick on the ground")
-		if c[1].x != 0.0: t.same(t.f().facing, int(c[1].x), "smash turns")
+		if c[1].x != 0.0: t.same(t.f().facing, int(c[1].x), "heavy turns")
 	for c: Array in [["f_air", R], ["b_air", L], ["u_air", U], ["d_air", D]]:
 		t.start(["skip"]); t.put(0, 0, 50, 1); t.tap(0, {"cstick": c[1]}, 1); t.same(t.f().move.get("id"), c[0], "c-stick in the air"); t.same(t.f().facing, 1, "aerials keep the facing")
 	t.start(["skip"]); t.put(0, -60, 0, 1); t.hold(0, {"stick": R}); t.run(12); t.hold(0, {"stick": R, "attack": true}); t.run(1); t.same(t.f().move.get("id"), "dash_attack", "attack from a run")
@@ -100,9 +100,9 @@ func test_nothing_tunnels(t: TestRig) -> void:        # 35 u in one frame must s
 		t.put(0, x, 90); t.f().vel.y = -45.0; t.run(3); t.check(t.f().grounded, "caught at x %.0f, is at y %.1f" % [x, t.f().pos.y])
 	t.put(0, -120, -30); t.f().vel = Vector2(45, 0); t.f().set_state("tumble"); t.run(1); t.check(t.f().pos.x < -80.0, "stage side is solid, x %.1f" % t.f().pos.x)
 
-## Nobody presses stick and button in the same frame. A flick and a button up to three frames later is a smash, a stick held for longer is not.
-func test_smash_flick_window(t: TestRig) -> void:
-	for c: Array in [["f_smash", R], ["f_smash", L], ["d_smash", D]]:
+## Nobody presses stick and button in the same frame. A flick and a button up to three frames later is a heavy, a stick held for longer is not.
+func test_heavy_flick_window(t: TestRig) -> void:
+	for c: Array in [["f_heavy", R], ["f_heavy", L], ["d_heavy", D]]:
 		for late in 4: t.start(["skip"]); t.put(0, 0, 0, 1); t.run(3); t.hold(0, {"stick": c[1]}); t.run(late); t.hold(0, {"stick": c[1], "attack": true}); t.run(1); t.same(t.f().move.get("id"), c[0], "%s, button %d frames after the flick" % [c[1], late])
 	t.start(["skip"]); t.put(0, 0, 0, 1); t.run(3); t.hold(0, {"stick": D}); t.run(8); t.hold(0, {"stick": D, "attack": true}); t.run(1); t.same(t.f().move.get("id"), "d_tilt", "held down for long")
 	t.start(["skip"]); t.put(0, -60, 0, 1); t.run(3); t.hold(0, {"stick": R}); t.run(6); t.hold(0, {"stick": R, "attack": true}); t.run(1); t.same(t.f().move.get("id"), "dash_attack", "dashing for longer")

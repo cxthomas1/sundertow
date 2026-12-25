@@ -30,16 +30,16 @@ func ko_at(t: TestRig, id: String, x: float, dis: Array, charge := 0.0) -> int:
 
 func qa_ko_percents_on_skip(t: TestRig) -> String:
 	var best := [Vector2.ZERO, Vector2(-0.6, 0.8), Vector2(0.6, -0.8), U, D, L, R]; var out := "\n      weight 80, fresh move, percent before the hit; middle / 10 u from the ledge, no DI -> best DI"
-	for id: String in ["f_smash", "u_smash", "d_smash", "f_tilt", "dash_attack", "b_air", "f_air", "u_air", "n_air", "b_throw", "u_throw", "f_throw"]:
+	for id: String in ["f_heavy", "u_heavy", "d_heavy", "f_tilt", "dash_attack", "b_air", "f_air", "u_air", "n_air", "b_throw", "u_throw", "f_throw"]:
 		out += "\n      %-12s %3d / %3d   -> %3d / %3d" % [id, ko_at(t, id, 0, [Vector2.ZERO]), ko_at(t, id, 70, [Vector2.ZERO]), ko_at(t, id, 0, best), ko_at(t, id, 70, best)]
-	for id: String in ["f_smash", "u_smash", "d_smash"]: out += "\n      %-12s %3d / %3d   -> %3d / %3d   Go Big" % [id, ko_at(t, id, 0, [Vector2.ZERO], 1.0), ko_at(t, id, 70, [Vector2.ZERO], 1.0), ko_at(t, id, 0, best, 1.0), ko_at(t, id, 70, best, 1.0)]
-	var f := ko_at(t, "f_smash", 70, [Vector2.ZERO]); t.check(f >= 50 and f <= 80, "f_smash near the ledge on weight 80: %d" % f); return out
+	for id: String in ["f_heavy", "u_heavy", "d_heavy"]: out += "\n      %-12s %3d / %3d   -> %3d / %3d   Go Big" % [id, ko_at(t, id, 0, [Vector2.ZERO], 1.0), ko_at(t, id, 70, [Vector2.ZERO], 1.0), ko_at(t, id, 0, best, 1.0), ko_at(t, id, 70, best, 1.0)]
+	var f := ko_at(t, "f_heavy", 70, [Vector2.ZERO]); t.check(f >= 50 and f <= 80, "f_heavy near the ledge on weight 80: %d" % f); return out
 
 ## Skip is launched off the stage and wants back. Tries several plans (when to jump, when to use up special). Which share of launches that do not kill can be survived?
 func qa_recovery(t: TestRig) -> String:
 	var out := ""; var lost := 0; var all := 0
 	for boot: bool in [true, false]:
-		for id: String in ["f_tilt", "b_air", "f_smash", "dash_attack", "d_smash"]:
+		for id: String in ["f_tilt", "b_air", "f_heavy", "dash_attack", "d_heavy"]:
 			var line := "\n      %s, %-11s" % ["boot on " if boot else "boot off", id]
 			for x: float in [40.0, 70.0]:
 				line += "  from x %.0f:" % x
@@ -69,8 +69,8 @@ func _survive(t: TestRig, id: String, x: float, p: float, plan: int, boot: bool)
 
 ## Advantage on hit is worthless if the move is safe on shield too. Frames until the attacker is free minus frames until the shield is free; and until the next same move can start.
 func qa_safe_on_shield(t: TestRig) -> String:
-	var out := "\n      move        on shield  on hit 0% / 60%   reach  total   (fastest answers from shield: up special 5, up smash 10, grab 11)"; var all: Dictionary = FighterData.get_for("skip").moves
-	for id: String in ["jab1", "jab3", "f_tilt", "u_tilt", "d_tilt", "dash_attack", "f_smash", "u_smash", "d_smash", "n_air", "f_air", "b_air", "u_air", "d_air", "s_special", "s_special_off", "n_special"]:
+	var out := "\n      move        on shield  on hit 0% / 60%   reach  total   (fastest answers from shield: up special 5, up heavy 10, grab 11)"; var all: Dictionary = FighterData.get_for("skip").moves
+	for id: String in ["jab1", "jab3", "f_tilt", "u_tilt", "d_tilt", "dash_attack", "f_heavy", "u_heavy", "d_heavy", "n_air", "f_air", "b_air", "u_air", "d_air", "s_special", "s_special_off", "n_special"]:
 		var m: Dictionary = all[id]; var a := _adv(t, id, 0.0, true); var h0 := _adv(t, id, 0.0, false); var h6 := _adv(t, id, 60.0, false); var reach := 0.0
 		for h: Dictionary in m.hitboxes: reach = maxf(reach, maxf(absf(h.offset.x), absf(h.offset2.x)) + h.radius)
 		out += "\n      %-13s %5s     %5s / %-5s     %4.1f   %3d" % [id, a, h0, h6, reach, m.total]
@@ -96,7 +96,7 @@ func _adv(t: TestRig, id: String, pct: float, shield: bool) -> String:
 
 ## Random search for strings without a gap: the attacker does whatever it likes, the victim takes the first free frame to get away. Longest string and most damage from 0%.
 func qa_longest_string(t: TestRig) -> String:
-	var g := RandomNumberGenerator.new(); g.seed = 21; var best := []; var most := 0.0; var most_seq := []; var ids := ["jab1", "f_tilt", "u_tilt", "d_tilt", "f_smash", "u_smash", "d_smash", "grab", "n_air", "f_air", "b_air", "u_air", "d_air", "s_special", "d_special", "dash_attack"]; var start_ms := Time.get_ticks_msec(); var trials := 0; var hist := {}
+	var g := RandomNumberGenerator.new(); g.seed = 21; var best := []; var most := 0.0; var most_seq := []; var ids := ["jab1", "f_tilt", "u_tilt", "d_tilt", "f_heavy", "u_heavy", "d_heavy", "grab", "n_air", "f_air", "b_air", "u_air", "d_air", "s_special", "d_special", "dash_attack"]; var start_ms := Time.get_ticks_msec(); var trials := 0; var hist := {}
 	while Time.get_ticks_msec() - start_ms < 24000:
 		trials += 1; var pct := float((g.randi() % 12) * 10); start2(t, 0, 7.0 + g.randf() * 4.0, pct); var seq := []; var dmg0 := pct; var fav: String = ids[g.randi() % ids.size()]; var di: Vector2 = [Vector2.ZERO, R, L, U, D][g.randi() % 5]
 		var a := t.f(); var v := t.f(1); var next: String = ids[g.randi() % ids.size()]; var gap := 0
@@ -128,9 +128,9 @@ static func _press(id: String, x: float) -> Dictionary:
 		"f_tilt": return {"attack": true, "stick": Vector2(x * 0.5, 0)}
 		"u_tilt": return {"attack": true, "stick": Vector2(0, 0.5)}
 		"d_tilt": return {"attack": true, "stick": Vector2(0, -0.5)}
-		"f_smash": return {"cstick": Vector2(x, 0)}
-		"u_smash": return {"cstick": U}
-		"d_smash": return {"cstick": D}
+		"f_heavy": return {"cstick": Vector2(x, 0)}
+		"u_heavy": return {"cstick": U}
+		"d_heavy": return {"cstick": D}
 		"grab": return {"grab": true}
 		"s_special": return {"special": true, "stick": Vector2(x, 0)}
 		"d_special": return {"special": true, "stick": D}
@@ -140,12 +140,12 @@ static func _press(id: String, x: float) -> Dictionary:
 ## One move again and again against somebody who holds the stick away and jumps or shields as soon as she can. Which one wins most?
 func qa_spam_against_a_guard(t: TestRig) -> String:
 	var out := []; var slow := 4                       # the guard sees a move after 4 frames: a good guess, not a human reaction
-	for id: String in ["jab1", "f_tilt", "d_tilt", "u_tilt", "f_smash", "d_smash", "grab", "n_special", "s_special", "dash_attack", "f_air", "b_air", "n_air", "d_special"]:
+	for id: String in ["jab1", "f_tilt", "d_tilt", "u_tilt", "f_heavy", "d_heavy", "grab", "n_special", "s_special", "dash_attack", "f_air", "b_air", "n_air", "d_special"]:
 		start2(t, -12, 12, 0.0); var a := t.f(); var v := t.f(1); var given := 0.0; var taken := 0.0
 		for k in 1500:
 			if k % 300 == 299: t.put(0, -12, 0, 1); t.put(1, 12, 0, -1); a.percent = 0.0; v.percent = 0.0; a.hitlag = 0; v.hitlag = 0; a.hitstun = 0; v.hitstun = 0; a.launch_pending = false; v.launch_pending = false
 			var dx := v.pos.x - a.pos.x; var c := {}
-			var close: float = 40.0 if id == "s_special" else (24.0 if id == "dash_attack" else (14.0 if not (id in ["f_smash", "f_tilt"]) else 17.0))
+			var close: float = 40.0 if id == "s_special" else (24.0 if id == "dash_attack" else (14.0 if not (id in ["f_heavy", "f_tilt"]) else 17.0))
 			if a.state in ["idle", "walk", "dash", "run", "skid", "turn", "crouch"]:
 				if id in ["f_air", "b_air", "n_air"]: c = {"jump": k % 2 == 0, "stick": Vector2(signf(dx) * 0.8, 0)}
 				elif id == "n_special": c = {"special": k % 2 == 0, "stick": Vector2(signf(dx) * 0.3, 0)}
@@ -174,7 +174,7 @@ func qa_spam_against_a_guard(t: TestRig) -> String:
 
 ## From each good starter at 0 to 100%: 60 random ways to go on, the victim jumps away or shields on the first free frame. Best string without a gap.
 func qa_strings_from_starters(t: TestRig) -> String:
-	var g := RandomNumberGenerator.new(); g.seed = 5; var out := ""; var longest := 0; var follow := ["u_air", "f_air", "b_air", "n_air", "u_tilt", "f_tilt", "d_tilt", "jab1", "u_smash", "f_smash", "u_special", "s_special", "dash_attack", "grab"]
+	var g := RandomNumberGenerator.new(); g.seed = 5; var out := ""; var longest := 0; var follow := ["u_air", "f_air", "b_air", "n_air", "u_tilt", "f_tilt", "d_tilt", "jab1", "u_heavy", "f_heavy", "u_special", "s_special", "dash_attack", "grab"]
 	for st: String in ["d_throw", "u_throw", "f_throw", "d_tilt", "u_tilt", "jab1", "f_air", "n_air", "u_air", "dash_attack", "s_special"]:
 		out += "\n      %-12s" % st
 		for pct in [0, 30, 60, 100]:

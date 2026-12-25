@@ -10,6 +10,7 @@ A moon-sized giant who kept the small worlds safe came apart, and its parts woke
 - `art/` the tools and sources that make every model, painting, sound and font, all by code
 - `docs/ROSTER.md` world, rules and fighters
 - `docs/STYLE_GUIDE.md` how it looks and sounds
+- `docs/ORIGINALITY.md` what we never copy, and the licences we use
 - `docs/PIPELINE.md` how it gets made, gate by gate
 - `docs/research/` the research behind it
 

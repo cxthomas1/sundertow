@@ -28,6 +28,6 @@ Files: `game/data/fighters/_common/anim.json` (shared) and `game/data/fighters/<
 7. Trailing parts lag. Do not set `ch` except where the shape matters (contact frames).
 
 ## Anims every fighter needs (common versions exist, override what shows personality)
-`idle walk dash run skid turn jumpsquat jump double_jump fall fast_fall land land_heavy special_fall crouch shield shield_hit dizzy roll_f roll_b spot_dodge air_dodge tech getup getup_attack down hurt_light hurt_heavy hurt_air launch tumble held ledge_hang ledge_climb ledge_roll ledge_attack grab dash_grab grab_hold pummel f_throw b_throw u_throw d_throw respawn entrance taunt win lose` plus one per move id and `<smash>_charge`.
+`idle walk dash run skid turn jumpsquat jump double_jump fall fast_fall land land_heavy special_fall crouch shield shield_hit dizzy roll_f roll_b spot_dodge air_dodge tech getup getup_attack down hurt_light hurt_heavy hurt_air launch tumble held ledge_hang ledge_climb ledge_roll ledge_attack grab dash_grab grab_hold pummel f_throw b_throw u_throw d_throw respawn entrance taunt win lose` plus one per move id and `<heavy>_charge`.
 
 Check with `art/shot.sh res://src/tools/pose_sheet.gd -- <id> <pose,pose|anim:name|all> out.png [cols] [cell_px]` (about 3 s) and look at the picture.

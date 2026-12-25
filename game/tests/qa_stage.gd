@@ -37,7 +37,7 @@ func qa_heel_drop_and_fast_fall_hit_platforms(t: TestRig) -> void:
 		t.start(["skip"], {"stage": "open_palm"}); t.put(0, x, 95, 1); t.f().vel = Vector2.ZERO; t.tap(0, {"special": true, "stick": Vector2(0, -1)}); t.run(60); t.check(t.f().grounded and t.f().platform >= 0, "Heel Drop stops on the platform at %.0f (%s at %s)" % [x, t.f().state, t.f().pos])
 
 func qa_every_edge_every_state(t: TestRig) -> void:   # standing with one toe over the edge in every ground state: falls or stays, never hangs
-	for id: String in ["jab1", "f_tilt", "dash_attack", "f_smash", "d_smash", "grab", "dash_grab", "n_special", "s_special", "d_special", "ultimate", "getup_attack"]:
+	for id: String in ["jab1", "f_tilt", "dash_attack", "f_heavy", "d_heavy", "grab", "dash_grab", "n_special", "s_special", "d_special", "ultimate", "getup_attack"]:
 		for face in [1, -1]:
 			t.start(["skip"]); t.put(0, 79.95, 0, face); SimMoves.start(t.sim, t.f(), id); t.run(230); var f := t.f(); t.check(f.dead or f.stocks < 3 or f.state in ["idle", "respawn", "fall"] or f.ledge >= 0, "%s at the edge: %s at %s" % [id, f.state, f.pos])
 

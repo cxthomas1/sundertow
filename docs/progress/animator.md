@@ -14,4 +14,4 @@ Files: `game/data/fighters/_common/anim.json` (shared), `game/data/fighters/skip
 - Feel at 60 frames per second is not judged: not possible in this container.
 
 ## How to
-`art/shot.sh res://src/tools/anim_sheet.gd -- skip "f_smash@1,10,14,21;idle/10;=proud" /absolute/out.png 6 320 box` (flags: box, sil, off, flip, span=3.4). Give absolute paths: the tool runs inside `game/`.
+`art/shot.sh res://src/tools/anim_sheet.gd -- skip "f_heavy@1,10,14,21;idle/10;=proud" /absolute/out.png 6 320 box` (flags: box, sil, off, flip, span=3.4). Give absolute paths: the tool runs inside `game/`.

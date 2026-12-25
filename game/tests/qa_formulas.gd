@@ -63,10 +63,10 @@ func qa_launch_flight(t: TestRig) -> String:          # 1.4: 0.03 a point, 0.051
 
 func qa_shield_stun_and_push(t: TestRig) -> String:   # 11.5
 	var out := []
-	for id: String in ["jab1", "f_tilt", "f_smash", "u_smash", "dash_attack", "n_air", "f_air", "b_air"]:
+	for id: String in ["jab1", "f_tilt", "f_heavy", "u_heavy", "dash_attack", "n_air", "f_air", "b_air"]:
 		var h: Dictionary = FighterData.get_for("skip").moves[id].hitboxes[0]; var o := _hit(t, id, h, 0.0, true); var v: SimFighter = o.v
 		if not t.check(not o.h.is_empty(), id + " is blocked"): continue
-		var m: Dictionary = t.f().data.moves[id]; var x := 0.725 if m.smash else (0.33 if m.air else 1.0); var d: float = h.damage * 1.05; var want := int(floorf(0.8 * d * x + 2.0))
+		var m: Dictionary = t.f().data.moves[id]; var x := 0.725 if m.heavy else (0.33 if m.air else 1.0); var d: float = h.damage * 1.05; var want := int(floorf(0.8 * d * x + 2.0))
 		t.same(v.state_len, want, id + ": shield stun"); t.same(v.hitlag, lag(d, h.hitlag, 0.67), id + ": freeze on shield"); t.near(50.0 - v.shield, d * 1.2 + 0.15, 0.16, id + ": shield damage"); t.near(absf(v.vel.x), minf(1.3, (want + 1) * 0.09), 0.001, id + ": push"); out.append("%s %d" % [id, want])
 	return ", ".join(out)
 

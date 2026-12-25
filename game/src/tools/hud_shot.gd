@@ -6,7 +6,7 @@ extends SceneTree
 const CASES := {
 	"zero": {"bg": "peach", "f": [{"x": -45}, {"x": 45, "facing": -1}], "at": [60]},
 	"mid": {"bg": "blue", "f": [{"x": -38, "percent": 87, "meter": 62, "stocks": 3}, {"x": 38, "y": 27, "percent": 36, "meter": 18, "stocks": 2, "facing": -1}], "at": [140]},
-	"hot": {"bg": "peach", "f": [{"x": -12, "percent": 112, "meter": 84, "stocks": 2, "anim": "f_smash", "frame": 14}, {"x": 8, "percent": 147, "meter": 71, "stocks": 2, "facing": -1, "anim": "hurt", "frame": 1}], "at": [83], "ev": {"82": [{"type": "hit", "attacker": 0, "victim": 1, "level": 3, "angle": 40.0, "add": 16.0, "lag": 14}]}},
+	"hot": {"bg": "peach", "f": [{"x": -12, "percent": 112, "meter": 84, "stocks": 2, "anim": "f_heavy", "frame": 14}, {"x": 8, "percent": 147, "meter": 71, "stocks": 2, "facing": -1, "anim": "hurt", "frame": 1}], "at": [83], "ev": {"82": [{"type": "hit", "attacker": 0, "victim": 1, "level": 3, "angle": 40.0, "add": 16.0, "lag": 14}]}},
 	"full": {"bg": "blue", "f": [{"x": -45, "percent": 124, "meter": 100, "stocks": 1}, {"x": 45, "percent": 163, "meter": 100, "stocks": 2, "facing": -1, "boot": false}], "at": [150]},
 	"last": {"bg": "peach", "f": [{"x": -30, "percent": 64, "meter": 40, "stocks": 2}, {"x": 40, "percent": 171, "meter": 55, "stocks": 2, "facing": -1}], "at": [104, 135], "ev": {"100": [{"type": "ko", "victim": 1, "attacker": 0}]}},
 	"ready": {"bg": "peach", "phase": "ready", "f": [{"x": -45}, {"x": 45, "facing": -1}], "at": [80]},

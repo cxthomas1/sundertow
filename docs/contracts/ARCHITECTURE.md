@@ -48,7 +48,7 @@ Do not edit another owner's files. If a contract does not fit, write the need in
 - `hitlag: int` (frames left; the fighter is frozen), `hitlag_total`, `hitlag_victim: bool`, `hitstun: int`, `invuln: int`, `tumble: bool`
 - `jumps_left`, `ledge: int` (-1 none, 0 left, 1 right), `grab_target`, `grabbed_by` (-1 none)
 - `launch_angle` in degrees and `launch_kb` of the last hit
-- `big: float` (1 = normal, up to 2.5 during Go Big), `charge: float` (0..1 while a smash is held)
+- `big: float` (1 = normal, up to 2.5 during Go Big), `charge: float` (0..1 while a heavy is held)
 - `anim: String`, `anim_frame: float`. **What to draw.** Move animations use the move's `anim` (default = its id) and `anim_frame` = `move_frame`, so key frames in `anim.json` line up with hitbox frames.
 - `vars: Dictionary`: public kit values for HUD and view. Skip `{boot:true}`, Humph `{tank:0..100}`, High Five `{lamps:[5 bools], blade:0..1}`, Morsel `{full:int, bites:[l, r]}`
 - `dead: bool`, `respawn: int`
@@ -80,9 +80,9 @@ Do not edit another owner's files. If a contract does not fit, write the need in
 `setup(f)`, `reset(f)` on respawn, `tick(sim, f)`, `can_start(sim, f, slot) -> String` (return another move id to swap, `""` to refuse), `move_start(sim, f)`, `move_frame(sim, f)`, `move_end(sim, f)`, `modify_hit(sim, f, hit, victim) -> void` (change the hit before it lands), `on_hit(sim, f, hit, victim)`, `on_hurt(sim, f, hit, attacker)`, `stat(f, name, value) -> float` (change a base stat), `article_tick(sim, a)`, `article_hit(sim, a, victim)`, `land(sim, f)`, `ultimate_frame(sim, f)`.
 
 ## Move data
-`moves.json`: `{ "<id>": {...} }`, schema in `docs/research/03-mechanics.md` 11.12 plus: `anim` (default id), `cancel_frame` (first frame another action may start; default `total`), `anim_end` (frame where the follow-through ends), `air: bool`, `big: {"part": "...", "reach": 1.6}` on smashes, `landing: "<id>"`.
+`moves.json`: `{ "<id>": {...} }`, schema in `docs/research/03-mechanics.md` 11.12 plus: `anim` (default id), `cancel_frame` (first frame another action may start; default `total`), `anim_end` (frame where the follow-through ends), `air: bool`, `big: {"part": "...", "reach": 1.6}` on heavies, `landing: "<id>"`.
 Hitboxes: `offset` is in u from the fighter's `pos`, x = forward. An optional `offset2` makes a capsule. Sweeps between frames are done by the core. No bone lookup: the simulation has no skeleton. The animator matches the contact pose to the box, and `src/tools/hitbox_sheet.gd` draws both together.
-Slots: `jab1 jab2 jab3 dash_attack f_tilt u_tilt d_tilt f_smash u_smash d_smash n_air f_air b_air u_air d_air grab dash_grab pummel f_throw b_throw u_throw d_throw getup_attack ledge_attack n_special s_special u_special d_special ultimate`.
+Slots: `jab1 jab2 jab3 dash_attack f_tilt u_tilt d_tilt f_heavy u_heavy d_heavy n_air f_air b_air u_air d_air grab dash_grab pummel f_throw b_throw u_throw d_throw getup_attack ledge_attack n_special s_special u_special d_special ultimate`.
 
 ## Speed rules
 Whole frame under 8 ms on a mid-range laptop. No allocation storms in `tick`. No shader compile during a match: warm everything on the loading screen. Renderer is `gl_compatibility`: shader colour is written straight to the screen, so custom spatial shaders end with `enc()` (linear to sRGB). In viewports the projection is drawn upside down: multiply clip-space y offsets by `sign(PROJECTION_MATRIX[1][1])`.

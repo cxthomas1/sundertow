@@ -2,9 +2,9 @@ class_name Dummy
 extends RefCounted
 ## The weight-100 all-rounder of 03-mechanics.md, 11.9 row C and 11.10, as test data. id "test_c".
 
-const HITS := {"f_smash": [16, 361, 30, 100], "u_smash": [14, 88, 35, 97], "d_smash": [12, 30, 35, 90], "f_tilt": [9, 361, 35, 90], "n_air": [8, 361, 25, 90], "f_air": [11, 45, 25, 95], "b_air": [12.5, 361, 22, 100], "u_air": [8, 80, 15, 120],
+const HITS := {"f_heavy": [16, 361, 30, 100], "u_heavy": [14, 88, 35, 97], "d_heavy": [12, 30, 35, 90], "f_tilt": [9, 361, 35, 90], "n_air": [8, 361, 25, 90], "f_air": [11, 45, 25, 95], "b_air": [12.5, 361, 22, 100], "u_air": [8, 80, 15, 120],
 	"u_tilt": [6.5, 92, 35, 115], "dash_attack": [9, 55, 60, 70], "f_throw": [8, 45, 60, 60], "b_throw": [10, 45, 65, 70], "u_throw": [7, 90, 70, 62]}
-const KO := {"f_smash": [95, 71], "u_smash": [103, 103], "d_smash": [132, 101], "f_tilt": [187, 144], "f_air": [169, 133], "b_air": [132, 103], "u_air": [164, 164], "u_tilt": [174, 174], "b_throw": [194, 141], "u_throw": [243, 243], "dash_attack": [224, 198], "n_air": [223, 177]}
+const KO := {"f_heavy": [95, 71], "u_heavy": [103, 103], "d_heavy": [132, 101], "f_tilt": [187, 144], "f_air": [169, 133], "b_air": [132, 103], "u_air": [164, 164], "u_tilt": [174, 174], "b_throw": [194, 141], "u_throw": [243, 243], "dash_attack": [224, 198], "n_air": [223, 177]}
 
 static func hit(k: String) -> Dictionary: var h: Array = HITS[k]; return {"damage": h[0], "angle": h[1], "bkb": h[2], "kbg": h[3]}
 

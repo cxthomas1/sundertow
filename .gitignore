@@ -4,3 +4,6 @@ out/
 *.tmp
 __pycache__/
 node_modules/
+
+# notes about other games stay out of the public repository
+docs/private/

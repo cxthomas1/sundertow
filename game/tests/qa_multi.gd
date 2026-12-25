@@ -92,7 +92,7 @@ static func deep(sim: MatchSim) -> String:
 
 ## The zoom on the last hit must never lie: after "final_hit" the victim tries everything (push during the freeze, DI, tech, jump, up special, air dodge) and must still be out.
 func qa_final_hit_never_lies(t: TestRig) -> String:
-	var g := RandomNumberGenerator.new(); g.seed = 77 + int(OS.get_environment("QA_SEED")); var n := 0; var slow := 0; var lies := []; var kos := 0; var ids := ["f_smash", "u_smash", "d_smash", "b_air", "f_air", "u_air", "f_tilt", "b_throw", "dash_attack"]
+	var g := RandomNumberGenerator.new(); g.seed = 77 + int(OS.get_environment("QA_SEED")); var n := 0; var slow := 0; var lies := []; var kos := 0; var ids := ["f_heavy", "u_heavy", "d_heavy", "b_air", "f_air", "u_air", "f_tilt", "b_throw", "dash_attack"]
 	for k in 1400:
 		var id: String = ids[k % ids.size()]; skips(t, 2, {"stocks": 1, "stage": "open_palm"}); var x := g.randf_range(-78, 78); var y: float = [0.0, 0.0, 27.0, 54.0, 30.0][g.randi() % 5]; var v := t.f(1); t.put(0, clampf(x - 9.0, -80, 80), 0, 1); t.put(1, x, y, -1); v.percent = g.randf_range(60, 230); if y == 30.0: SimMotion.leave_ground(v)
 		var m: Dictionary = t.f().data.moves[id]; var h: Dictionary = m["throw"] if m.has("throw") else m.hitboxes[0]; var hit := SimHits.make_hit(h, id); hit.dir = -1.0 if g.randf() < 0.5 else 1.0; hit.at = v.center(); var us := Time.get_ticks_usec(); SimHits.strike(t.sim, t.f(), v, hit); slow = maxi(slow, Time.get_ticks_usec() - us); var fin: bool = t.sim.events.any(func(e: Dictionary) -> bool: return e.type == "final_hit"); var kb := v.launch_kb; var ang := v.launch_angle
