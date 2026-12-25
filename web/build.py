@@ -21,12 +21,7 @@ def main():
     shutil.copytree(GAME, game)
     # what the web version sets differently
     patch(game + '/project.godot', '[display]', '[autoload]\n\nWebLink="*res://src/app/web_link.gd"\n\n[audio]\n\ndriver/output_latency.web=90\n\n[display]')
-    patch(game + '/src/input/device_input.gd', 'const SOFT := 0.55', 'static var touch: Object = null      # the touch controls of the web page, see app/web_link.gd\nconst SOFT := 0.55')
     patch(game + '/src/audio/audio_director.gd', '_music.append(_new_player("MusicDuck"))', '_music.append(_new_player("MusicDuck")); _music[i].playback_type = AudioServer.PLAYBACK_TYPE_STREAM')      # as a sample a whole track would be unpacked at once: a stop of a second or more on a phone
-    s = open(game + '/src/input/device_input.gd').read()
-    if 'touch.merge(f)' not in s:
-        s = re.sub(r'(func poll\(\) -> InputFrame:.*?)\n\treturn f\n', r'\1\n\tif touch != null and device == "kb1": touch.merge(f)\n\treturn f\n', s, count=1, flags=re.S)
-        assert 'touch.merge(f)' in s; open(game + '/src/input/device_input.gd', 'w').write(s)
     t = time.time(); r = subprocess.run(['godot', '--headless', '--path', game, '--export-release', 'Web', raw + '/index.html'], capture_output=True, text=True, timeout=300)
     log = r.stdout + r.stderr; bad = [l for l in log.splitlines() if 'SCRIPT ERROR' in l or 'Parse Error' in l or l.startswith('ERROR')]
     if bad or not os.path.exists(raw + '/index.pck'): sys.exit('build: export failed\n' + '\n'.join(bad[:12] or log.splitlines()[-12:]))
