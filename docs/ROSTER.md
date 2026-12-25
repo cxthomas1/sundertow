@@ -1,4 +1,4 @@
-# SUNDERTOW: world, rules and roster
+# HYPERGIANT: world, rules and roster
 
 **World.** A moon-sized giant, Big Somebody, kept the small worlds safe. One day it came apart, and its parts woke up as people. The hard-working parts are heroes. The unused parts are villains who want to rebuild it and be in charge. *They all used to be Somebody.* Tone: bright, heroic, funny. Sunlit cloud sea, ringed planets, worn enamel, brass, canvas. No sailing ships in space, no grey sci-fi panels, no neon circuits.
 

@@ -146,3 +146,16 @@ func test_final_hit_counts_the_push(t: TestRig) -> String:
 			if v.dead or t.sim.phase != "fight" or v.hitstun <= 0: break
 		if not v.dead and t.sim.phase == "fight": lies.append(p)
 	t.check(zooms > 10, "only %d zooms" % zooms); t.check(lies.is_empty(), "no KO after the zoom at %s" % [lies]); return "%d zooms" % zooms
+
+## The freeze showed the picture before the hit: the foot was still behind her while the other one already flew. Now the picture is the frame that hits, also on a shield.
+func test_freeze_shows_the_frame_that_hits(t: TestRig) -> String:
+	var seen := 0
+	for id: String in ["jab1", "f_tilt", "u_tilt", "d_tilt", "f_heavy", "u_heavy", "d_heavy"]:
+		for shield: bool in [false, true]:
+			pair(t, 9.0)
+			if shield: t.hold(1, {"shield": true}); t.run(8)
+			SimMoves.start(t.sim, t.f(), id); t.run_until(func() -> bool: return t.f().hitlag > 0, 60)
+			if not t.check(t.f().hitlag > 0, "%s did not land" % id): continue
+			seen += 1; var want := float(t.f().move_frame)
+			for k in t.f().hitlag: t.same([t.f().anim, t.f().anim_frame], [t.f().move.anim, want], "%s, tick %d of the freeze" % [id, k]); t.run()
+	return "%d hits" % seen

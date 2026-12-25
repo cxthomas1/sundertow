@@ -1,4 +1,4 @@
-# Pipeline: how SUNDERTOW gets made
+# Pipeline: how HYPERGIANT gets made
 
 From research notes 00 to 14, 25 December 2026. File formats live in `docs/contracts/`, fighters in `docs/ROSTER.md`. Contracts win on formats, this page on order. (new) = first named here, does not exist yet.
 
@@ -13,6 +13,10 @@ Limits without a source are our own first guesses.
 **Status, 25 December.** G1 nearly met (`ROSTER.md`). Open: no record of the 64 px shape test. The name had one quick web search, no trademark check.
 
 **First release: a web app for phones** (the client's decision, 25 December). The game must be playable on a phone in the browser, with touch controls, and go on Cloudflare as a folder of files. Windows and Linux builds come after that. The client has a private playable page that is renewed at every gate, so this is also how a person finally feels and hears the game.
+
+**Open with the client, to be workshopped later**
+- The title. HYPERGIANT is a working title (its weak spot in the client's words: it makes you think of something large, which the game does not show). A trademark lawyer should look at the final choice before it is used in public.
+- The tag line. Now: "They all used to be somebody".
 
 ## 1. Phases and gates
 

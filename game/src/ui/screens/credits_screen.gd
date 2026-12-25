@@ -1,6 +1,6 @@
 extends UiScreen
 ## Who made it, and the licences of what we use: Inter, the engine and its parts. One long sheet of paper. Only the lines on the screen are drawn.
-const OURS := [["head", "SUNDERTOW"], ["line", "Made for its owner with the help of AI tools."], ["gap", ""],
+static var OURS := [["head", UiLogo.word()], ["line", "Made for its owner with the help of AI tools."], ["gap", ""],
 	["sub", "MADE FOR THIS GAME"], ["line", "Fighters, animation, stages and effects"], ["line", "Music, sounds and announcer"], ["line", "Rules, moves and computer players"], ["line", "Lettering, menus and pictures"], ["gap", ""],
 	["sub", "BUILT WITH"], ["line", "Godot Engine"], ["line", "Inter, a typeface by The Inter Project Authors"], ["gap", ""], ["gap", ""]]
 const TOP := 176.0; const W := 1500.0; const X := 210.0

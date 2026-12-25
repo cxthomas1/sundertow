@@ -56,7 +56,7 @@ static func key_word(code: int) -> String:
 		KEY_PAGEDOWN: return "PG DN"
 	if code >= KEY_KP_0 and code <= KEY_KP_9: return "NUM %d" % (code - KEY_KP_0)
 	var k := code
-	if DisplayServer.get_name() != "headless": # the letter printed on this keyboard, not the one of an American keyboard
+	if DisplayServer.get_name() != "headless" and not OS.has_feature("web"): # the letter printed on this keyboard, not the one of an American keyboard
 		var l := DisplayServer.keyboard_get_label_from_physical(code as Key); k = l if l != 0 and not (code == KEY_COMMA and l == KEY_PERIOD) else code      # X11 mixes up the comma with the one of the number pad
 	if k > 32 and k < 256: return char(k).to_upper()
 	return OS.get_keycode_string(k as Key).to_upper()

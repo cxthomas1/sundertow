@@ -1,4 +1,6 @@
-# SUNDERTOW
+# HYPERGIANT
+
+Working title. The repository, the folder and the font files keep the first working title, Sundertow.
 
 An original cel-shaded platform fighter, made in Godot 4.8.
 

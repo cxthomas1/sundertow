@@ -9,19 +9,10 @@ HERE = os.path.dirname(os.path.abspath(__file__)); GAME = os.path.join(os.path.d
 PART = 20 * 1000 * 1000                  # Cloudflare takes at most 25 MiB per file, so bigger ones are cut into parts
 TEXT = 18 * 1000 * 1000                  # bytes per text file of a claude.ai page (a multiple of 3): 24 MB of base64
 
-def patch(path, old, new):
-    s = open(path).read()
-    if new in s: return
-    if s.count(old) != 1: sys.exit(f'build: cannot find the place to change in {path}: {old[:60]}')
-    open(path, 'w').write(s.replace(old, new))
-
 def main():
     out = os.path.abspath(sys.argv[1]); art = '--artifact' in sys.argv; tmp = tempfile.mkdtemp(prefix='webbuild-', dir=os.environ.get('WEB_TMP'))
     game = os.path.join(tmp, 'game'); raw = os.path.join(tmp, 'raw'); os.makedirs(raw); os.makedirs(out, exist_ok=True)
     shutil.copytree(GAME, game)
-    # what the web version sets differently
-    patch(game + '/project.godot', '[display]', '[autoload]\n\nWebLink="*res://src/app/web_link.gd"\n\n[audio]\n\ndriver/output_latency.web=90\n\n[display]')
-    patch(game + '/src/audio/audio_director.gd', '_music.append(_new_player("MusicDuck"))', '_music.append(_new_player("MusicDuck")); _music[i].playback_type = AudioServer.PLAYBACK_TYPE_STREAM')      # as a sample a whole track would be unpacked at once: a stop of a second or more on a phone
     t = time.time(); r = subprocess.run(['godot', '--headless', '--path', game, '--export-release', 'Web', raw + '/index.html'], capture_output=True, text=True, timeout=300)
     log = r.stdout + r.stderr; bad = [l for l in log.splitlines() if 'SCRIPT ERROR' in l or 'Parse Error' in l or l.startswith('ERROR')]
     if bad or not os.path.exists(raw + '/index.pck'): sys.exit('build: export failed\n' + '\n'.join(bad[:12] or log.splitlines()[-12:]))

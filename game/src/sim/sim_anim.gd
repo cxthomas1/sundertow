@@ -3,7 +3,7 @@ extends RefCounted
 ## Chooses f.anim and f.anim_frame, the only two values the view needs to pick a pose. Names: docs/contracts/ANIMATION.md.
 
 static func update(sim: MatchSim, f: SimFighter) -> void:
-	if f.hitlag > 0 and not f.hitlag_victim: return            # an attacker holds the contact pose
+	if f.hitlag > 0 and f.hitlag < f.hitlag_total and not f.hitlag_victim: return      # an attacker holds the contact pose, which is set on the tick of the hit itself
 	var n := float(f.state_frame); var a := f.anim
 	match f.state:
 		"attack":

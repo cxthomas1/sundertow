@@ -1,4 +1,6 @@
-# SUNDERTOW
+# HYPERGIANT
+
+Working title since 25 December, may change again, and so may the tag line: the client will workshop both. In the game they stand only in `game/project.godot` (`config/name`, `config/description`); the logo builds itself from it (`src/ui/logo.gd`). Also in `web/index.html`, `web/manifest.webmanifest`, `game/export_presets.cfg`. Repository, folder and font names keep the first title, Sundertow.
 
 An original cel-shaded platform fighter in Godot 4.8. A giant came apart and its body parts woke up as people. Bright, heroic, funny. All art, sound and music are made here, by code. No bought or downloaded assets, except open-licence fonts.
 

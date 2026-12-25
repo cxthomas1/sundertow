@@ -28,8 +28,9 @@ func click(_id: Variant, _p: Vector2) -> void: press({"act": "ok", "dev": "mouse
 func close() -> void: super(); logo.queue_free()
 
 func _line(ci: CanvasItem) -> void:
-	var y := 446.0
-	for q: Array in [["THEY ALL USED TO", 128.0], ["BE SOMEBODY", 112.0]]:
+	var y := 446.0; var x := 128.0                             # the tag line stands in project.godot (config/description), " / " starts a new plate
+	for part: String in String(ProjectSettings.get_setting("application/config/description", "")).to_upper().split(" / ", false):
+		var q := [part, x]; x -= 16.0
 		var w := UiKit.width(q[0], 32.0) + 76.0; UiKit.enamel(ci, UiKit.plate(Rect2(q[1], y, w, 58), [0, 0, 0, 0], true, true), UiKit.INK, {"edge": 0.0, "lit": false}); UiKit.text(ci, q[0], Vector2(q[1] + w * 0.5, y + 45), 32.0, UiKit.PAPER, {"align": 0.5}); y += 64.0
 func _call(ci: CanvasItem) -> void:
 	var s := "PRESS ANY BUTTON"; var on := (t / 8) % 8 < 6; var w := UiKit.width(s, 46.0) + 200.0; var r := Rect2(96, 900, w, 108)

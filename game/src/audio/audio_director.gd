@@ -56,7 +56,7 @@ func _init() -> void:
 	_build_buses()
 	for i in int(_cfg.voices): var v := Voice.new(); v.player = _new_player("Moves"); _voices.append(v)
 	for i in 6: _ui.append(_new_player("UI"))
-	for i in 2: _music.append(_new_player("MusicDuck"))
+	for i in 2: _music.append(_new_player("MusicDuck")); _music[i].playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 
 func _new_player(bus: String) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new(); p.bus = bus; add_child(p); return p
