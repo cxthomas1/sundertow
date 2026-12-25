@@ -1,0 +1,1324 @@
+{
+ "pitches": [
+  {
+   "key": "light-sea",
+   "names": [
+    {
+     "name": "SUNDERTOW",
+     "why": "Our pick. Sun + undertow, the current that sweeps you away, and 'sunder' also means to break apart. Three beats, easy to shout, plain wide letters. A quick web search on 25 Dec 2026 found no game with this title (first look only, not a trademark check)."
+    },
+    {
+     "name": "LAST ABOARD",
+     "why": "The winning rule as a title. The announcer opens with 'All aboard!' and ends with 'Last aboard!'. Same quick search: no game found."
+    },
+    {
+     "name": "RIPLIGHT",
+     "why": "Rip current + light. Two hard beats and the shortest logo. Same quick search: no game found."
+    },
+    {
+     "name": "SUNTIDE",
+     "why": "The daily tide of light that everyone in this world lives by. The friendliest and calmest option. Same quick search: no game found."
+    },
+    {
+     "name": "BRIGHTWAKE",
+     "why": "The glowing trail a fast ship, or a launched fighter, leaves behind. Same quick search: no game found."
+    }
+   ],
+   "world": "Suns pour out light, and in the Light Sea that light has weight. It runs in warm currents between the worlds, thick enough to breathe and strong enough to sail. Mail ships ride it under canvas. Pulsars are lighthouses. Nebulas are reefs, and also the weather. Bakers open by the tide table. People say \"Fair light\" for hello and \"Home by lamp\" for goodbye.\n\nThe Lampwatch keeps every light burning, free, for anyone. The Shutter Company has another plan: fold brass shutters around each sun and charge by the hour.\n\nQuarrels are settled by deck law. You step on deck, and whoever is last aboard holds the light until the next tide.",
+   "fiction_for_ringouts_and_percent": "RING-OUT: outside the deck runs the open current. It is warm, fast and harmless. Step too far out and it carries you miles down to the Catchnets, where a crew hauls you in, gives you free soup and rows you back. That rowing boat is the respawn platform. Nobody dies, you just lose the deck. Regular losers get a stamp card for the soup.\n\nPERCENT is called SOAK: every hit splashes loose starlight into you, and light catches the current the way a sail does. At 0 you are dry and the current slides past. At 100 you are soaked and it takes you like a kite. Nobody here gets beaten up. They get wet. You can see it on the fighter: the crisp rim light gets wider and warmer, and hard-edged drops of light fall off hands and boots (the rim changes, there is no all-over glow).",
+   "signature_mechanic": "COME ABOUT (what sailors call turning a ship round to go back). One lamp buoy hangs in the air on each side of the stage, near the ring-out edge. If you are launched through its ring, press jump on time: you whip round the lamp and fly back in at speed, ready to attack, while the announcer calls \"COMING ABOUT!\". Using a lamp puts it out for 10 seconds for everybody. Lit side: there is a way home. Dark side: there is not. Starting values: ring 1.5 fighter heights, 10 frame window, 16 frame whip with no invincibility, exit speed 1.25x with a cap, 3 visible exit directions, once per airtime. If you are moving too fast the lamp turns red and does nothing, so strong hits still finish.",
+   "mechanic_risk": "Matches can run long and a player can feel robbed of a KO. Answers: hard hits ignore the lamp, the return path is drawn on screen and can be punished, and every save leaves that side dark for the next hit. Lamps never bend walking, jumping or shots: only a launched fighter, only on a button press. Test with grey boxes before any final art. If KOs feel unfair after tuning, switch to a visible breakwater that cracks once and then lets the next launch through. Never ship both.",
+   "fighters": [
+    {
+     "name": "Jib",
+     "side": "hero",
+     "class": "acrobat",
+     "slogan": "Zigzag Sailor",
+     "silhouette": "One tall triangular sail standing off her back. It flips to the other side when she turns.",
+     "colors": "Dominant cobalt blue #1f45b0 (sail and jacket, largest area dark), support white flight suit, accent coral ribbon.",
+     "build_and_materials": "Lean, long legs, big rudder boots. Stiff sailcloth, canvas, brass clips. Short swept hair under a cap. Human face 1 of 2. Trailing part: a coral tell-tale ribbon at the tip of the sail that shows how fast she is going.",
+     "unique_mechanic": "Tacking: each time she reverses direction in the air she goes faster and hits harder, up to three times.",
+     "weakness": "Touching the floor spills the sail and she is back to zero. She is light, and a zigzag has corners, so a patient foe waits at the next one.",
+     "neutral": "Full Sheet: snaps the sail open and the gust shoves foes and shots away, no damage.",
+     "side_special": "Tack: a slanted sail dash; reverse it in the air to build speed.",
+     "up": "Kite: the sail catches the current, lifts her straight up, then lets her glide.",
+     "down": "Drop Sail: folds the sail and falls heel first; a hit bounces her up with her tacks intact.",
+     "ultimate": "Home by Lamp: she crosses the stage nine times in bigger and bigger zigzags, and the last wake carries everyone out.",
+     "feel": "Weight 78, run 2.2, best air speed in the cast (1.28). Easy to pick up, deep to master. Signature hit: a third-tack kick that lands with a sail crack like a whip.",
+     "personality": "Never finishes a sentence because she has already left. Waves at people while they are still flying.",
+     "backstory": "Drifted into the Catchnets as a baby with no ship's name on her, and now carries light to every place that gets forgotten.",
+     "instrument": "Surf guitar"
+    },
+    {
+     "name": "Bob",
+     "side": "hero",
+     "class": "bruiser",
+     "slogan": "Unsinkable Captain",
+     "silhouette": "A huge round-bottomed rescue buoy with two tiny boots under it and two fat boat fenders for fists.",
+     "colors": "Dominant rescue orange #ff8420 (largest area light), support cream band, accent navy boots and cap.",
+     "build_and_materials": "As wide as she is tall. Enamelled steel, rubber fenders, rope, one brass bell on her chest. A woman in her fifties with a broad grin, human face 2 of 2. Trailing part: a tow rope with a cork float on the end.",
+     "unique_mechanic": "Rocking: on the ground, small and medium hits tip her over instead of pushing her back, and she swings up again with a free headbutt. The further she tips, the harder it lands.",
+     "weakness": "While she rocks she cannot block or turn, so a second hit from the other side, or a grab, puts her flat on her face. In the air there is no rocking at all.",
+     "neutral": "Ding: whacks her own bell; the ring of sound pops shots and is louder when she is tipped.",
+     "side_special": "Tugboat: head down, full steam, and whoever she meets is pushed along with her.",
+     "up": "Bob Up: squashes down, then shoots up like a cork held under water.",
+     "down": "Full Lean: tips herself over on purpose, either way, to load the swing.",
+     "ultimate": "The Big One: a giant wave tilts the whole stage, everybody slides, and Bob swings back once like a wrecking ball.",
+     "feel": "Weight 118, slow to start, good at top speed. Easy. Signature hit: the full-lean headbutt, with a bell strike and a very long freeze.",
+     "personality": "Calls everyone 'sunshine'. Bob is not short for anything, and she is not short of anything either.",
+     "backstory": "After 31 years of rescues her boat finally sank, so she cut the buoy off it, put it on and went back to work.",
+     "instrument": "Tuba"
+    },
+    {
+     "name": "Wick",
+     "side": "hero",
+     "class": "power",
+     "slogan": "Sleepless Beacon",
+     "silhouette": "A tall stooped post with a wide rain hat, and under the brim a big round ribbed lens instead of a face.",
+     "colors": "Dominant oilskin yellow #ffd83d (largest area light), support slate-blue boots and gloves, accent warm white lamp.",
+     "build_and_materials": "Tall, narrow, long hands. Stiff oilskin, brass, ribbed glass. Two brass lids over the lens work as eyebrows, so he can frown, squint and look hurt. Trailing part: a long lamp chain with a brass acorn on the end.",
+     "unique_mechanic": "The Sweep: a beam turns around him like a clock hand, once every four seconds. Anyone it touches stays lit for two seconds, and his attacks hit lit targets much harder.",
+     "weakness": "Everybody can see the clock. Hop the beam and you have seconds in which his big attacks are only a mild nuisance.",
+     "neutral": "Flash: one hard pulse along the beam, wherever it is pointing right now.",
+     "side_special": "Swing the Lamp: grabs the beam and drags it round by hand, pushing whoever is in it.",
+     "up": "Rising Light: points the beam at the floor and rides it up.",
+     "down": "Lens Cap: shuts his lids, swallows one hit or shot, and makes the next sweep twice as bright.",
+     "ultimate": "Full Turn: his old pulsar answers, and one beam as tall as the stage sweeps round once.",
+     "feel": "Weight 94, walks rather than runs, floaty fall. Medium difficulty. Signature hit: a Flash landed exactly on the beat, with a clean glass note.",
+     "personality": "Has not slept in 900 years and is terribly polite about it. Apologises when the beam gets in your eyes.",
+     "backstory": "Went out for milk and came back to a neat round hole where his lighthouse used to be. Squat is wearing it.",
+     "instrument": "Vibraphone"
+    },
+    {
+     "name": "Pomp",
+     "side": "hero",
+     "class": "gadget",
+     "slogan": "Furious Little Admiral",
+     "silhouette": "A short body under a wide cushion of a head that visibly swells, with an admiral's hat two sizes too small balanced on top.",
+     "colors": "Dominant jade green #27965a skin (largest area dark), support cream admiral coat, accent cherry-red engine.",
+     "build_and_materials": "The requested jetpack-and-blaster alien. Species: a Bluster, who swell when insulted and are easily insulted. Barely up to Jib's ribs. Leathery skin, heavy brows, underbite, amber goat eyes, a small brass valve on top of the head, stiff canvas coat. Jetpack: a cherry-red outboard boat engine with a pull cord that starts on the third try. Blaster: the Raspberry, a trumpet-mouthed brass blaster that blows fat smoke rings of hot light. Trailing part: the rubber hose from head valve to blaster. Not Crypto: no grey skin, no bald head, no red eyes, no electric gun, no mind powers, no probes, no 1950s Earth.",
+     "unique_mechanic": "Bigger head: being hit or missing a shot swells his head through three sizes, and a bigger head means bigger, stronger rings and rams. Landing a ring lets the air out.",
+     "weakness": "A full head is a huge target and the engine can hardly lift it, so he is most dangerous exactly when he is easiest to throw off the stage.",
+     "neutral": "Smoke Ring: one fat ring at a time; the bigger the head, the bigger and slower the ring.",
+     "side_special": "Do You Know Who I Am: a full-throttle ram, head first.",
+     "up": "Pull Cord: yanks the engine to life and steers upward, coughing if his head is full.",
+     "down": "The Armada: launches his flagship, a flying saucer the size of a dinner plate, which hovers as a step and bounces his rings. One at a time, breaks in two hits.",
+     "ultimate": "Full Pomp: swells to the size of a house, squashes everyone toward the edges, then lets go and whips round the stage like a loose balloon.",
+     "feel": "Weight 88, average on foot, twitchy in the air. Medium difficulty. Signature hit: a full-head ring, followed by a long kettle whistle as he shrinks.",
+     "personality": "Angry about the noise, the light, the sea and you, in the voice of a grand, over-trained stage actor. He awarded himself every medal on that coat, mostly for bravery.",
+     "backstory": "Came to conquer the Light Sea with a grand armada, got the scale wrong by a factor of 200, lost to Bob under deck law, and was sentenced to 9,000 hours of lamp duty.",
+     "instrument": "Plunger-muted trumpet"
+    },
+    {
+     "name": "Ebb",
+     "side": "villain",
+     "class": "power",
+     "slogan": "Lends With Interest",
+     "silhouette": "A manta ray standing upright: one enormous flat crescent of head and wings, twice as wide as her shoulders, on a narrow column of a body.",
+     "colors": "Dominant pearl white #f3eee6 front (largest area light), support ink-black back, accent gold gill lines.",
+     "build_and_materials": "Main villain, owner of the Shutter Company. Tall, slender, never hurried. Porcelain-smooth skin, wings held stiff like a high collar, gold clasps, one large pearl. Trailing part: her own long thin tail.",
+     "unique_mechanic": "The Loan: her touch takes up to 20 percent OUT of you and into her pearl (it holds 40), and she throws it back as one hit worth 25% more than she took.",
+     "weakness": "Until the payback lands, all she has done is heal you. One solid hit makes her drop the pearl and the whole loan is gone.",
+     "neutral": "Interest: throws the pearl, as big and strong as what is in it; it can be reflected.",
+     "side_special": "Withdrawal: a long gliding grab that drinks from whoever she catches.",
+     "up": "Rising Rates: a slow glide upward, lower when the pearl is full.",
+     "down": "Low Tide: pulls the light off a patch of floor; foes who stand there slow down and leak into the pearl.",
+     "ultimate": "Final Demand: the tide goes out over the whole stage, everyone's Soak streams into one giant pearl, and she lets it drop.",
+     "feel": "Weight 90, slow walk, very floaty. Hard. Signature hit: a full pearl; the sound goes quiet for a moment, then it lands.",
+     "personality": "Never raises her voice, only her rates. Call her a loan shark and she will correct you: she is a ray.",
+     "backstory": "Lent a dying harbour one lamp's worth of light, and forty years later she owns the harbour, the lamp and the star.",
+     "instrument": "Harp"
+    },
+    {
+     "name": "Squat",
+     "side": "villain",
+     "class": "bruiser",
+     "slogan": "Lighthouse Squatter",
+     "silhouette": "A crab with a whole striped lighthouse leaning on its back.",
+     "colors": "Dominant scarlet #d92b33 shell and claws (largest area dark), support cream-striped tower, accent lamp-gold windows.",
+     "build_and_materials": "Low and wide, one claw much bigger than the other. Chipped enamel shell, painted plaster and brick, brass railings. Eyes on stalks do the acting. Trailing part: the lighthouse's torn power cable, plug still attached.",
+     "unique_mechanic": "Moving out: he steps out of the tower and leaves it standing on the stage as a wall and a platform, then climbs back in when he likes. Inside: huge, slow, hard to shift. Outside: quick, pink and soft.",
+     "weakness": "Outside he is one of the lightest fighters in the game, and his house can be knocked off the stage. Then he has to do without it for ten seconds.",
+     "neutral": "Step Outside: leaves the tower, or climbs back in.",
+     "side_special": "Rolling Home: tucks in and rolls the lighthouse like a barrel; without it, a plain claw lunge.",
+     "up": "Moving Day: throws the house up, then climbs up after it; without it, a sad little hop.",
+     "down": "Lights On: flashes the stolen lamp in your face for a short stun, then the bulb needs time.",
+     "ultimate": "Upsizing: drops off the stage, comes back wearing a small moon, and sits down.",
+     "feel": "Weight 130 and slow in the tower, weight 82 and quick outside. Medium. Signature hit: swings the tower over his head like a hammer, very long wind-up, biggest impact in the game.",
+     "personality": "Cheerful, house-proud and without shame. Wipes his feet before he steps on you.",
+     "backstory": "Outgrew every shell in the sea, then saw a lighthouse with the door open.",
+     "instrument": "Baritone saxophone"
+    },
+    {
+     "name": "Skim",
+     "side": "villain",
+     "class": "acrobat",
+     "slogan": "Gliding Thief",
+     "silhouette": "A tiny body slung between endless legs, with the knees higher than the head when he crouches. A water strider in a tailcoat.",
+     "colors": "Dominant magenta #c21f86 lacquer shell (largest area dark), support ink-black limbs, accent pale ice glass toes.",
+     "build_and_materials": "All leg. Hard lacquer, glass, satin trim. A smooth mask face with two thin painted brows that move. Trailing part: one long stiff coat-tail, like a beetle's wing case.",
+     "unique_mechanic": "The Cocked Leg: he can wind up a heavy kick while still gliding, slide past you, under you or away from you, and let go when he likes.",
+     "weakness": "He cannot stop. A missed kick means a long skid, often straight off the edge, and in the air his long legs are useless and his recovery is poor.",
+     "neutral": "Light Fingers: flicks a thin sliver of light that hugs the floor.",
+     "side_special": "Long Glide: drops flat and slides under shots and high attacks, straight into any kick.",
+     "up": "Triple Spin: a tall spinning leap with almost no sideways reach.",
+     "down": "False Fall: pretends to slip; hit him in that moment and he is suddenly behind you.",
+     "ultimate": "Perfect Ten: carves a figure eight round you until the floor lifts you off in a spout of light. Scorecards go up: 10, 10, and a 4 from Toll.",
+     "feel": "Weight 82, fastest run in the cast (2.4), worst air speed. Hard. Signature hit: a spinning heel released at full glide.",
+     "personality": "Gives himself marks after every hit and has never once gone below nine.",
+     "backstory": "Three-time champion of the Long Glide, until somebody noticed that light went missing from every rink he skated on.",
+     "instrument": "Tango violin"
+    },
+    {
+     "name": "Toll",
+     "side": "villain",
+     "class": "gadget",
+     "slogan": "Pay to Pass",
+     "silhouette": "A walking ticket booth with one arm that is a striped barrier pole, twice as long as he is tall.",
+     "colors": "Dominant varnished walnut brown #4a281b (largest area dark), support cream and bottle-green stripes on the pole, accent signal-red lamp at its tip.",
+     "build_and_materials": "A box on two short thick legs. Varnished wood, brass grille, enamel sign. Two tired eyes look out of the dark ticket window, and the window blind works as his eyelid. Trailing part: a long paper strip of unused tickets.",
+     "unique_mechanic": "The Barrier: his arm lowers into a solid bar. Foes cannot walk through it, shots stop on it, and anyone standing on top goes flying when it lifts.",
+     "weakness": "While the bar is down he cannot walk or turn, so whoever gets behind him has a free hit.",
+     "neutral": "Take a Ticket: spits a numbered ticket that sticks; the next hit from the bar cashes it for extra launch.",
+     "side_special": "Bar Down: slams the pole down in front of him and keeps it there while you hold the button.",
+     "up": "Bar Up: flings the pole upward, or in the air uses it to vault.",
+     "down": "Turnstile: spins the pole once around himself and swats both sides.",
+     "ultimate": "Rush Hour: raises the bar at last, and every barge that has been queuing since the match began comes through at once.",
+     "feel": "Weight 106, average walk, long reach, slow to reset. Medium. Signature hit: Bar Up under someone's feet, with a mechanical clunk and a 'ding'.",
+     "personality": "Never angry, never in a hurry, never wrong. Says 'Next.' to people he has just launched.",
+     "backstory": "A harmless ticket clerk for sixty years, until the Company told him he could set the prices.",
+     "instrument": "Bassoon"
+    }
+   ],
+   "stages": [
+    "Vacant Lot (bright, turquoise morning): the rock where Wick's lighthouse stood. A neat round hole, a doormat and a lamp on a stick. One flat deck, two low platforms, nothing moves. The fair-play stage.",
+    "Regatta Day (bright, gold): the deck of a racing sunship at full speed. Rival ships pull alongside, crowds wave, and two sail booms swing over as platforms after a shouted warning.",
+    "Cradle Reef (bright, coral pink): a nebula reef where baby stars grow like polyps. Big coral fans open and close as platforms. When a baby star sneezes, a warm gust crosses the stage.",
+    "The Catchnets (bright, peach and turquoise): the village that fishes out everyone who loses. Soup stalls, washing lines, rowing boats. The middle of the floor is net and springs you a little higher. Fighters knocked out in this match float past behind and get hauled in.",
+    "Shutter Works (the dark one, deep teal and hot amber): a sun half shut inside brass shutters the size of continents. Every 40 seconds a bell rings, the shutters turn, and bars of light and shade slide over the stage. The Company clock in the back counts money, not time."
+   ],
+   "ui_and_ko": "UI: everything looks painted on a ship or printed at a harbour office: hull lettering, signal flags, tide tables, enamel plates. No rounded buttons, no glowing panels. Soak is a big hull-painted number on a canvas pennant; colour climbs the cloth from dry white through gold to hot coral, and the pennant flaps harder as it rises. Stocks are knots in a rope, and one comes undone when you go over. The ultimate meter is a wick that slowly catches; when full, the flame stands up straight. Character select is a harbour mast where each fighter hoists a flag with their one signature shape. Match start: \"ALL ABOARD!\" then \"CAST OFF!\"\n\nKO in four beats: (1) Crack: the hit freezes and the sky drops to two flat colours. (2) Splash: the fighter shoots out, the current grabs them, and a wall of light breaks up the side of the screen like a wave in hard cel shapes and their own colours. (3) Bell: one ship's bell, then the announcer: \"OVERBOARD!\" (4) Wave: far in the background a tiny figure paddles past in the current, and somebody in a rowing boat waves back. On the last KO the splash washes over the whole deck, and when it drains one fighter is standing there: \"LAST ABOARD: JIB!\"",
+   "build_first": "Jib on Vacant Lot. Jib is an extreme that still uses every shared system: running, jumping, air control, landing, launching and Come About, so if the game feels floaty or slow she shows it at once. She is the poster character, so the first image and the first playable build are the same thing. The courier test render already proved most of her parts (human face, stiff trailing ribbon, big boots, cobalt next to coral), and her flipping sail answers an early art question: how one-sided shapes behave when a fighter turns. Vacant Lot is a flat deck with two platforms and two lamps, so nothing distracts from feel, turquoise is a strong contrast to cobalt, and the missing lighthouse tells the story without a word. Second: Bob, her opposite in weight, shape and rhythm, so the first real match tests both ends of the launch formula. Third: Squat, because a fighter who puts down a piece of the stage is the biggest technical risk among the villains.\n\nStill open: no fighter has been sculpted or tested at 64 px yet, and all numbers are starting guesses. Skim's thin legs and Ebb's thin wing edges are the main sculpting risks. Ebb's pearl white is the weakest colour against bright skies. Squat's tower and Pomp's head size need grey-box tests before art. Lead colours were run through a colour-blindness simulation: closest pair is 18 apart (Bob and Wick, who differ strongly in shape). Pomp shares weapon and jetpack with Crypto by client request, so he needs the strictest look-alike review. Full pitch: /home/user/platform-fighter/docs/pitch/draft-light-sea.md"
+  },
+  {
+   "key": "festival",
+   "names": [
+    {
+     "name": "SUNUP",
+     "why": "First choice. The plain word for sunrise. It is the name of the festival and the start call of every match: \"SUN'S UP!\" Five simple letters, and SUN and UP stack into a square logo. One light web search found no game with exactly this name (not a trademark check)."
+    },
+    {
+     "name": "DAYMAKERS",
+     "why": "The people who make the day. It names the cast, not the event. Said \"Day-makers\". Nearest neighbour found is Dawnmaker, a city builder on Steam."
+    },
+    {
+     "name": "LAST SUN STANDING",
+     "why": "Last one standing, with a sun in it. Nickname: \"Last Sun\". Funny and understood at once. The full name is long, the nickname is not."
+    },
+    {
+     "name": "SUNFAIR",
+     "why": "A sun, a fairground, and fair play. The friendliest of the five."
+    },
+    {
+     "name": "BIG MORNING",
+     "why": "The biggest morning in 400 years. Odd, warm and hard to forget. It sounds like no other fighting game."
+    }
+   ],
+   "world": "The old sun burned out four hundred years ago. Nine worlds have drifted in the dark ever since, living by lamp and furnace. Once in a lifetime a wild sun-egg floats up out of the deep. Whoever tows it home gives their people daylight. Last time, the worlds went to war for it and broke it. So they swore an oath: never by war again. Now they moor their moons and ships around the egg and settle it in the open, while every family watches by lamp-ship. They call it Sunup. The shell has cracked, and people are standing in daylight for the first time in their lives. The heroes want one sun for all nine worlds. The villains each want it for themselves.",
+   "fiction_for_ringouts_and_percent": "Percent is lost weight. The oath gave every fighter a ballast band. Any blow that should wound you comes out as lost weight instead. Nobody bleeds, they get lighter. At 0% you stand like a rock, at 150% a sneeze could send you. The crowd calls the number your \"lift\". Ring-outs are the rule of the oath: leave the ring and you lose the bout. Light people fly far, so catch boats wait outside with nets, a blanket and hot soup. Stocks are lines: each fighter is moored to the ring by three lines, and every ring-out snaps one.",
+   "signature_mechanic": "THE SUNSPOT. One crack in the shell lets out one beam of real sunlight. It lands on the stage as a hard-edged band of gold, and it moves. Rule: land a hit while you stand in the light and you earn double ultimate meter. Get hit while you stand in the light and you fly 15% farther. The band is about 40 u wide (a quarter of the first stage), holds 8 seconds, then glides for 4. The path is fixed per stage and the next stop is marked on the deck 3 seconds ahead, never random. Some stops hang half over the ledge. The attacker's own body must be inside, so shooting into the light from safety earns nothing. Fighters inside switch to sunlit colours with a hard gold rim, and the crowd gets louder when anyone steps in. Why it fits: the stake of the story is on the floor and everyone wants to stand in it. Danger and reward are the same patch of ground. A beginner understands \"go to the light\", an expert baits people into it. By our knockback formula, a side smash that KOs from the centre at 95% would KO at about 78% in the light (calculated, not played).",
+   "mechanic_risk": "It can turn into a king-of-the-hill scrum, or feel like the stage picked the winner. Heavies may like it too much. On bright stages, light on light can be hard to see, so we darken the deck around the band and give it a hard edge instead of adding glow. Test in grey boxes with the same two CPU players, with and without it. If more than about 60% of KOs happen in the light, cut the launch bonus to 10%. If it still feels unfair, drop it and build the Slingshot from research file 04 (a launched fighter whips around a mooring buoy). We did not lead with Slingshot because it makes matches longer and undoes KOs, and the KO is our best moment. The Sunspot is also cheaper to build, and it gets an off switch either way. One search found no platform fighter with a moving light like this: say \"we have not found one\", not \"nobody has done it\".",
+   "fighters": [
+    {
+     "name": "LARK",
+     "side": "hero",
+     "class": "acrobat",
+     "slogan": "Sky-High Lamplighter",
+     "silhouette": "A long diagonal: a two-and-a-half-metre lamplighter's pole with a round hook, longer than she is. Stiff swept-back crest of hair, like the bird.",
+     "colors": "Dominant red #CC1B2B, support cream, accent lamp yellow. Largest area is dark.",
+     "build_and_materials": "Small, wiry, all legs. Stiff red canvas jacket with a high collar, brass hook, cork-soled boots. Bare human face (1 of 2 in the cast): dark freckled skin, thick brows, gap-toothed grin. Trailing part: one spare lamp wick, two metres long, with a glowing ember at the tip.",
+     "unique_mechanic": "She hangs lanterns in the air and jumps off them, two at a time. Nobody else can make their own footholds.",
+     "weakness": "Any hit puts a lantern out. With none lit she has the shortest recovery and the weakest finishing power in the cast.",
+     "neutral": "Hang a Light: hooks a lantern onto nothing, just ahead of her, and it stays.",
+     "side_special": "Long Way Over: plants the pole, vaults clean over you, kicks on the way down.",
+     "up": "Next Rung: hooks the nearest lantern and flings herself off it. No lantern, small hop.",
+     "down": "Trim the Wick: whips the burning wick in a low circle, and every lantern flares with it.",
+     "ultimate": "Every Lamp in Town: she dives, and if it lands the crowd throws up hundreds of lanterns. She kicks off all of them, through you, and hangs the last one on your head.",
+     "feel": "Light (weight 82), fast (run 2.20), best in the air. Easy to start, deep later. Signature hit: a heel drop off a lantern. Glass pop, ember burst, straight down.",
+     "personality": "Cheerful, stubborn, never looks down. Says \"nearly there\" at every height, including the ones that are not nearly there.",
+     "backstory": "She lights nine hundred lamps a night on a world with no morning, and she would love to be out of a job. (Poster hero. Hoard used to be her boss.)",
+     "instrument": "Tin whistle"
+    },
+    {
+     "name": "TULLY",
+     "side": "hero",
+     "class": "bruiser",
+     "slogan": "Gentle Moon Hauler",
+     "silhouette": "Broad as a door with small feet, a bell-shaped oilskin and wide storm hat, and a cratered moon the size of a beach ball riding on one shoulder.",
+     "colors": "Dominant oilskin yellow #FFDC28, support navy wool, accent flare red. The moon is chalk white. Largest area is light.",
+     "build_and_materials": "Huge hands, small feet. Waxed oilskin, thick knitted wool, rope, chalky rock. Bare human face (2 of 2): sixty-something, wind-burned, one gold tooth. Trailing part: the tow rope between her belt and the moon.",
+     "unique_mechanic": "She puts down an anchor she is tied to. While the moon sits on the stage, a launch ends when the rope runs out and she snaps back.",
+     "weakness": "The rope works both ways. Each snap drags the moon toward the edge, and anyone can shove it. If the moon goes over, so does Tully.",
+     "neutral": "Park the Moon: sets it down with a thud, or picks it up again.",
+     "side_special": "Full Swing: one huge slow circle on the rope. Do not be on the outside of it.",
+     "up": "Moon Shot: throws the moon up and gets dragged after it, waving.",
+     "down": "Heave-Ho: hauls in the rope, plus whoever is standing in the way.",
+     "ultimate": "Bring It Home: she throws a line off screen, leans back, and tows a full-sized moon across the stage.",
+     "feel": "Heavy (weight 116) but quicker than she looks (run 1.80). Signature hit: moon to the ribs. Longest freeze among the heroes, a low thud, then half a second of nothing.",
+     "personality": "Everybody's favourite aunt. Apologises before she hits you, and means it. The moon is called Biscuit.",
+     "backstory": "Forty years as a rescue tug captain and she has never once let go of a rope.",
+     "instrument": "Tuba"
+    },
+    {
+     "name": "BELLAMY",
+     "side": "hero",
+     "class": "power",
+     "slogan": "Big-Lunged Glassblower",
+     "silhouette": "A tall, top-heavy fairground organ on thin legs, with a pleated accordion chest that swells to twice its size and squeezes flat again.",
+     "colors": "Dominant lilac #B6A8F7, support brass and brown leather, accent molten orange. Largest area is light.",
+     "build_and_materials": "Painted wood, leather bellows, brass pipes, real glass. No human face: two round smoked-glass goggles tilt like eyebrows over a brass pipe moustache. Trailing part: one long rubber air hose from chest to blowpipe.",
+     "unique_mechanic": "He makes one thing with three lives. A soft bubble burns and bounces you. Cooled, it is hard glass you can stand on. Hit, it is flying shards.",
+     "weakness": "He needs a full second of breath, standing still. Anyone may break the glass, and shards always fly away from whoever broke it. That can be toward him.",
+     "neutral": "Deep Breath: hold to blow one molten bubble. Longer breath, bigger bubble.",
+     "side_special": "And Out: a long gust that pushes bubbles and people.",
+     "up": "Hot Air: fills his own chest and floats up, honking.",
+     "down": "Quench: a blast of steam sets the bubble hard on the spot.",
+     "ultimate": "The Masterpiece: he blows a bubble around you, as wide as the stage. Steps back. Signs it. Taps it with a very small hammer.",
+     "feel": "Floaty (weight 90, run 1.50), slow to start, wonderful when it works. Signature hit: the shatter. One bright crack, then clean silence.",
+     "personality": "A grand artist with no indoor voice. He names every bubble and has lost thousands of friends.",
+     "backstory": "The last fairground went dark, so he taught himself to blow lamps for half the nine worlds.",
+     "instrument": "Fairground organ"
+    },
+    {
+     "name": "PENNY",
+     "side": "hero",
+     "class": "gadget",
+     "slogan": "Relentless Special Delivery",
+     "silhouette": "A tall, square-shouldered walking mailbox: arched head, one flag on the side, and a rubber stamp the size of a door on a long handle.",
+     "colors": "Dominant royal blue #1B4DC4, support paper cream, accent red on the flag and stamp. Largest area is dark.",
+     "build_and_materials": "Full-size fighter with the posture of a sergeant, nobody's little helper robot. Chipped enamel over cast iron, wooden handle, red rubber. Two lamp eyes peer out of the letter slot and the flap is her eyelid. The flag goes up when she is cross. Trailing part: a long tape of address labels feeding out of her back.",
+     "unique_mechanic": "She moves the launch. She stamps an address on you, her next smash hit posts you down a chute, and you fly out of her drop box, wherever she put it.",
+     "weakness": "No box, no knockout. It is the only way she finishes early. Hit the box once and it turns to face the other way. Hit it twice and it breaks.",
+     "neutral": "Junk Mail: a short, rude fan of envelopes in your face.",
+     "side_special": "First Class: a lunging stamp. You now have an address for five seconds.",
+     "up": "Air Mail: she posts herself upward, or pops out of her drop box if it is standing.",
+     "down": "Drop Box: plants the box, with a big arrow that shows which way it throws. One at a time.",
+     "ultimate": "The Backlog: one stamp, and if it lands, four hundred years of undelivered mail finds its address. The address is you.",
+     "feel": "Middleweight (weight 102, run 1.85), tidy, precise, hard to master. Signature hit: the overhead stamp. A flat THUNK, and for a moment the hit mark reads PAID.",
+     "personality": "Treats fighting as a delivery problem. Never late, never rude, never stops.",
+     "backstory": "Mail ships kept nine dark worlds talking, and she still carries one unopened letter addressed to \"Whoever brings back the sun\".",
+     "instrument": "Post horn"
+    },
+    {
+     "name": "HOARD",
+     "side": "villain",
+     "class": "power",
+     "slogan": "Crooked Shadow Baron",
+     "silhouette": "A bent street lamp in a coat: very tall, very thin, hooked over at the top, with a glass lantern hanging where a head should be.",
+     "colors": "Dominant bottle green #0C3A33, support tarnished brass, accent amber flame. Largest area is dark.",
+     "build_and_materials": "Iron, long stiff waxed-wool coat, old brass, dirty glass, one brass cane. The flame in the lantern is his face: it narrows, flares, and goes thin when he lies. Trailing part: one brass pull chain hanging from his lantern.",
+     "unique_mechanic": "He hurts you through your shadow. He hangs a lamp, everyone on the ground throws a long black shadow away from it, and when he strikes the shadow you feel it.",
+     "weakness": "Shadows live on the floor. Stay in the air, or break his one lamp, and he is a slow old man with a stick. The lamp gives him a shadow too, and you may stamp on it.",
+     "neutral": "Lamp for Hire: hangs one lamp on one post. The closer you stand, the longer your shadow.",
+     "side_special": "Long Arm: the cane skims along the floor and hits any shadow it crosses.",
+     "up": "Rising Prices: his neck stretches up, hooks on, and hauls the rest of him after it.",
+     "down": "Fine Print: he stands on your shadow and you cannot leave. Briefly.",
+     "ultimate": "Lights Out: he pulls his own chain, the stage goes black except for him, every shadow runs from edge to edge, and he takes one long swing. Jump, or pay.",
+     "feel": "Slow feet (weight 95, run 1.55), huge reach on the ground. Signature hit: the cane taps a shadow four metres away and its owner folds in half.",
+     "personality": "Perfect manners, no kindness. Charges for eye contact and sends receipts.",
+     "backstory": "He owns every lamp on nine worlds and rents out light by the hour, so a free sun is the worst thing that could ever happen to him. (Main villain.)",
+     "instrument": "Harpsichord"
+    },
+    {
+     "name": "BARGE",
+     "side": "villain",
+     "class": "bruiser",
+     "slogan": "Unwelcome House Guest",
+     "silhouette": "A hermit crab two metres wide with one claw as big as the rest of him, wearing the top of a stolen lighthouse as a shell.",
+     "colors": "Dominant orange #E08A2A, support whitewashed cream, accent sea green. Largest area is light.",
+     "build_and_materials": "Glossy shell plate, chipped whitewash, iron railing. Two stalk eyes under a heavy brow plate, and the lighthouse lamp swings around to look where he looks. One tiny claw for pointing. Trailing part: a string of festival bunting that got caught on him. Nobody dares say so.",
+     "unique_mechanic": "He loses half his moves on purpose. An open claw grabs and carries. A shut claw is an armoured battering ram. Every big snap shuts it.",
+     "weakness": "Everybody can see which half is missing. Claw shut means no grab is coming. He also turns around slowly.",
+     "neutral": "Anyone Home?: open, he snaps you up and walks off with you. Shut, he knocks like a debt collector.",
+     "side_special": "Barge In: a shoulder charge that takes everyone along for the ride.",
+     "up": "Moving Day: the lighthouse burner lifts him, house and all. Straight up, no steering.",
+     "down": "Elbow Room: slams the deck, shoves people back, and pops the claw open again.",
+     "ultimate": "Evicted!: he picks you up, carries you the full length of the stage, wipes his feet, and throws you out.",
+     "feel": "Heaviest body in the game (weight 130, run 1.60), easy to play. Signature hit: the shut-claw ram. It sounds like a front door slamming.",
+     "personality": "Talks like an estate agent. \"Lovely light. Good bones. Shame about the neighbours.\"",
+     "backstory": "He has outgrown his lighthouse, and he does not even want the sun, he wants the shell, so he needs it to stop hatching.",
+     "instrument": "Kettledrums"
+    },
+    {
+     "name": "PREEN",
+     "side": "villain",
+     "class": "acrobat",
+     "slogan": "Instant Replay Star",
+     "silhouette": "Long legs, tiny waist, chin up, and a folding tail of mirror blades that opens into a full fan.",
+     "colors": "Dominant magenta #C92A88, support mirror silver, accent lemon. Largest area is dark.",
+     "build_and_materials": "Lacquered dance armour, polished mirror, porcelain. The face is a mask, swapped for a new one with every mood: smile, bigger smile, pity, outrage. Trailing part: the mirror tail, stiff when folded, a fan when open.",
+     "unique_mechanic": "Preen makes the past hit you. The last attack plays again as a mirror image, in the exact spot where it happened.",
+     "weakness": "The replay never changes, so if you watched the first one you know the second. Hit the image and Preen takes the damage.",
+     "neutral": "Instant Replay: the last attack happens again, right where it was.",
+     "side_special": "Catwalk: a gliding strut that slips behind you, or stops short if pressed again.",
+     "up": "Grand Entrance: a spinning leap with the fan wide open.",
+     "down": "No Photos: snaps the fan open. Hit it, and your blow comes straight back.",
+     "ultimate": "The Highlights: a bow. If it touches you, Preen's last eight hits of the match all play again at once, on you.",
+     "feel": "Very light (weight 78), quickest runner (run 2.40), falls fast, fights low, hard to master. Signature hit: a heel kick that lands twice, once from Preen and once from a second ago.",
+     "personality": "Gracious to the camera and to nobody else. Thanks the crowd for noticing. Stops mid-fight to be noticed again.",
+     "backstory": "The most watched face on nine worlds has never shown its face, and cannot allow anything in the sky to be brighter.",
+     "instrument": "Electric guitar, strutting"
+    },
+    {
+     "name": "GRIPE",
+     "side": "villain",
+     "class": "gadget",
+     "slogan": "Cranky Noise Eater",
+     "silhouette": "Waist-high, with a head shaped like a flying saucer: wide, flat, thick in the middle, a rim all the way round. Dressing gown, slippers, boiler on his back.",
+     "colors": "Dominant mint #86EBC0, support burgundy dressing gown, accent polished brass. Largest area is light.",
+     "build_and_materials": "The requested alien with jetpack and blaster. Smooth mint skin, sleepy half-shut brass-yellow eyes under the rim, a sleep mask pushed up on top, quilted velvet, dented copper. The jetpack is a hot-water boiler with a pull cord. The blaster is a brass ear trumpet on a pistol grip, called the Hush. Trailing part: the dressing-gown cord. Clear of Crypto: no tall grey dome, no red eyes, no dark suit, no zapping, probing, mind-lifting or invading. His species is the Dimmers, people of the gaps between worlds who like it dark. Crypto flies a saucer. Gripe's head is one, and people keep reporting him.",
+     "unique_mechanic": "He loads a gun with noise. Every hit that lands anywhere on stage adds a glowing ring to the horn. Three rings is a blast across the whole stage.",
+     "weakness": "Quiet starves him. If nobody lands a hit he has nothing, and the gun goes \"pip\". Patient players drive him mad, which he already was.",
+     "neutral": "Pipe Down!: fires every ring he has at once. The music ducks just before the big one, so your ears get a warning too.",
+     "side_special": "Off My Lawn: a jetpack lunge, rim first.",
+     "up": "Cold Start: pulls the cord. The boiler coughs. Then it goes, mostly upward.",
+     "down": "What Was That?: holds the horn to his ear and swallows one shot as a full ring.",
+     "ultimate": "Quiet, Please: everything stops. No music, no crowd, no effects, and the colour drains out for one full second. Then one thin white line crosses the stage. If it hits you, he says \"Thank you.\"",
+     "feel": "Light (weight 88, run 1.65), awkward, twitchy, sudden. Signature hit: the three-ring blast after the music drops out.",
+     "personality": "A hotel guest at three in the morning. He speaks in an offended whisper that keeps cracking into a shout, and he writes everyone's name down.",
+     "backstory": "Nine hundred years ago he bought the emptiest spot in space for the peace and quiet, then a sun hatched on it and nine worlds turned up with a brass band.",
+     "instrument": "Muted trumpet"
+    }
+   ],
+   "stages": [
+    "DAYBREAK DECK (bright, main stage). A round, brass-railed raft moored right in front of the cracking sun-egg. Two side platforms and one on top. Peach clouds, pale turquoise sky, a ring of little boats full of people with flags. The boats rock when somebody flies over them. Flat, fair, no surprises except the Sunspot.",
+    "WASHDAY (bright). A floating market street on the first sunny day in four hundred years, so everybody has hung out their washing. White sheets, striped awnings, wind. The awnings are platforms that sag and spring back. People lean out of windows and complain, then cheer.",
+    "PRIVATE PROPERTY (bright). Gripe's front lawn: a tiny round moon with a white picket fence, a saucer-shaped bungalow and nine worlds' worth of badly parked ships. The sprinklers hiss a warning, then push everyone gently sideways. If Gripe fights here, he gets booed at his own house.",
+    "THE LONG TOW (bright, late afternoon). The deck of Tully's tug at full pull, with a whole city on the end of the rope. Platforms are the wheelhouse roof and the rope itself, which dips when you stand on it. Buoys and cheering ferries slide past. The horn sounds before every turn and the deck tilts a little.",
+    "LAMP STREET (night). Lark's home world, still in the dark, watching by lamp-ship. Deep blue rooftops, black sky, one warm window. The Sunspot is sent here by mirror, the first real sunlight this street has ever had. Every KO lights more windows, and by the last one the whole hill is awake. It shows what the fight is for."
+   ],
+   "ui_and_ko": "HOSTS: Big Nell is a harbour foghorn the size of a house who never shouts more than two words: \"SUN'S UP!\" \"WISH!\" \"LAST LINE!\" Her keeper Pim, a tiny dry man in enormous earmuffs, explains at length what she meant (menus, tutorials, results). CROWD: the stands are the scoreboard. Every fighter has a flag with its own colour and pattern, and the crowd waves the flag of whoever is winning them over. The crowd never changes the rules. HUD: each fighter's flag is pinned along the bottom. The damage number floats above it, tied down by up to three strings, and those strings are your stocks. At 0% it sits heavy. As you lose weight it rises, strains and turns from navy to hot red. On a KO one string snaps and the number drops to 0 with a thud. The ultimate meter is a small lantern on the flag that lights when full. LOOK: hand-cut poster letters, cream paper, navy ink, one hot red, slightly misprinted edges, real cloth flags cracking across the screen between menus in under ten frames. No hexagons, neon, shiny round buttons or coins. THE KO IS CALLED A WISH: these people have no sun, so they wish on every shooting star, and when you are knocked out you are the shooting star. The hit freezes. You leave in a hard streak of your own colour along the true launch direction. One solid starburst with a dark core at the edge, and Nell shouts \"WISH!\" The crowd on that side lifts its lanterns and the light runs round the stands like a wave. A paper slip pins itself beside the winner's flag with one wish from one person: \"Real tomatoes.\" \"For Dad to see this.\" \"To find out what colour my door is.\" \"My hat back.\" The shell cracks one step wider and the stage gets one step brighter, so every match is a sunrise that ends at noon. The burst and wave take under a second and never stop play. It is not a Smash star KO: nobody shrinks into the background and twinkles. LAST KO: the sound drops out for a beat, the shell opens, it is noon, and results are up within three seconds. The winner holds the tow rope. The losers sit in the catch boat in a blanket with soup, each in their own way. MUSIC: one brass-band theme at 160 BPM, rearranged per fighter with their own instrument in the lead, adding players as the sky brightens.",
+   "build_first": "LARK on DAYBREAK DECK. She is the poster, so her look decides whether the client says yes. She is an extreme fighter who still uses every shared system: running, jumping, air attacks, a placed object, a trailing part and a big fall. She has a bare human face, the least proven part of our art method, and it is better to learn that now than on fighter six. The deck is flat and simple, and it holds everything that is ours: crowd, flags, Sunspot, wish and sunrise. Her sparring partner is a grey block with Barge's weight and size, because a light fast fighter and a 130-weight wall must already feel different in grey. Barge is the second real fighter. The test is one thirty-second clip: Lark hangs a lantern, kicks off it, catches the block in the Sunspot and knocks it out, the crowd wave runs, a wish appears, the sky gets lighter. If that makes someone smile without any explanation, we build the game. Full pitch file: /home/user/platform-fighter/docs/pitch/draft-festival.md"
+  },
+  {
+   "key": "working-heroes",
+   "names": [
+    {
+     "name": "SHOVE OFF",
+     "why": "Our pick. A sailor's word for leaving the dock, a cheeky 'go away', and exactly what you do to people in this game. It is also the start call, in place of 'Go!'. Two punchy syllables. One web search found no game with this exact title (near misses: Shove It!, Shove Nova). Not a trademark check."
+    },
+    {
+     "name": "MOONYARD",
+     "why": "The yard where moons are built. The double O can be drawn as two moons. No game found in a first search."
+    },
+    {
+     "name": "PITCH IN",
+     "why": "Means 'everybody help' and also 'throw'. Short, warm, easy to chant. No game found in a first search."
+    },
+    {
+     "name": "LOOSE MOON",
+     "why": "A moon that has slipped its rail: trouble with a grin, and a nod to the Moon Swing mechanic. No game found in a first search."
+    },
+    {
+     "name": "SUNUP",
+     "why": "When work starts. Five simple letters, hopeful and bright. No exact match found, though several games are called Sunrise. (Swing Shift was the first idea and is ruled out: a 2026 game on Switch and Steam already uses it.)"
+    }
+   ],
+   "world": "Morning is the youngest solar system on the map. The sun was lit a hundred years ago, half the planets still have wet paint, and space has not gone dark yet: it is the colour of sunrise and full of good air. Somebody has to keep it all turning. That is the Day Shift, who tow the moons, carry the post, raise the baby stars and wave the traffic through. Four old workmates have turned those same jobs into rackets. They are the Moonlighters. They tow what is not broken, readdress your parcels, charge you to cross open sky and sell sunlight by the minute. Every evening, at shift change, both crews want the same deck. House rule: whoever is still standing on it signs the work order.",
+   "fiction_for_ringouts_and_percent": "Nothing in Morning has settled yet, gravity included. So everyone wears a grip clip on their belt that holds them to the nearest deck. Every knock shakes it looser, and the percent is how loose it is. At 0% you are bolted down. At 120% a firm handshake sends you past the next moon. Nobody dies. Fly off the edge and the Catch, a cheerful little net boat, scoops you up, punches a hole in your time card and fires you back. Three holes and your shift is over.",
+   "signature_mechanic": "The Moon Swing. Two small working moons hang on a thin brass rail near the edges of every stage. If you are launched through a moon's ring, press jump and you whip around it and come flying back into the fight, or into whoever saw it coming. The twist that makes it ours: moons can be shoved. Any hit slides a moon along its rail, so you can push it away before you finish someone, or park it where you expect to be thrown. The escape route becomes something both players fight over. Starting rules: 10 frame window, 16 frame whip, three exits, no invincibility, once per airtime, the moon goes dark for 10 seconds after use, and really strong launches rip straight through. Walking, jumping and shots are never bent.",
+   "mechanic_risk": "Matches run longer, and a save can look like luck. Exits must be readable so the attacker can wait there. Build it in grey boxes with fixed moons first and add shoving second. If kills start to feel stolen, drop the shoving. If they still do, drop the moons and keep the plain edge. Our research found no platform fighter where a launched player slings around a moon, but that is not proof that nobody has done it.",
+   "fighters": [
+    {
+     "name": "Hitch",
+     "side": "hero",
+     "class": "bruiser",
+     "slogan": "Towline Heavyweight",
+     "silhouette": "A huge rope-wound tugboat fender worn around the shoulders like a ring: a doughnut on two boots.",
+     "colors": "Dominant tug red #dc2430, support cream canvas, accent brass. Largest area is dark (L* 48).",
+     "build_and_materials": "2.0 m tug captain in her mid-fifties. Broad shoulders, thick forearms, short legs, hands a third too big. Bare human face, cropped silver hair, gold tooth. Rubber and rope fender, chipped red enamel plates, cream canvas boiler suit, brass hook. Trailing part: the towline with its hook.",
+     "unique_mechanic": "Both Ends of the Rope. She clips a line between herself and you for three seconds. While it holds, hits hurt but nobody is launched: the launch piles up in the rope, which stretches, thins and starts to sing. When it snaps, all of it lets go at once.",
+     "weakness": "A rope has two ends. Everything you land on her goes in as well, and at the snap she flies too. Clipping on at high percent is a bet with her own neck.",
+     "neutral": "Clip On: throws the hook and ties her to the first fighter, moon or ledge it catches.",
+     "side_special": "Full Ahead: a shoulder charge behind the fender that shrugs off one light hit and drags whoever is on the line.",
+     "up": "Winch Up: hooks the air above and reels herself in. Strong, straight, short.",
+     "down": "Cut Loose: stamps on the rope and snaps it early, on her terms.",
+     "ultimate": "All Engines: the whole tug fleet throws her a line, she swings her catch once around the stage like a hammer thrower, and lets go.",
+     "feel": "Heavy (115), good ground speed, low jumps. Signature hit: Dock Swing, an open-handed haymaker that lands with a ship's bell and the longest freeze in the game. Easy to pick up. The poster hero.",
+     "personality": "Laughs with her whole body and calls every moon by its first name. Has never been early and has never left anyone behind.",
+     "backstory": "She towed eleven of Morning's fourteen moons into place, and then a bill arrived for the light that falls on them.",
+     "instrument": "Trombone"
+    },
+    {
+     "name": "Zip",
+     "side": "hero",
+     "class": "acrobat",
+     "slogan": "Airmail Acrobat",
+     "silhouette": "A white moustache wider than his shoulders, shaped like a pair of wings, on top of very long bare legs.",
+     "colors": "Dominant airmail blue #aecdfa, support paper white, accent cherry red. Largest area is light (L* 82).",
+     "build_and_materials": "1.85 m, 71 years old, all knees and elbows. Bare human face, postal cap, short jacket, shorts in every weather, long socks. Blue wool, leather satchel strapped tight to the hip, stiff moustache, brass badge. Trailing part: a stiff scarf with red and blue airmail stripes.",
+     "unique_mechanic": "Step Letters. Every hit he lands in the air leaves a letter hanging there for four seconds, and he alone can jump off it. Three at most. Good players build a staircase out of you.",
+     "weakness": "No hits, no stairs. Without letters he has the worst way back to the stage in the cast, and he weighs about as much as the post.",
+     "neutral": "First Class: flicks a letter in a long curve. It only hangs if it hits someone.",
+     "side_special": "Special Delivery: a satchel-first dash that goes through the target and out the back.",
+     "up": "Airmail: the moustache flaps hard and lifts him a short way. It is not magic. It is upkeep.",
+     "down": "Return to Sender: a two-boot dive that bounces him back up if it lands.",
+     "ultimate": "The Whole Round: the satchel bursts, a hundred letters hang across the sky, and he runs along them kicking the victim from door to door.",
+     "feel": "Lightest in the game (76), best air control, tiny freezes with one heavy finisher. Signature hit: Knee Trouble, a flying knee with a crack that is mostly his knee. Hard to master.",
+     "personality": "Complains about his joints while standing on the ceiling. Has never been late and will tell you so.",
+     "backstory": "Fifty-two years without losing a letter, until 40,112 of them went missing in one week.",
+     "instrument": "Post horn"
+    },
+    {
+     "name": "Queenie",
+     "side": "hero",
+     "class": "power",
+     "slogan": "Star Swarm Keeper",
+     "silhouette": "A domed hive helmet of stacked rings, twice the size of a head, on a small round body.",
+     "colors": "Dominant honey yellow #ffe24a, support cream quilting, accent ember coral glow. Largest area is light (L* 90).",
+     "build_and_materials": "1.45 m, pear-shaped, big gauntlets, tiny steps. No face visible: two bright eyes behind dark mesh do all the acting. Yellow enamel rings, quilted cream canvas, dark mesh, copper smoke can. Trailing part: a starched apron bow with two long ends.",
+     "unique_mechanic": "One Swarm. She keeps starlings, newborn stars the size of plums. The swarm is always in exactly one place: around her fists, on the floor, on a moon or on you. Where it sits, things burn. Everywhere else is safe.",
+     "weakness": "When the swarm is out she is a small lady with a tin can. Her own hits cannot KO, and calling the swarm home takes a full second.",
+     "neutral": "Off You Go: sends the swarm forward to settle on the first thing it touches. Press again and it comes home, hitting on the way.",
+     "side_special": "Smoke Break: a puff that herds the swarm sideways and snuffs out small shots.",
+     "up": "Hat Lift: the swarm grabs her helmet and carries her up, slow and high. With no swarm at home it is just a hop.",
+     "down": "Settle Down: the swarm spreads into a glowing rug that bursts when someone lands on it.",
+     "ultimate": "Swarming Season: she opens the hive, and a river of a thousand starlings makes one great loop over the stage, following her hand.",
+     "feel": "Light-middle (92), floaty, slow walk. Signature hit: a two-handed bonk with the smoke can, with the whole swarm behind it.",
+     "personality": "Uses the same soothing voice for stars, friends and people she is setting on fire. She once took the helmet off to eat. There was a smaller helmet.",
+     "backstory": "She raises Morning's stars until they are big enough to hang, and someone has been stealing them to make light bulbs.",
+     "instrument": "Fiddle"
+    },
+    {
+     "name": "Fusspot",
+     "side": "hero",
+     "class": "gadget",
+     "slogan": "Flying Teapot Gunner",
+     "silhouette": "A big head shaped like a fat crescent with both ends drooping: his entire head is a frown. For one second after a win it flips into a smile, and he hates that people see it.",
+     "colors": "Dominant persimmon orange #ee8a1e, support chipped white enamel, accent lime sash. Largest area is light (L* 67).",
+     "build_and_materials": "The requested alien. 1.15 m, a third of it head, barrel body, stubby legs, work boots two sizes too big, two half-shut eyes under the overhang. Species: a Pomp, from the planet Circumstance, whose people build everything like crockery, warships included. Smooth orange skin, white enamel armour like an old camping mug, copper urn jetpack with a glass level window and hand crank, teapot-shaped blaster whose spout is the barrel. Trailing part: the loose end of a sash that reads SORRY. Kept clear of Crypto: crescent head not a bald dome, orange not grey, white enamel not a dark suit, steam rings not electricity or disintegration rays, traffic warden not a 1950s invader, no mind lifting, no probes.",
+     "unique_mechanic": "One Pot. Jetpack and blaster drink from the same glass pot, and everybody can see the level. Every shot is a bit of flight he no longer has.",
+     "weakness": "Shoot it dry and he is a very small admiral, falling. Refilling means standing still and turning a crank.",
+     "neutral": "Harrumph: fires a solid ring of steam. Hold it for a fat, slow ring that costs half the pot. One big ring at a time.",
+     "side_special": "No Stopping: a jet-powered headbutt, brow first.",
+     "up": "Boil Over: free flight in any direction for as long as the pot lasts.",
+     "down": "Crank It: refills the pot. Stop on the whistle. One turn too many and it bursts, on him as well.",
+     "ultimate": "Released From Impound: his warship, a flying teacup on its own saucer, returns at last, pours one scalding flood over the stage and is promptly towed away again.",
+     "feel": "Light (88), slow feet, superb in the air while the pot lasts. Signature hit: a two-handed whack with a NO PARKING sign twice his height.",
+     "personality": "Grand Admiral of an invasion consisting of himself. A court order says he must apologise after every hit, and he does, through his teeth. Voice: tiny, plummy, breathless parade-ground pomp, never gravelly.",
+     "backstory": "He came to conquer Morning, parked in a loading zone and was towed by Hitch within four minutes. Now he works off the fine as a traffic warden, and the fine goes up daily.",
+     "instrument": "Bassoon"
+    },
+    {
+     "name": "Grudge",
+     "side": "villain",
+     "class": "bruiser",
+     "slogan": "Walking Scrapyard",
+     "silhouette": "A leaning tower of crushed cubes on her back. It grows during the match, so you can read her strength from across the room.",
+     "colors": "Dominant bottle green #0f4336, support bone, accent candy pink. Largest area is dark (L* 25), so she needs a strong pale rim light.",
+     "build_and_materials": "2.5 m, hunched, no neck, tiny legs, hands like the two plates of a press. A shell-dwelling alien with eyes on short stalks, neither human nor machine. Ridged green shell, bone plates, cubes of crushed painted metal. Trailing part: a chain with a repossessed child's tricycle on the end. It squeaks.",
+     "unique_mechanic": "Keep a Piece. When she claps you between her hands she squashes some of your gear into a cube and stacks it on her back. Three at most. Each one makes her heavier, stronger, slower and worse at jumping.",
+     "weakness": "Her treasure sinks her. With three cubes she hits hardest and can barely get back to the stage unless she throws one away.",
+     "neutral": "Returns Policy: hurls the top cube in a heavy arc. It stays on the floor as a block, two hits break it, and she can pick it up again.",
+     "side_special": "Repossession: a slow lunge with both hands wide open, then a clap. A grab, so shields do not help. Jump.",
+     "up": "Write-Off: stamps a cube under her feet and leaps off it. Without a cube it is a sad hop.",
+     "down": "Inventory: ducks under the pile and blocks everything from above and behind, but every blocked hit cracks a cube.",
+     "ultimate": "Final Demand: two giant press plates close on centre stage. Whoever is caught comes out as a cube with their own shocked face on it, and she punts it.",
+     "feel": "Heaviest in the game (120, up to 150 when loaded). Signature hit: the Clap, with a sound like a skip dropped from a roof. Easy to pick up.",
+     "personality": "Deeply sentimental. Remembers every birthday and every late payment. Cries when she has to throw a cube away, then aims.",
+     "backstory": "Her own shell was towed when she was nine, and she has been collecting other people's things ever since.",
+     "instrument": "Tuba"
+    },
+    {
+     "name": "Miss Direct",
+     "side": "villain",
+     "class": "acrobat",
+     "slogan": "Wrong-Way Trickster",
+     "silhouette": "One enormous pointing glove, half her height, on a long thin body. The finger points where you are going.",
+     "colors": "Dominant stamp-ink violet #5f36bd, support label cream, accent sealing-wax red. Largest area is dark (L* 35).",
+     "build_and_materials": "1.9 m, narrow, sharp shoulders, one huge right hand and one small left one. Human, eyes behind a red clerk's visor, lacquered hair in one stiff hook. Violet wool, moulded rubber glove, glossy visor, paper labels. Trailing part: a strip of sticky labels from the roll on her hip.",
+     "unique_mechanic": "Change of Address. She slaps an arrow label on you. The next launch, from anyone, sends you where the arrow points and not where the hit was aimed. One label at a time, six seconds, visible to all.",
+     "weakness": "The slap does no damage and has the shortest reach in the game. Shield it and the label sticks to her, and the next hit sends her that way.",
+     "neutral": "Relabel: the slap. Your stick sets the arrow.",
+     "side_special": "Lost in the Post: a low slide that passes behind you. Hold the button and it was only a feint.",
+     "up": "Letterbox: posts herself through a slot in the air and pops out of another one higher up.",
+     "down": "Not at This Address: a counter. You hit a paper cut-out, and you are the one wearing the label.",
+     "ultimate": "Postage Paid: she points at a spot and a house-sized rubber stamp comes down on it. Whoever is under it comes up flat, stamped and posted off the screen.",
+     "feel": "Light (82), fastest runner in the game, clumsy in the air. Signature hit: a flick of the giant index finger. Hard to master.",
+     "personality": "Never lies, only rephrases. Calls theft 'a sorting error' and it is always somebody else's.",
+     "backstory": "The quickest sorter in the Morning mail, until she noticed that nobody reads the label twice.",
+     "instrument": "Muted trumpet"
+    },
+    {
+     "name": "Surcharge",
+     "side": "villain",
+     "class": "power",
+     "slogan": "Daylight Robber",
+     "silhouette": "A fan of five bulbs on hooked brass arms, spread behind his head like a peacock's tail.",
+     "colors": "Dominant raspberry #d01f8c, support brass, accent white-gold bulbs. Largest area is dark (L* 47), with the brightest accent in the cast.",
+     "build_and_materials": "2.2 m, all chest and no waist, long arms, plug-pin fingers. His face is an old electricity meter behind glass: two dials for eyes, their needles are his eyebrows, and a spinning disc for a mouth. Raspberry enamel shaped like a tailcoat, brass, thick glass. Trailing part: his power cord, with the plug still on it.",
+     "unique_mechanic": "The Meter Is Running. Every special move you use lights one of his bulbs. His own specials spend them, and the more bulbs are lit, the bigger the result.",
+     "weakness": "He makes nothing himself. Fight him with plain punches and he stays dark, slow and feeble. Any strong hit smashes a bulb and pays its light into your ultimate.",
+     "neutral": "Standing Charge: one slow globe of light. One bulb makes a melon, five make a small sun.",
+     "side_special": "Peak Rate: cracks his cord like a whip and, if it lands, takes a bulb's worth of light off you.",
+     "up": "Mains Supply: throws the plug into a socket in the sky and reels himself up.",
+     "down": "Brownout: a short ring of dimmed light. Specials used inside it fizzle and pay him double.",
+     "ultimate": "Disconnection Notice: he pulls the big switch, the sun goes out, only his fan of bulbs is left, and then he gives the whole day back in one slam.",
+     "feel": "Middle weight (94), slow, tall, floaty. Signature hit: a backhand that rings like a dropped till. The main villain.",
+     "personality": "A born showman who invoices you for the introduction, the applause and the light you are seeing him by.",
+     "backstory": "He was installed to count the sunlight, and one day he started charging for it. His bulbs run on starlings stolen from Queenie.",
+     "instrument": "Theatre organ"
+    },
+    {
+     "name": "Tolliver",
+     "side": "villain",
+     "class": "gadget",
+     "slogan": "Long-Arm Tollkeeper",
+     "silhouette": "A striped barrier arm longer than he is tall, held crosswise by a thin sentry box on heron legs.",
+     "colors": "Dominant jade #30b985, support white, accent signal red stripes. Largest area is light (L* 67).",
+     "build_and_materials": "2.4 m with the roof, narrow box body, pointed roof, stilt legs, stubby arms. Two narrow eyes in a dark service hatch, with a shutter that snaps down when he is offended. Jade enamel panels, painted wood bar, brass hinge. Trailing part: a paper receipt that never stops printing.",
+     "unique_mechanic": "Toll Gate. He plants his bar and it becomes a gate. Jump over it and he knows where you will land, or push through and pay 6% damage. Shots do not get past at all.",
+     "weakness": "There is only one bar. While it is a gate he has nothing to swing and arms like a toddler. And rules are rules: he pays his own toll too.",
+     "neutral": "Exact Change: flicks a coin that bounces once off walls or the gate.",
+     "side_special": "Barrier Down: the bar drops like a level crossing. Slowest swing and longest reach in the game.",
+     "up": "Raise the Barrier: plants the bar and lets it fling him up, along with anyone standing on it.",
+     "down": "Stop, Pay, Go: plants the gate or calls it back. Three hits knock it over.",
+     "ultimate": "Rush Hour: twenty barriers slam down across the stage like dominoes, each at full price, and the last one flicks the victim into the sky.",
+     "feel": "Middle weight (100), long careful steps. Signature hit: the full-length swing, with a crossing bell half a beat before it lands.",
+     "personality": "Terribly polite. Says 'mind the gap' after knocking you into it. Charges himself and asks for the receipt.",
+     "backstory": "He guarded one bridge until it became free for everyone, so he took the gate with him and put it up in the open sky.",
+     "instrument": "Harpsichord"
+    }
+   ],
+   "stages": [
+    "Half Moon Yard (bright): a moon under construction, half finished and painted, half scaffolding, under a peach and mint sky. Little tugs bring in the missing pieces. Flat main deck, two platforms.",
+    "Comet Mail (bright): the deck of a post sled towed by a comet. White ice, pale blue sky, letters streaming past. Two mail sacks bob slowly as platforms.",
+    "Starling Meadow (bright): Queenie's farm on a planet so small that you can see it curve. Golden grass, rows of hives, baby stars peeking out when a fight gets loud. One wide hill, one high platform.",
+    "The Impound Lot (dusk): towers of confiscated ships under warm floodlights, with Fusspot's teacup warship clamped in the back. A crane carries one platform slowly from side to side.",
+    "The Meter Room (dark): Surcharge's control room right in front of the sun. Giant shutters open and close on a slow, visible clock and throw bars of hard light across dark bronze walls. Three small platforms."
+   ],
+   "ui_and_ko": "UI: enamel station signs and punched time cards. Cream card, ink blue, hand-painted signwriter capitals, one strong colour per mode, square-cut corners, plenty of empty space. No candy buttons, no gloss, no bouncing icons. Character select is a rack of eight time cards: pick one and it drops into the clock with a thunk while the foreman calls the name over the tannoy. In a match each player has a card with a big percent, three boxes to be punched, and a strip along the top called OVERTIME, which is the ultimate. Match start call: 'SHOVE OFF!' KO: the launch whistles upward like a kettle, two frames of silence, then KA-CHUNK. A brass punch the size of a house bites a clean round hole out of the edge of the picture and daylight pours through. The punched-out disc, with an ink drawing of the loser's shocked face, spins across the screen, and the confetti is little card dots in the winner's colours. The foreman calls 'CLOCKED OUT!' and the loser's card gets its hole. Under a second, and nobody has to stop playing. Last KO of the match: the world drops to a two-colour carbon copy, both fighters in solid ink, and a rubber stamp comes down on the result. Music: one theme at 150 BPM by the works brass band, with each fighter taking the solo on their own instrument.",
+   "build_first": "Hitch on Half Moon Yard. She is the poster hero and the most extreme body that still uses every shared system: freeze, weight, launch, ledge. Her big plain shapes (ring, boots, hands, rope) suit our sculpting method, and her face with short hair answers our biggest open art question, a human face, on day one. The rope either makes people laugh out loud in the first week or it does not, and we want to know before seven others are built around her. Half Moon Yard is bright, so it proves that effects survive a light sky, and it is the natural place to test the Moon Swing. Second fighter: Fusspot. He is the exact opposite (tiny, airborne, ranged) and the one the client asked for. Hitch towed his ship, so the first two fighters already have a story. Full pitch file: /home/user/platform-fighter/docs/pitch/draft-working-heroes.md"
+  },
+  {
+   "key": "wildcard",
+   "names": [
+    {
+     "name": "UNBOLTED",
+     "why": "Our pick. Three beats: un-BOL-ted. The parts came loose, they are free, and damage is a bolt turning out. The O in the logo is a round brass bolt that is also a sun. A quick web search found no game with this name."
+    },
+    {
+     "name": "HEADSTRONG",
+     "why": "Two beats. The giant's head is missing and every part of it is stubborn. Reads well as a heavy block logo. No Steam game of this exact name turned up, but there was a UK studio called Headstrong Games."
+    },
+    {
+     "name": "BIG SOMEBODY",
+     "why": "The giant's name in the story. It gives the best tagline: \"They all used to be Somebody.\" Funny and warm, but it sounds less like a fight. No match found."
+    },
+    {
+     "name": "BIGFOLK",
+     "why": "Two beats, all plain letters. It is what the small worlds call the giant's parts. Friendly, a little storybook. No match found."
+    },
+    {
+     "name": "PARTWAYS",
+     "why": "Two beats. The parts have gone separate ways, and so do you when you get launched. Clever, but close to an existing game called Partway."
+    }
+   ],
+   "world": "For nine thousand years a giant as big as a moon walked between the stars and kept the small worlds safe. Then its heart skipped one beat, and it came apart. The pieces woke up as people. The parts that did all the work, the boot, the shoulders and the heart, love being free, and they are heroes. The parts the giant never used want their turn: the jaw that never ate, the voice that never spoke, the funny bone that never laughed. They plan to bolt the giant back together and run it themselves. The head is missing. The crown says he is the head. He is only the hat. Also, somebody was renting the left ear, and he wants his deposit back.",
+   "fiction_for_ringouts_and_percent": "Everything that belonged to the giant, person or place, is held by the Grip, the old pull that kept the giant in one piece. Everyone who lived on the giant wears one round brass bolt, and the bolt holds them to the Grip. Every hit turns it a little further out. Damage percent is simply how loose you are. At 0% you are screwed down tight. At 120% one good kick carries you past the edge of the Grip, your bolt pops with a bright ping, and you are out. Nobody is hurt. A spare bolt screws you back in at the top of the screen. Everyone has three. You can see it on the model too: each fighter's bolt backs out in four steps, at 0, 50, 100 and 150%.",
+   "signature_mechanic": "GO BIG. Every fighter has one body part that remembers being giant. Hold any smash attack for 40 frames and that part swells to 2.5 times its size for one hit: a boot taller than a person, a jaw like a harbour crane, two elbows like roof beams. It lasts 5 frames, reaches far and KOs from about 60%. Two costs, both visible. While it swells, the big part is also a big target: hit it and its owner flies instead, 1.3 times as far. And afterwards the part shrinks to toy size for 6 seconds, with smash attacks at 70% damage. Big, then small. There is no extra button and no bar to read, because the body is the bar. Humph was never part of the giant, so his whole head swells instead. He just gets that angry. This replaces the Slingshot idea in our notes. Do not ship both. All numbers are first guesses.",
+   "mechanic_risk": "1) Waiting. If Go Big is too good, both players stand back and hold the button. Watch for it in the first grey-box test. First fix: a longer toy-size time. Last resort: one Go Big per stock. 2) Clutter with four players. Cap it at one big part on screen at a time, and the second player to try gets a normal smash. 3) Look-alike. Luffy in One Piece blows up his limbs and is small for a while afterwards. Ours is different because the whole cast does it, each with another part, and because the big part can be hit. Say this openly to the client. 4) Lines. A scaled-up part must be inked again so its outline keeps the normal width, or it will look like a zoomed picture.",
+   "fighters": [
+    {
+     "name": "Skip",
+     "side": "hero",
+     "class": "acrobat",
+     "slogan": "One Giant Leap",
+     "silhouette": "Signature shape: one enormous boot (she is the giant's left boot). A small, springy runner, all knees and elbows, with one normal shoe and one boot as big as her whole body. The mass sits low and to one side, so she reads even mid-spin.",
+     "colors": "Dominant sun yellow #FFC51F (boot and jacket), support cream, accent tomato red (the lace). Largest area: LIGHT.",
+     "build_and_materials": "16 units tall, about 5.5 heads, short and strong-legged. Scuffed yellow enamel boot with a rounded toe and a small rocket in the heel, cream canvas overalls, brass bolt at the ankle. Dark brown skin, short hair cut like a single flipped wave. The only bare human-looking face in the cast. Trailing part: one thick red bootlace with a brass tip.",
+     "unique_mechanic": "BOOT ON, BOOT OFF. She can kick her boot off and leave it on the stage. Boot on: heavy kicks. Boot off: the fastest fighter in the game with one extra jump. Everyone can see the boot, stand on it and kick it away.",
+     "weakness": "Without the boot she cannot finish anybody, and she is always one bad kick away from losing it.",
+     "neutral": "Kick Off: the boot flies off as a big slow shot. Press again to yank it back by the lace, hitting on the way home.",
+     "side_special": "Skipping Stone: rides the boot in three low skips along the ground, each harder than the last.",
+     "up": "Rocket Heel: a high arc from the heel rocket. With the boot off, she lassos it with the lace and zips to wherever it lies.",
+     "down": "Heel Drop: comes straight down heel first. Spikes in the air. With the boot off, she hops back in.",
+     "ultimate": "The Other Shoe: she whistles, and the giant's lost right boot, real size, drops out of the sky where she pointed.",
+     "feel": "Light (78), run 2.20 with the boot and 2.45 without, best air control. Signature hit: the Punt, a full leg swing that freezes with the toe buried in the target and then hangs for a beat.",
+     "personality": "Starts everything, finishes nothing, including sentences. Already halfway there while the others look for the map.",
+     "backstory": "The giant always led with its left foot, so when it fell apart, she simply kept walking.",
+     "instrument": "Electric guitar"
+    },
+    {
+     "name": "Lug",
+     "side": "hero",
+     "class": "bruiser",
+     "slogan": "Carries Everybody",
+     "silhouette": "Signature shape: a capital T (he is the giant's shoulders). A flat-topped yoke of shoulders as wide as he is tall, with a small round head tucked low between them and tidy little legs below. Stacked slabs make the T taller.",
+     "colors": "Dominant deep blue #22409C, support cream canvas, accent warm lamp amber (his eyes). Largest area: DARK, with a strong pale rim light.",
+     "build_and_materials": "23 units tall, 4.5 heads, all chest and shoulders. Chipped blue enamel yoke, canvas-wrapped forearms, big square hands, brass bolt in the middle of the yoke. No bare face: a round enamel head with two lamp eyes under a heavy brow that does all the acting. Trailing part: one loose cargo strap with a buckle.",
+     "unique_mechanic": "LOAD. Every hit he shoulders turns into a slab on his back, up to three. Each slab makes him heavier and his next throw stronger. He spends them all at once.",
+     "weakness": "Each slab takes 12% off his jump. Fully loaded he hits like a landslide and drops off the edge like one.",
+     "neutral": "Heave Ho: throws the whole stack in one go. One slab is a nudge, three are a wall.",
+     "side_special": "Coming Through: a shoulder charge that scoops up everyone in the way and carries them along.",
+     "up": "Upsy-Daisy: jumps with both arms up and hoists whoever is above him.",
+     "down": "I've Got It: braces. The next hit does not move him and becomes a slab.",
+     "ultimate": "Weight of the World: a shoulder rush. If it lands, he picks up a small moon, sets it down on them, and says sorry.",
+     "feel": "Heavy (112, plus 8 per slab), run 1.90 empty and 1.60 full. Signature hit: the Shrug. His up smash is just a shrug, and it throws people into orbit.",
+     "personality": "Says \"no trouble at all\" about things that are a great deal of trouble. Cannot walk past a heavy bag.",
+     "backstory": "He held up the sky for nine thousand years, and still wakes at five to check that it is up.",
+     "instrument": "Tuba"
+    },
+    {
+     "name": "Ticker",
+     "side": "hero",
+     "class": "power",
+     "slogan": "Wait For It",
+     "silhouette": "Signature shape: a circle (she is the giant's heart). Her chest is a huge round stove with rib bars and a small sun burning inside, carried on slim legs and big boots. A stove door on the front opens for her specials.",
+     "colors": "Dominant burnt orange #E2571B, support dark iron brown, accent white-hot (the sun in her chest, the only thing on her that glows). Largest area: MID to dark orange around a bright centre.",
+     "build_and_materials": "18 units tall, 5 heads, round and grandmotherly on dancer's legs. Orange enamel ribs, dark iron door and boots, thick oven mitts, brass bolt on the door hinge. A round copper face with laugh lines, clearly metal, not skin. Trailing part: one heavy plait of braided cable with a winding key at the end.",
+     "unique_mechanic": "THE BEAT. Her heart beats once per bar of the music, about every 1.6 seconds. A special released on the beat is twice the size and hits like a smash. Off the beat it is a puff.",
+     "weakness": "The beat is public. Everybody hears it and sees her chest brighten, so a calm opponent shields on the beat and hits her in between.",
+     "neutral": "Heart Throb: a round shock wave that pushes everything away from her.",
+     "side_special": "Heart to Heart: lobs a slow ember that bursts on the next beat, wherever it is by then.",
+     "up": "Light Hearted: her chest fills with hot air and she floats up. On the beat she kicks up once more.",
+     "down": "Heartburn: opens the stove door and leaves a patch of hot floor that lasts until the next beat.",
+     "ultimate": "With All My Heart: three soft beats, then one as wide as the stage. Everyone knows exactly when. Guard it or go.",
+     "feel": "Medium (96), run 1.65, falls slowly. Signature hit: a double-mitt clap on the beat, and the whole picture bounces once in time with the music.",
+     "personality": "Hugs first, hits second, cries at weddings, funerals and good weather. Never late.",
+     "backstory": "She stopped for one second, once, and that was the end of the giant. She has not missed a beat since.",
+     "instrument": "Kettledrums, tuned so they carry the melody"
+    },
+    {
+     "name": "Humph",
+     "side": "hero",
+     "class": "gadget",
+     "slogan": "Wants His Deposit",
+     "silhouette": "Signature shape: a head like a sofa cushion, three times wider than his shoulders, with a two-horned walrus moustache sticking out past both sides. Two boiler tanks behind, huge slippers below. The shortest fighter by far. He is the tenant of the giant's left ear, not a part of it.",
+     "colors": "Dominant pistachio green #93CC8E (housecoat and slippers), support copper (boiler) with apricot skin, accent cherry red (tap handles). Largest area: LIGHT.",
+     "build_and_materials": "14 units tall, 2 heads. An alien of our own: a Cranny, a species that only lives in the corners of bigger creatures. Apricot skin, one eyebrow right across, three small eyes in a row, no antennae. Stiff quilted housecoat, copper tanks, chrome tap. His brass bolt came off his old curtain rail. Trailing part: the rubber hose from boiler to tap.",
+     "unique_mechanic": "ONE TANK. His jetpack is the hot-water boiler from his flat and his blaster is the kitchen tap. Both drink from the same tank, so he can fly or he can shoot, never both for long. When it runs low he whistles like a kettle.",
+     "weakness": "Empty tank, no flight, no gun, no way home. It only refills with both slippers on the floor, and the whole room can hear it.",
+     "neutral": "Hot Tap: chrome ray blaster made from a kitchen tap. Fires fat ring-shaped bolts as long as the water lasts.",
+     "side_special": "Door Slam: unfolds his own front door and slams it. It shoves people back and returns their shots.",
+     "up": "Boiler Up: steers the jetpack in any direction until the tank is dry.",
+     "down": "Unwelcome Mat: leaves a doormat that whips away under the next pair of feet and flips them up.",
+     "ultimate": "Moving Day: a saucer-shaped removal van glides over and drops everything he owns, one by one. The piano comes last, where he aims it.",
+     "feel": "Light (90), run 1.55, clumsy on foot and lovely in the air. Signature hit: the rolled-up newspaper, a tiny swat with far too much freeze.",
+     "personality": "Hard of hearing and very formal. Dictates complaint letters in the middle of a fight. The voice is a fussy caretaker who shouts because he thinks you are whispering.",
+     "backstory": "He rented the giant's left ear for nine hundred years, a quiet street with a view, until the building fell down and Overhead kept his deposit.",
+     "instrument": "Wheezy home organ"
+    },
+    {
+     "name": "Overhead",
+     "side": "villain",
+     "class": "gadget",
+     "slogan": "Rent Is Due",
+     "silhouette": "Main villain. Signature shape: a five-point crown pulled down to the shoulders, so he is a crown with a body hanging off it. Two narrow eyes look out of slots in the band. Tall, stiff and narrow below. Each point he plants leaves a gap like a missing tooth.",
+     "colors": "Dominant royal crimson #A3122E, support ivory, accent gold (the points). Largest area: DARK, with gold on top to catch the light.",
+     "build_and_materials": "22 units tall with the crown, 5 heads, thin and upright like a coat stand. Flawless crimson lacquer, gold points as long as spears, ivory gloves, brass bolt where the big jewel should be. No face, only eyes in slots, and they do plenty. Trailing part: a chin strap, which he keeps trying to hide, because only a hat has one.",
+     "unique_mechanic": "PROPERTY. The points of his crown are his spears. Plant two and the floor between them becomes his land, edged in gold. Anyone standing on it pays rent: their ultimate meter drips into his. A single hit knocks a point out.",
+     "weakness": "Every point in the ground is missing from his crown. With two planted, his own attacks lose about 40% of their reach. Rich in land, short in arm.",
+     "neutral": "Eviction Notice: throws a point like a spear. It stays where it sticks. Two at most.",
+     "side_special": "Right of Way: a long straight lunge with a point, twice as far over his own land.",
+     "up": "Rising Costs: spins upward with the points out like a fairground ride.",
+     "down": "Final Demand: calls the planted points home through anyone standing in between.",
+     "ultimate": "Repossession: five giant points fence off a plot, and the plot takes off like a rocket with everyone still on it.",
+     "feel": "Solid (104), run 1.55, always walks as if there were a carpet. Signature hit: a single downward tap with a spear that lands like a court stamp.",
+     "personality": "Calls himself the Head. Goes very quiet when somebody says hat. Sends invoices.",
+     "backstory": "He sat on top of the giant for nine thousand years and mistook it for being in charge.",
+     "instrument": "Harpsichord"
+    },
+    {
+     "name": "Gnash",
+     "side": "villain",
+     "class": "bruiser",
+     "slogan": "Eats The Floor",
+     "silhouette": "Signature shape: an open digger bucket (he is the giant's jaw). His whole front is one gigantic lower jaw with five square teeth, carried like a belly, with two small eyes peering over the top row. Wider than he is tall.",
+     "colors": "Dominant bone white #F1E8D3, support slate black, accent cherry red check (the napkin). Largest area: LIGHT. He is the brightest fighter in the game, on purpose.",
+     "build_and_materials": "19 units tall and 21 wide, 2.5 heads, low and front-heavy, thick arms, short legs. Spotless ivory enamel jaw that has never been used, black rubber gums, steel hinge arms, a brass bolt the size of a plate on the hinge. Trailing part: a stiff checked napkin tied at the neck.",
+     "unique_mechanic": "STAGE BITES. He bites pieces out of the edge of the stage. A bite takes 14 units of floor, ledge and all, and it stays gone for 8 seconds, leaving a cartoon bite mark. One bite per side at a time.",
+     "weakness": "He has to chew. For 3 seconds after a bite his mouth is full: no bites and no grabs. And with the worst recovery in the game, he is often the first to miss the floor he ate.",
+     "neutral": "Spit Take: spits rubble. If he has just eaten floor, it is a boulder, and his mouth is free again.",
+     "side_special": "Overbite: a lunging chomp that shakes the victim and throws them.",
+     "up": "Lockjaw: a short hop up with the jaw open. It clamps on to any ledge in reach.",
+     "down": "Bite To Eat: bites the floor in front of him. Near an edge, the floor is gone.",
+     "ultimate": "All You Can Eat: he dives under, comes up with the jaw at its old giant size, and bites off the half of the stage he picked. Diners are spat at the horizon.",
+     "feel": "Super heavy (130), run 1.60 with a fast first lunge. Signature hit: a slow, slow opening, and then CLACK, the longest freeze in the game.",
+     "personality": "A food critic with lovely manners. \"Limestone. A little dry. The chef should be ashamed.\"",
+     "backstory": "In nine thousand years the giant never once opened its mouth to eat, and he has a list.",
+     "instrument": "Baritone saxophone"
+    },
+    {
+     "name": "Twinge",
+     "side": "villain",
+     "class": "acrobat",
+     "slogan": "It Hurts Later",
+     "silhouette": "Signature shape: a W (he is the giant's funny bone). A body that folds like a carpenter's ruler, with two sharp elbows sticking up higher than his head like shark fins. Long forearms, tiny waist, pointed toes.",
+     "colors": "Dominant hot pink #FF7DBE, support ink navy, accent acid lime (the pins). Largest area: LIGHT to mid.",
+     "build_and_materials": "20 units tall when he unfolds, 14 when he stalks, 6.5 heads, thin and jointed. Showroom-new pink enamel, black rubber joints, a brass bolt through each elbow. Face: a smooth half-mask with a painted grin and real, tired eyes. Trailing part: one long nerve cable from the back of his head with a spark plug on the end.",
+     "unique_mechanic": "LATE PAIN. His hits do damage at once but hardly push. Each one leaves a lime pin in you, up to three, for 4 seconds. When he snaps his fingers, all the pushes he saved up arrive together.",
+     "weakness": "If anyone hits him before the snap, every pin falls out and the work is wasted. He has to stay close, stay clean, and stop to snap.",
+     "neutral": "Pins and Needles: flicks a short fan of needles that leaves one pin.",
+     "side_special": "Elbow Room: folds flat, slides right through you and comes out behind, elbow first.",
+     "up": "Wrong Way Up: folds up like a ruler and springs straight into the air.",
+     "down": "Get It?: the snap. A clear, cocky pose, and all pins go off.",
+     "ultimate": "The Punchline: taps everyone in his path once, strolls off, takes a bow. Then all of it arrives.",
+     "feel": "Light (80), run 2.40, falls fast, lives on the ground. Signature hit: the snap itself. Total silence for a moment, then three hits in one.",
+     "personality": "Tells very long jokes and laughs before the end. Do not call him the elbow.",
+     "backstory": "He was the funny bone of a giant that never laughed, and he took it personally.",
+     "instrument": "Xylophone"
+    },
+    {
+     "name": "Blare",
+     "side": "villain",
+     "class": "power",
+     "slogan": "The Last Word",
+     "silhouette": "Signature shape: an hourglass of two horns (she is the giant's voice). A giant flared horn stands around her head like a stage collar, wider than her shoulders, and a stiff bell-shaped skirt mirrors it below. A tiny waist joins them.",
+     "colors": "Dominant deep teal #1C6E69, support mirror-bright brass (inside the horn), accent vermilion (mouth and banner). Largest area: DARK, with the bright brass disc framing her face.",
+     "build_and_materials": "21 units tall, 6 heads, upright and grand. Glossy teal enamel outside, polished brass inside, long ivory gloves, brass bolt at the throat. Face: a still white mask on which only the big red mouth moves. Trailing part: one stiff herald's banner hanging from the rim of the horn.",
+     "unique_mechanic": "ECHO. Every shout crosses the stage, bounces off the edge of the screen and comes back about 1.2 seconds later, from behind you, at 60% strength. She aims one shot and fights with two.",
+     "weakness": "She has only one voice. Until the echo comes home she cannot shout again, and her hands are for waving, not fighting.",
+     "neutral": "Attention Please: a big, slow ring of sound that goes out and comes back.",
+     "side_special": "Talk Over: a short blast that swallows other people's shots and pushes them back a step.",
+     "up": "High Note: rides one rising note upward and holds it at the top.",
+     "down": "Hush: a finger to the lips. The echo stops dead and hangs in the air as a wall for 2 seconds.",
+     "ultimate": "And Another Thing: four shouts from four sides, one after the other. There is always one gap, and it moves.",
+     "feel": "Light (90), run 1.50, floaty, keeps her distance. Signature hit: a point-blank up smash straight out of the horn that bends the victim's whole outline.",
+     "personality": "She is also the announcer of the game, and she is not neutral. Corrects your grammar while you fall.",
+     "backstory": "The giant did not say one word in nine thousand years, so she has a backlog.",
+     "instrument": "Trumpet"
+    }
+   ],
+   "stages": [
+    "The Open Palm (BRIGHT, first stage): the giant's empty gauntlet floats face up over a sunlit blue planet, with a little harbour town built on the fingers. A flat main floor and two side platforms, no hazards. The background is high-key peach and pale blue. It is grown over and lived in, never a clean white glove, so nobody thinks of Master Hand.",
+    "Left Ear Lane (BRIGHT): Humph's old street, a cream spiral of front doors, washing lines and flower boxes winding into the giant's ear. Shutters fly open and become small platforms. His own door has a notice nailed to it.",
+    "The Milky Teeth (BRIGHT): the giant's lost baby teeth, white and house-sized, drifting in pale gold sky. Three tooth platforms, one of which wobbles for a second before it tips. Gnash's bite marks look wonderful here.",
+    "The Belt (BRIGHT, moving): the asteroid belt turns out to be an actual belt. A noon ride on the buckle, with cargo trains running along the leather and the stage sliding slowly from one belt hole to the next.",
+    "Crown Property (DUSK, deep background): Overhead's private moons at sunset, every rock with a gold fence and a price tag. A tall stage with a low ceiling. When the bell rings, one side platform is sold and flies away, clearly announced."
+   ],
+   "ui_and_ko": "UI: an exploded drawing, the kind that shows how a machine fits together, but painted in flat enamel colours with real light on it. The choose-a-fighter screen is the giant itself, standing the full height of the screen with its eight pieces pulled slightly apart. Move to a piece, the camera flies in, and it opens to show who lives there. Humph waves from the left ear. The head is an empty outline with a question mark. Panels are cut along straight part lines, slide apart in 8 frames and lock with a click. Big plain capitals, lots of empty space, no candy buttons, no glow. In a fight each player has a face, a large damage number and a round brass bolt beside it that visibly turns out as the number climbs. Stocks are three spare bolts. Blare announces, and she takes sides. KO: the fighter crosses the edge, two frames of silence, one clear PING as the bolt pops, then the loudest boom in the game. The winner's own shape is stamped across the sky in their colour: a boot print, a bite mark, a crown, a moustache. The loose bolt drops back in, rolls and falls over by the damage number. The match-winning hit: the picture itself comes apart. Sky, stage and fighters separate along clean cuts like a model being taken to bits, with sunlight pouring through the gaps, hold for 40 frames, then snap together. That is our own image, not Smash's red flash.",
+   "build_first": "Skip on The Open Palm. She is the poster hero and the whole idea in one picture: a small person with one giant boot. She is also the most extreme fighter that still uses every shared system. She needs two weights, an object that lives on the stage, a lace for follow-through and a Go Big that only scales one part, so if she works, the other seven are easier. The boot tests our hits and the bare face tests our hardest drawing problem early. The Open Palm is flat, fair and sunlit, which proves that ink, rim light and hit marks hold up on a bright background. Build Humph second, because he is the client's own request and the most likely to be compared with something else, so his look should be approved early. Then Gnash, because biting the floor changes the stage code and we want that surprise sooner, not later. The full pitch, with the four rejected ideas, look-alike check, colour-blind check and client questions, is in /home/user/platform-fighter/docs/pitch/draft-wildcard.md."
+  }
+ ],
+ "verdicts": [
+  {
+   "judge": "player",
+   "ranking": [
+    {
+     "key": "wildcard",
+     "score_out_of_100": 84,
+     "why": "Best full package. I can tell all eight apart from one body part, and Go Big is the only mechanic of the four that a first-timer enjoys within ten seconds: hold the button, get a boot taller than a person. It also ends stocks sooner instead of prolonging them. Gnash and Skip are instant picks, and Ticker and Humph are close behind. Problems: (1) Three fighters share one trick, a thing that flies out, comes back and hits on the way home: Skip's boot, Blare's echo, Overhead's spears. (2) Lug gets stronger by being hit, which breaks brief rule 5 (never raise a losing player's attack). (3) Overhead's rent drains the ultimate meter, which nobody will notice while fighting. (4) Skip already has a giant boot, so what does Go Big do for her when the boot is off? The pitch does not say."
+    },
+    {
+     "key": "working-heroes",
+     "score_out_of_100": 80,
+     "why": "Best individual fighters, wrong signature mechanic. Hitch's rope, Miss Direct's arrow, Grudge's cubes and Fusspot's one pot are four of the best kits in all 32: visible, funny and full of choices. But the bottom of the cast is bad. Surcharge punishes you for pressing the special button, which is the fun button. Tolliver plants a gate and waits. Moon Swing makes matches longer, and shoving the moons adds a second minigame in the corner of the screen. If the giant world is rejected, take this world, drop the moons and replace those two villains."
+    },
+    {
+     "key": "festival",
+     "score_out_of_100": 68,
+     "why": "Lark and Preen are excellent and I would pick both today. The KO called a Wish is the best KO idea here. The Sunspot at least ends stocks sooner: in my quick run of the brief's formula a side smash from the centre KOs at 81% instead of 102%. The reward is far too small, though. Double meter on a 16% smash is 4 extra points out of 100, and the price is dying about 20% earlier, so good players will simply leave the light. The lower half is weak: Penny needs three steps before she can KO, Gripe's weakness is fake, Hoard fights a shadow you cannot see from the side, and Tully mostly makes stocks last longer."
+    },
+    {
+     "key": "light-sea",
+     "score_out_of_100": 61,
+     "why": "The loveliest world to look at and the least fun roster to play. Ebb, Squat and Bob are good. Come About does not do what the pitch promises. In my quick run of the brief's launch formula, a launch that would really KO you spends about 2 to 5 frames inside a lamp ring, often within 10 frames of leaving the freeze, so you cannot react. Launches you would have survived anyway spend about 15 frames in it. So it rarely saves you from a KO, and mostly gives a free trip home to people who were not dying, which removes edge fights and adds minutes. Wick makes both players wait up to four seconds. Pomp grows stronger by being hit and by missing. Jib's speed can be farmed by wiggling the stick in the air."
+    }
+   ],
+   "best_fighters": [
+    {
+     "pitch": "working-heroes",
+     "name": "Hitch",
+     "why": "The best mechanic on any fighter here. Both of us are tied, neither gets launched, everything piles up in the rope, then it all lets go. Do I keep swinging, or cut it early while I am ahead? The weakness is real because she flies too. A beginner laughs on the first snap. Hero bruiser.",
+     "fix": "As written she has an infinite. In the brief's own table a forward tilt lasts 28 frames and stuns for about 34 to 39 at 50 to 100%. With no launch it repeats until the rope snaps, about 50% damage. Cap stun at 14 frames while tied. At the snap, each fighter flies with their strongest stored hit, plus 10% per extra hit, with a ceiling of 50%."
+    },
+    {
+     "pitch": "wildcard",
+     "name": "Gnash",
+     "why": "'He eats the floor' sells the character in four words, and the bite mark sells him in one picture. Real choices: which edge, when, and do I spit the boulder now or keep my mouth full? His weakness bites back because he often misses the floor he ate. Best heavy for a casual night. Villain bruiser.",
+     "fix": "Do not delete the ledge, move it. A bitten edge must leave a new ledge 14 units further in, or every fighter with a short recovery dies for free. Do not let him bite while someone is hanging there. The mouth stays full for 3 seconds even if the bite hits nobody."
+    },
+    {
+     "pitch": "working-heroes",
+     "name": "Miss Direct",
+     "why": "The best mind game in the set. Your arrow points right, so you run to the left edge to give yourself room, and she knows that. Shield the slap and the label sticks to her. In four-player matches everybody can use the arrow, which is chaos of the good kind. She is also the clearest shape: one giant pointing finger. Villain acrobat.",
+     "fix": "Forbid arrows that point down, or any light hit off stage becomes an instant KO at 40%. Allow sideways, diagonal up and up only. Draw the arrow large on the victim and show it again during the hit freeze. Shorten the label from six seconds to four."
+    },
+    {
+     "pitch": "wildcard",
+     "name": "Skip",
+     "why": "The right poster hero. Boot on: slow and deadly. Boot off: the fastest fighter here, but unable to finish anyone. The choice is visible from across the room and the boot on the floor is something both players fight over. Kicking a giant boot at a friend works in the first minute. Hero acrobat.",
+     "fix": "The returning boot should not hit. She goes to the boot, it does not come to her. That keeps her apart from Blare and Overhead. Boot off means no Go Big at all, which makes the weakness clear. If the boot goes over the edge she gets it back after 5 seconds."
+    },
+    {
+     "pitch": "working-heroes",
+     "name": "Fusspot",
+     "why": "The best kit of the four aliens. Flying and shooting drink from one glass pot, so every shot costs him his way home. The crank is a small gamble under pressure: stop on the whistle, or it bursts on you. The forced apology after each hit is a great joke. Hero gadget.",
+     "fix": "Give a poor refill of about a third of a pot on landing, so a beginner is never helpless. The crank fills the rest. The big ring needs a clear wind-up of about 25 frames. Do not use him next to Humph, they are the same fighter."
+    },
+    {
+     "pitch": "festival",
+     "name": "Preen",
+     "why": "Press the button and your last attack happens again, right where it was. A beginner gets it at once. An expert misses on purpose, then lures you back to that spot. The defender has a real answer: hit the image and Preen takes the damage. Hits twice, looks vain, I am in. Villain acrobat.",
+     "fix": "The image needs a fixed, visible delay of about 25 frames and a thin outline before it hits. A replay does 60% damage and cannot copy another replay or the ultimate. One image at a time."
+    },
+    {
+     "pitch": "festival",
+     "name": "Lark",
+     "why": "Press special, a lantern hangs in the air, jump off it. Any child can enjoy that in one minute. The choice stays interesting for years: do I keep a lantern as my way home or spend it on the attack? Any hit puts it out, so the weakness is real. Hero acrobat.",
+     "fix": "Lanterns last 8 seconds and only refill on the ground, or she stalls in the air forever. Choose either Lark or Zip, never both. Zip has the funnier personality, but he needs hits before he can play, so he is miserable for beginners."
+    },
+    {
+     "pitch": "wildcard",
+     "name": "Ticker",
+     "why": "Everyone knows when the big hit comes, nobody knows which one. On the beat it could be a grab, a shock wave or nothing. Every 1.6 seconds is often enough to keep both players busy, unlike Wick's four. Pressing on the beat of the music feels good right away. Hero power user.",
+     "fix": "Count the beat in game frames, not from the audio, and keep the same length on every stage. Allow 5 frames either side of the beat. Off-beat specials need a small use such as a push, or she does nothing 90% of the time. Her chest must show the beat clearly with the sound off."
+    },
+    {
+     "pitch": "wildcard",
+     "name": "Humph",
+     "why": "The best alien as a character. He rented the giant's left ear, the building fell down, and he wants his deposit back. He whistles like a kettle when the tank is empty and swats you with a newspaper. I would pick him for the walk alone. Hero gadget.",
+     "fix": "His tank refills by itself on the floor, so there is no choice in it. Take Fusspot's crank: turn the tap to refill, stop on the whistle, overfill and it sprays him off his feet. Then he is the better version of both."
+    },
+    {
+     "pitch": "working-heroes",
+     "name": "Grudge",
+     "why": "The best stacking heavy. She has to earn each cube with a slow, readable clap, and each cube makes her stronger and worse at getting home. Throw it, keep it or jump off it: three good choices for one object. The squeaking tricycle on a chain is the best prop in all four pitches. Villain bruiser.",
+     "fix": "Cap her at weight 135, not 150. At 150 a side smash that KOs an average fighter at about 102% needs about 131%, and that is only longer. The clap needs about 20 frames of open hands so that jumping is a fair answer. Never pair her with Lug's slabs, it is the same idea."
+    },
+    {
+     "pitch": "wildcard",
+     "name": "Blare",
+     "why": "A ranged fighter I would not hate to face: one shot, and she cannot shoot again until it is home. Her choice is where to stand so that the echo hits your back. Freezing the echo into a wall is a good second trick. The game's announcer being a biased player is excellent. Villain power user.",
+     "fix": "The echo must return from a point you can see. Bounce it off a visible ring just outside the stage, not off the edge of the screen, because the camera moves. Show a mark there half a second before it comes back. Give her one honest close-range move."
+    },
+    {
+     "pitch": "wildcard",
+     "name": "Overhead",
+     "why": "The best villain joke of the four: he thinks he is the head and he is only the hat. The trade is real too, since each spear in the ground shortens his own reach. As written he is the least fun kit on this list, but it is an easy repair and the gadget villains elsewhere are worse. Villain gadget user.",
+     "fix": "Delete the meter drain. New rule: while he stands between his two spears, his hits launch 15% farther. Now both players care about that floor, and you see it at the next KO. One hit removes a spear, and the land lasts 8 seconds at most so he cannot camp."
+    }
+   ],
+   "reject": [
+    "Come About and Moon Swing (light-sea, working-heroes): the same mechanic twice, and it mostly makes matches longer. In my quick run of the brief's launch formula, real KO launches cross the ring in about 2 to 5 frames on average, too fast to react to. Launches you would survive anyway stay in it for about 15 frames. It rewards people who were not in danger and removes edge fights.",
+    "Surcharge (working-heroes): every special you use makes him stronger, so the right way to fight him is to stop using the fun button. A beginner feeds him, dies and never learns why.",
+    "Gripe (festival): the weakness is fake. 'If nobody lands a hit he has nothing', but the brief expects 12 to 16 clean hits per stock. Three hits load a blast across the whole stage, so he fires it all match. With four players it never stops.",
+    "Pomp's kit (light-sea): being hit and missing shots both make him stronger. That rewards playing badly and breaks brief rule 5. Keep his voice and the dinner-plate flagship as jokes.",
+    "Hoard (festival): shadows on the floor are a thin line in a side-on camera, so nobody will see what is being hit. 'The closer you stand, the longer your shadow' is also the wrong way round for a lamp on a post.",
+    "Wick (light-sea): same idea as Ticker, a public clock, but with four seconds of waiting. Both players stand still and hop once.",
+    "Toll and Tolliver (light-sea, working-heroes): the same fighter twice, a tollkeeper with a barrier arm who makes a wall and waits. Slow to play and worse to face. Save the 'Rush Hour' ultimate joke for somebody else.",
+    "Penny (festival): place a box, land a stamp, land a smash, and only then a KO. Two hits break the box. Too many steps, and the KO comes out of a place nobody is watching. Miss Direct does the same thing better with one slap.",
+    "Barge (festival): a crab in a stolen lighthouse, again. Squat does more with it because the house stays on the stage. Barge's open and shut claw is a rule to remember, not a choice I enjoy.",
+    "Tully (festival): another tug captain with a rope. Hers snaps her back to safety, so it is a longer stock. Hitch's rope ends stocks.",
+    "Lug's slabs as written (wildcard): he gets stronger by being hit, and Grudge does the same stacking with a real risk. Keep his body and give him Hitch's rope.",
+    "Twinge, if the rope is in the cast (wildcard): saving up pushes and releasing them together is the rope again. He would be a fine pick on his own.",
+    "Jib as poster hero (light-sea): the unique power is changing direction in the air. Beginners will not notice it, and experts will wiggle the stick to charge it. It would need at least 25 units of travel between turns.",
+    "Go Big's 'one on screen, the second player gets a normal smash' rule (wildcard): never swallow a player's input. If two giant parts meet, let them clash and bounce both fighters back."
+   ],
+   "best_names": [
+    {
+     "name": "SHOVE OFF",
+     "note": "The name I would shout at a friend. It is rude, short and exactly what you do in the game. I ran one more quick web search and found no game with this title. Not a trademark check. It also works as the match start call whatever the game is called."
+    },
+    {
+     "name": "UNBOLTED",
+     "note": "Best fit for the giant world, because the damage number is a bolt turning out and the O in the logo draws itself. A little less funny than SHOVE OFF. One more quick search found no exact match, only a separate game listed as 'Bolted'. Not a trademark check."
+    },
+    {
+     "name": "LAST ABOARD",
+     "note": "Says the win rule in two words and gives the announcer a clean final call. Only makes sense with ships."
+    },
+    {
+     "name": "SUNUP",
+     "note": "Friendly and quick to say, and two pitches found it on their own. It sounds like a farming game, not a fight."
+    },
+    {
+     "name": "HEADSTRONG",
+     "note": "Good joke with a headless giant and a strong block logo. The old studio Headstrong Games makes it hard to search for."
+    }
+   ],
+   "best_world_ideas": [
+    "One giant, eight body parts (wildcard). Each fighter gets one oversized part, so you know who is who when the camera is far out. It is the best answer to the usual problem of an original cast blurring together.",
+    "Damage as a bolt that turns out of your body in four visible steps (wildcard). You can read danger on the fighter and not only on the number.",
+    "The winner's own shape stamped across the sky on a KO: boot print, bite mark, crown (wildcard). My friends will argue about whose is best.",
+    "The Wish (festival). When you are knocked out you are the shooting star, and a paper slip shows one person's wish: 'My hat back.' Under a second, never stops play, and losing becomes funny.",
+    "The loser gets soup (light-sea). Knocked-out fighters drift past in the background, get hauled in and wave. It keeps eliminated friends smiling.",
+    "The announcer is a playable villain and takes sides (wildcard). Cheap to make and people will quote her.",
+    "Heroes are worn, villains are brand new (wildcard). You can tell the sides apart without painting the villains black.",
+    "Each new KO makes the stage brighter until the last one ends at noon (festival). It fits any world and gives a match a beginning and an end.",
+    "Character select is the whole giant with its parts pulled apart, and Humph waves from the left ear (wildcard)."
+   ],
+   "best_mechanic": "GO BIG (wildcard), with four changes. It is the only one a beginner enjoys in the first ten seconds, and it ends stocks sooner. It also asks a real question each time: is this moment worth being a huge target now and having toy-size smashes for six seconds after?\n\nChanges:\n1. Make it replace the normal charged smash. By the brief's formula a fully charged smash already KOs from the centre at about 65%, so two systems would do the same job. One rule: hold a smash to the end and the part goes big.\n2. No holding it ready. Once the part swells it fires by itself, or people will stand at the ledge with a giant boot and wait. That is the biggest danger of this mechanic.\n3. No 'one at a time' limit. Two giant parts that meet should clash and throw both fighters back.\n4. Toy size stays at 70% damage. In my quick run that moves a centre KO from about 102% to about 149%, so a miss really hurts, and a hit that KOs is nearly free. That is the right way round.\n\nSecond choice: the Sunspot, but with a rule you can feel: if either fighter stands in the light, the launch is 15% farther. Drop the double meter. I would not ship both, and I would drop the moon or lamp swing completely. All of this is calculated with no steering by the victim, and nobody has played it.",
+   "recommended_eight": [
+    "Skip (wildcard) - hero, acrobat, easy. Poster hero. Boot on or boot off. The boot no longer hits on the way back, and no boot means no Go Big.",
+    "Lug with Hitch's rope (wildcard body, working-heroes mechanic) - hero, bruiser, easy. He is the giant's shoulders and already wears a loose cargo strap. He straps himself to you, nobody flies, then everything lets go at once. Drop his slabs.",
+    "Ticker (wildcard) - hero, power user, medium. Specials are huge on the beat and small off it. The beat is counted in game frames.",
+    "Humph with Fusspot's crank (wildcard character, working-heroes refill) - hero, gadget, medium. The client's cranky alien with jetpack and blaster. One tank for flying and shooting, and a risky refill.",
+    "Gnash (wildcard) - villain, bruiser, easy. Bites the edge off the stage. The ledge moves inward, it does not disappear.",
+    "Miss Direct (working-heroes) - villain, acrobat, hard. In this world she is the giant's pointing finger: it was too polite to point, so she never got a turn. Her arrow label decides where your next launch goes. Replaces Twinge, whose saved-up hits would copy the rope. Keep the glove violet, rubber and clearly on an arm, so nobody thinks of Smash's Master Hand.",
+    "Blare (wildcard) - villain, power user, medium. One shout that comes back from behind. Also the biased announcer.",
+    "Overhead (wildcard) - villain, gadget, medium. Main villain, the crown who thinks he is the head. Two spears make a strip of floor where his hits launch 15% farther, and his own reach gets shorter."
+   ],
+   "biggest_risk": "Players will not understand why they died. This cast bends the one thing the genre depends on, the launch, in four ways: the rope delays it, Miss Direct turns it, Overhead's land adds to it and Go Big changes it for both sides. Each one is good alone. If two happen in the same hit, a beginner sees a random death and an expert calls it unfair.\n\nRules to set before building:\n- At most one launch change per hit, with a fixed order of which one wins.\n- During the hit freeze, draw the real launch line and show the cause: rope, arrow or gold floor.\n- Test four-player matches in grey boxes early, not only one against one.\n\nFirst things to test, in this order: Skip against a grey block with Go Big (does anyone start standing back and waiting?), then the rope (can a fast fighter loop hits while tied?), then the bitten ledge (can the weakest recovery still get home?). If waiting becomes the best plan, Go Big gets one use per stock.\n\nWhat I could not judge: nothing here has been played. My numbers come from the brief's launch formula with no steering by the victim, and lamp positions I chose myself."
+  },
+  {
+   "judge": "art-director",
+   "ranking": [
+    {
+     "key": "wildcard",
+     "score_out_of_100": 87,
+     "why": "The only pitch whose story idea is also its shape idea. One giant came apart, so every fighter is one part: boot, shoulder T, stove heart, crown, digger jaw, double horn. You could remove the logo and still know it is one cast. The select screen (the giant pulled into eight pieces) and the poster (a small girl with one huge boot, the giant behind her) come free with the idea. Enamel, brass and hard part lines are exactly what our distance-field sculpting does well.\n\nFaults:\n- Colour is the weakest of the four as pitched. My check gives a closest pair of 36 (Humph and Gnash), then 39 (Ticker and Overhead), and 18 for one colour-blind type (Lug and Blare). It leans warm. This can be fixed, see the eight.\n- Twinge is a stick figure at 64 px.\n- Ticker is a plain ball.\n- The Milky Teeth stage puts a white fighter on white teeth.\n- The brass bolt that shows damage is about 3 px in play, so nobody will see it."
+    },
+    {
+     "key": "light-sea",
+     "score_out_of_100": 77,
+     "why": "The most beautiful world and the best sky to paint. Jib with one tall sail is the second-best poster in the whole set. Several blocky, sculptable shapes (Jib, Bob, Wick, Toll).\n\nBut 'light you can sail on' organises the stages, not the bodies. The cast is a sail, a ball, a raincoat, a green alien, a manta, a crab, an insect and a booth, with no family likeness.\n\nWeak bodies: Skim is hairlines at 64 px. Ebb is a white T on a stick against pale skies. Pomp turns into a mushroom blob. Squat is the same lighthouse crab the festival pitch also invented, so it is a first idea. The closest colours are 18 apart for colour-blind players (Bob and Wick)."
+    },
+    {
+     "key": "festival",
+     "score_out_of_100": 74,
+     "why": "The best emotion and the best KO: every knockout makes the sky brighter until it is noon. Also the best colour spread by my check (43 at the closest in normal vision, 24 at worst for colour-blind players).\n\nThe bodies let it down. Lark, Penny and Hoard are ordinary figures plus a pole, a stamp or a cane, and Tully is a cone plus a ball. Take the prop away and the shape is gone, and Lark's pole is 2 to 3 px wide. The cast reads as street furniture: lamp, mailbox, organ, lighthouse. Bellamy has too many small parts to stay clean. Preen's thin mirror blades will flicker. A cheering crowd with flags, lamps and boats on every stage costs a lot and sits right behind the fight."
+    },
+    {
+     "key": "working-heroes",
+     "score_out_of_100": 68,
+     "why": "Four very good silhouettes (Hitch's ring, Fusspot's frown, Miss Direct's pointing glove, Grudge's tower) in the least heroic wrapper. Time cards, tolls, surcharges, parking fines and rubber stamps make a clever comedy about paperwork, not a bright space adventure. Several jokes need reading, and a poster cannot be read.\n\nZip is a thin man in pale blue on a pale blue stage. Tolliver is a box with a stick. Surcharge's electricity-meter face will not survive 64 px. Colour is decent: closest pair 44, 22 at worst for colour-blind players. Take the bodies and leave the office."
+    }
+   ],
+   "best_fighters": [
+    {
+     "pitch": "wildcard",
+     "name": "Gnash",
+     "why": "Best single shape of all 32. A walking digger bucket with five square teeth, front-heavy, wider than tall, with obvious negative space. All hard planes. The checked napkin gives him humour in one glance. Biting the floor also leaves his shape in the stage. Villain, bruiser.",
+     "fix": "Too white for our bright skies. Go to about 60% bone and 40% slate: bone teeth and front plate, slate hinge arms, back and gums, so a dark mass always frames the light one. Give the jaw flat, bevelled faces and one worn edge, never a smooth bathtub. Recolour the Milky Teeth stage to rose or honey, or drop it."
+    },
+    {
+     "pitch": "wildcard",
+     "name": "Skip",
+     "why": "The poster. One small runner, one boot as big as her body: the whole game in one picture. The mass sits low and to one side, so she reads even mid-spin. Yellow is the right lead colour. Hero, acrobat.",
+     "fix": "The boot must be a designed object, not a scaled-up shoe: hard sole block, toe cap, heel rocket, three big planes. Avoid round yellow plastic, which reads as a toy or as moon boots. Make the hair one bold wedge. She is our only bare human face and that is unproven, so sculpt the head first. Decide now what happens to the boot side when she turns around."
+    },
+    {
+     "pitch": "wildcard",
+     "name": "Overhead",
+     "why": "A crown with a body hanging off it. Five points give a skyline nobody else has, and the points are also his weapons, so shape and mechanic are the same thing. 'He is only the hat' is a villain joke you get without reading. Villain, gadget, main villain.",
+     "fix": "Darken the crimson to about #8A0F2C, because as pitched it sits too near Ticker's orange. Make the crown at least 45% of his height with uneven, thick points, because thin spikes vanish at 64 px. The narrow body needs one strong shape, such as a stiff wedge coat, or he is a pencil. The crown brim must sit low enough that the eyes glare."
+    },
+    {
+     "pitch": "working-heroes",
+     "name": "Fusspot",
+     "why": "The best answer to the requested alien. The whole head is a downturned mouth: you read the shape and the mood in one glance, and it is far from Crypto's bald dome. The one-second flip into a smile after a win is worth an animation on its own. Hero, gadget.",
+     "fix": "Do not use him whole. The admiral, teacup warship and parking fine belong to another world. Take the crescent head and the chipped enamel and put them on Humph. Keep the ends of the crescent thick, at least a hand wide."
+    },
+    {
+     "pitch": "light-sea",
+     "name": "Jib",
+     "why": "One tall triangle standing off her back. Instantly readable, dynamic in every pose, shows her direction, and gives diagonals for free on a poster. Hero, acrobat.",
+     "fix": "She is the reserve poster hero if the light-sea world wins. She cannot join the giant's cast without becoming a second Skip. Sculpt the sail as a stiff, folded panel with three battens and real thickness, because a thin sheet will show holes in our tool."
+    },
+    {
+     "pitch": "wildcard",
+     "name": "Blare",
+     "why": "Two horns mouth to mouth: an hourglass with a tiny waist. Clean cones, very easy to model, and very different from the rest. The bright brass disc frames her face. Making her the biased announcer is a smart use. Villain, power.",
+     "fix": "The horn must stay a hard, thick-lipped cone and never become a soft ruffled collar, or she turns into a generic opera diva. Drop the blank white mask, a tired villain answer, and let the red mouth sit directly in the dark throat of the horn. Lift the teal to about #14807A so she separates from Lug's blue."
+    },
+    {
+     "pitch": "working-heroes",
+     "name": "Miss Direct",
+     "why": "A giant pointing glove on a thin body, and the finger points where you will fly. Shape, attack and rule are one picture. She fits the giant's world perfectly: she is the pointing finger, and the giant was always too polite to point. Villain, acrobat.",
+     "fix": "Rebuild her as a part of the giant. Remove the mail clerk, visor, label roll and rubber stamp. The label becomes one solid arrow plate. Glove about 60% of her height, finger thicker than her thigh, flared cuff. Take hot pink #FF7DBE, because her violet sits too close to Lug's blue for colour-blind players. Stitched leather, never foam (sports merchandise) and never white (Master Hand)."
+    },
+    {
+     "pitch": "working-heroes",
+     "name": "Hitch",
+     "why": "A ring instead of a torso. Big plain masses, real negative space, a broad silver-haired woman with a grin: warm and heroic with no cliche. The rope that stretches and snaps is a great visible object. Hero, bruiser.",
+     "fix": "First substitute for Lug if he stays bland. In the giant's world the fender becomes the giant's own finger ring, worn across her shoulders. Keep a clear hole between ring and body, or she collapses into the same ball as Ticker and Bob. Red must then move away from Overhead."
+    },
+    {
+     "pitch": "wildcard",
+     "name": "Lug",
+     "why": "A capital T with fists. The widest hero, very stable, easy to sculpt, and a good dark blue anchor in a light cast. The apologetic giant is likeable. Hero, bruiser.",
+     "fix": "The most generic design of the eight. A blue armoured block with small lamp eyes is every golem and every tank. Make the shoulders one long, straight carrying beam with thick hanging straps at both ends, and replace the anonymous slabs with real things he carries, such as a door, a crate and a bell. Head clearly below the top line."
+    },
+    {
+     "pitch": "festival",
+     "name": "Hoard",
+     "why": "A bent street lamp in a coat. The hook at the top is a rare shape, the flame is a face that reads from the back row, and hitting people through their shadows is the most graphic attack in any pitch. Villain, power.",
+     "fix": "Reserve for a later roster. He needs a much heavier coat, because the neck and cane are only a few pixels wide. Keep the silhouette clear of Thresh, who also carries a lantern. Shadow attacks need a flat floor and one light direction, so test them on a stage with platforms before promising anything."
+    },
+    {
+     "pitch": "wildcard",
+     "name": "Ticker",
+     "why": "The warmest idea in the cast: a grandmother with a small sun in a stove for a chest. The only true glow in the game, used for a reason. Good legs-to-mass contrast, clear beat to animate. Hero, power.",
+     "fix": "In my rough 64 px blockout she is a ball on legs, the same as Bob. Cut real gaps between the rib bars so light shows through the silhouette, add a crooked stovepipe at one shoulder, and make the mitts big and square. Shift the orange to about #EE6A1C."
+    },
+    {
+     "pitch": "wildcard",
+     "name": "Humph",
+     "why": "The right home for the client's alien: he rented the giant's left ear and wants his deposit back. Boiler as jetpack, kitchen tap as blaster, slippers as feet. It is funny as a picture and has nothing of a 1950s invader. Hero, gadget.",
+     "fix": "Replace the sofa-cushion head and walrus moustache with Fusspot's thick frown crescent, because cushion plus moustache is mush at 64 px and close to the Lorax. Two eyes, not three. Stiff, faceted housecoat, no soft quilting. Brighter pistachio, about #A4E08C, on the largest area so he separates from Gnash."
+    }
+   ],
+   "reject": [
+    "Skim (light-sea) and Twinge (wildcard): both dissolve into hairlines at 64 px, and both have a masked, smirking dancer face. Twinge's W only exists in one pose.",
+    "Squat (light-sea) and Barge (festival): the same crab wearing the same lighthouse, invented twice. That proves it is the obvious idea. Banjo-Kazooie and Another Crab's Treasure are already near it.",
+    "Pomp (light-sea): an angry little green alien with a swelling head. The nearest of the four aliens to the cliche, and a mushroom blob in silhouette.",
+    "Gripe (festival): a flying-saucer head on an alien is the first idea everybody has, and it walks straight back towards Crypto's saucer.",
+    "Ebb (light-sea): a white T on a stick against bright skies, with wing edges too thin for our sculpting method. Elegant on paper, weak on screen.",
+    "Toll (light-sea) and Tolliver (working-heroes): the same tollbooth with a pole, twice. A box plus a stick is a prop, not a character.",
+    "Penny (festival): a mailbox with legs. Tidy, but static, and the oversized stamp does all the work.",
+    "Lark (festival): a normal girl with a long thin stick. The pole that should define her is 2 to 3 px wide in play.",
+    "Bellamy (festival): pipes, bellows, goggles, hose and glass. Too many small parts, and clear glass is hard to draw in flat tones.",
+    "Preen (festival): thin mirror blades will flicker, and the vain peacock star is worn out.",
+    "Surcharge (working-heroes): the face is a detailed electricity meter that nobody can see in a fight, and his bulb fan repeats the peacock idea.",
+    "Zip (working-heroes): thin limbs, a moustache as the only idea, and pale blue on pale blue skies.",
+    "Queenie (working-heroes): the stacked helmet reads as a soft pile of rings at 64 px, and her weapon is a cloud of dots, which is exactly the particle clutter we want to avoid.",
+    "Wick (light-sea) and Tully (festival): yellow raincoat and storm hat, twice. A stock storybook figure by now.",
+    "The paperwork theme of working-heroes as a whole: time cards, fines, stamps. Dry, small and not heroic.",
+    "The Milky Teeth stage as pitched: white platforms in a pale sky behind a white fighter.",
+    "Showing damage only through a small brass bolt on the model: invisible at play size."
+   ],
+   "best_names": [
+    {
+     "name": "UNBOLTED",
+     "note": "Best logo: heavy block letters, and the O is a brass bolt that is also a sun. It says the premise, the damage rule and the energy in one word. Danger: it can sound like a hardware or robot game, so the logo and key art must feel sunny and alive. I did no name search of my own, so this rests on the pitch's quick check."
+    },
+    {
+     "name": "HEADSTRONG",
+     "note": "The more heroic and human option. The missing head makes it a proper pun and it stacks well as HEAD / STRONG. The pitch found a former UK studio, Headstrong Games, so it needs a real trademark check first."
+    },
+    {
+     "name": "SUNDERTOW",
+     "note": "The most beautiful word of all twenty and it sounds like a premium game. It only makes sense if the light-sea world wins. Do not force it onto the giant."
+    },
+    {
+     "name": "BIG SOMEBODY",
+     "note": "Keep it as the giant's name and use the tagline 'They all used to be Somebody.' on the poster. Too soft as the title of a fighting game."
+    },
+    {
+     "name": "SUNUP",
+     "note": "Bright, short, a good square logo and a great start call. Two pitches found it independently, so it is an easy idea to reach, and one of them notes several games called Sunrise."
+    }
+   ],
+   "best_world_ideas": [
+    "The select screen is the giant itself, standing the full height of the screen with its eight pieces pulled apart, and an empty outline with a question mark where the head should be. The strongest single image in all four pitches (wildcard).",
+    "Design language rule: one oversized part per fighter, everything else on the body kept plain. This is what makes the cast one family (wildcard).",
+    "Every KO makes the stage one step brighter, so a match runs from sunrise to noon. Take this from the festival pitch: it is cheap to do with our tone bands and gives the game its heroic lift.",
+    "The winner's own shape is stamped across the sky on a KO: boot print, bite mark, crown, frown. It teaches the silhouettes while you play (wildcard).",
+    "On the last hit the picture itself comes apart along clean cuts with sunlight pouring through, then snaps together. Our own KO image, not a copy of Smash (wildcard).",
+    "Damage shown as the fighter coming loose. Do it big: the hard parts drift apart in four steps with visible gaps between them, so a hurt fighter has a different silhouette. The bolt is only the detail on top (built on the wildcard idea).",
+    "The Open Palm: a harbour town grown over the fingers of the giant's gauntlet. Keep it lived-in, green and rusty, never a clean white glove, because of Master Hand (wildcard).",
+    "Light with weight: warm currents of light with ships and nebula reefs. Use this as the sky and deep background of the giant's world, so space is bright and never black (light-sea).",
+    "A net boat that fishes out everybody who was knocked out and gives them soup. Nobody dies, and it is a funny background detail (light-sea and festival)."
+   ],
+   "best_mechanic": "GO BIG (wildcard). It is the only signature mechanic that is made of character design: the part that defines your silhouette becomes 2.5 times larger for one hit, then toy-sized for 6 seconds. No meter to read, a perfect freeze-frame every time, and each use is a small poster.\n\nConditions:\n- Re-ink the large part so its outline keeps the normal width.\n- Model the big version with extra plane breaks and wear, so it does not look like a zoomed picture.\n- Allow one big part on screen at a time.\n- Give toy size a clearly different pose, not only a smaller scale.\n- Tell the client openly that Luffy in One Piece is the nearest relative.\n\nIf the grey-box test shows people standing back and waiting, fall back to Come About, the lamp slingshot from light-sea. It is a good mechanic, but it could belong to any game. The moving Sunspot from the festival pitch is third: pretty, but light on a light stage is hard to see.",
+   "recommended_eight": [
+    "Skip (wildcard): hero, acrobat. The giant's left boot. Poster hero. Sun yellow #FFD023.",
+    "Lug (wildcard): hero, bruiser. The giant's shoulders, rebuilt as one long carrying beam with real cargo. Deep blue #2A3FA8.",
+    "Ticker (wildcard): hero, power. The giant's heart, with open ribs and a crooked stovepipe. Orange #EE6A1C.",
+    "Humph (wildcard) with the frown-shaped head of Fusspot (working-heroes): hero, gadget. The tenant of the left ear, our alien with jetpack and blaster. Pistachio #A4E08C.",
+    "Overhead (wildcard): villain, gadget. The crown. Main villain. Dark crimson #8A0F2C with gold points.",
+    "Gnash (wildcard): villain, bruiser. The jaw. Bone #F6F0E2 against slate black.",
+    "Miss Direct (working-heroes), rebuilt as the giant's pointing finger: villain, acrobat, replaces Twinge. Hot pink #FF7DBE.",
+    "Blare (wildcard): villain, power. The voice, and the announcer. Teal #14807A."
+   ],
+   "biggest_risk": "The cast turns into eight shiny toy robots. Bolts, enamel, part lines and a title like UNBOLTED all push that way, and our own 3D test already looks like a round-shouldered toy robot. If the big part is just glued onto the same capsule mannequin, the idea dies and it looks like a mobile game.\n\nHow to prevent it:\n1. Design the giant first, as one complete, noble figure. Every fighter's part must visibly fit back into it, otherwise the select screen is a lie.\n2. Give each fighter a different body, not only a different part: other head count, stance, limb taper and centre of weight.\n3. Use flat planes, tapered forms and bevels, with worn edges and cloth on every fighter. No ellipsoid shoulders.\n4. Sculpt Skip and Gnash first and approve them side by side at 64 px, in black, on the palest stage, before anyone starts number three. Skip tests the human face, which is still unproven. Gnash tests a light fighter on a light sky.\n\nSecond risk: too many light fighters (Skip, Humph, Gnash, partly Miss Direct) on almost only bright stages. The outline alone cannot carry that, so each needs one dark mass, and at least two of the five stages should be dark behind the fight.\n\nWhat my checks are worth: I drew rough 64 px blockouts of all 32 fighters from the written descriptions, so they show my reading of the text, not finished designs. The colour distances are calculated. With the hex values above, the closest pair among the eight is 45 in normal vision and 24 at worst for colour-blind players, up from 36 and 18 for the wildcard cast as pitched. Nothing has been sculpted, lit or seen in motion yet."
+  },
+  {
+   "judge": "originality",
+   "ranking": [
+    {
+     "key": "festival",
+     "score_out_of_100": 82,
+     "why": "The most original package. One search for 'sun egg / world without a sun / festival' found no game with this story, and one search for a moving light zone in a platform fighter found none either. Weak points: the title SUNUP is not clear (see names), and one fighter name must change. Closest matches: LARK = the lamplighter in The Little Prince, no game fighter found, fine. TULLY = the Gorton's Fisherman, a registered US mascot in yellow hat and yellow raincoat; change her coat. BELLAMY = Big Band from Skullgirls (body full of wind instruments, iron lung); keep the glass, cut the pipes. PENNY = Penny the robot girl in RWBY and Penny in Brawl Stars; design is free, name is not. HOARD = Mr. Burns' sun blocker for the motive, Shikamaru (Naruto) for hitting shadows; far enough away. BARGE = Another Crab's Treasure and the truck hermit crab in Dave the Diver; legal, but expected. PREEN = Lord Shen (Kung Fu Panda 2), another vain peacock villain; far enough thanks to mask, mirrors and replay. GRIPE = safe from Crypto after one colour change, but too near the Grinch as written."
+    },
+    {
+     "key": "wildcard",
+     "score_out_of_100": 72,
+     "why": "Freshest premise: one search for a fallen-apart giant whose parts become heroes and villains found nothing like it. It loses points because three of its five names are unusable, including the favourite, and because GO BIG is almost exactly Luffy's Gear Third from One Piece: giant limb, one huge hit, then he shrinks for a while. The pitch admits the likeness. 'The whole cast does it' does not remove it, because the shrinking afterwards is the part fans recognise. Closest matches: SKIP = Luffy when she goes big, otherwise fine. LUG = Atlas, fine. TICKER = Tik-Tok of Oz (round copper wind-up man, from memory), fine. HUMPH = Yosemite Sam or the Lorax for the moustache, and the furthest from Crypto of all four aliens. OVERHEAD = the Master Crown in Kirby (from memory), design fine, but 'overhead' is a standard fighting game word for a type of attack, so commentators would trip over it. GNASH = design is new, name is already a Brawlhalla fighter. TWINGE = Kenshiro's 'you are already dead' (from memory), fine. BLARE = Big Band from Skullgirls, fine."
+    },
+    {
+     "key": "working-heroes",
+     "score_out_of_100": 66,
+     "why": "The world is honest and not close to anything, but it has the most direct single-character problems. Two of five names are dead, including the favourite. The villain crew 'Moonlighters' sits beside Moonlighter and Moonlighter 2 (11 bit studios, 1.0 dated 2 September 2026). Closest matches: ZIP = Mr. ZIP, the US Postal Service's own cartoon mailman, still licensed and used; too close. QUEENIE = Rosalina and Luma from Smash (woman who raises baby stars and fights through a separate star); too close. FUSSPOT = Invader Zim, Marvin the Martian and Sgt. Frog; body is fresh, role is not. SURCHARGE = Mettaton (Undertale) and Vox (Hazbin Hotel), both showmen with a machine for a face; change the raspberry colour and the showman act. HITCH = Roadhog for the hook, fine. GRUDGE = WALL-E for the cubes, fine. MISS DIRECT = no match found, but the pun name breaks the one-word style. TOLLIVER = same character as Toll in light-sea, no outside match found."
+    },
+    {
+     "key": "light-sea",
+     "score_out_of_100": 60,
+     "why": "Best title list of the four, but the world itself is the problem. Breathable space, old sailing ships driven by sunlight and harbour towns between planets is Treasure Planet's Etherium almost point for point, and the task names Treasure Planet and Skies of Arcadia as things to avoid. Changing the words to 'Light Sea' does not hide it. Closest matches: JIB = Jim Hawkins on his solar surfer (young flyer, one sail, light-powered); too close inside this world, and she is the poster hero. BOB = Bob in Tekken, a big round fast fighter who came back in Tekken 8 this summer, and B.O.B. in Overwatch; name must go. WICK = Cypher (Valorant) for hat and hidden face, Six (Little Nightmares) for the yellow raincoat; just far enough. POMP = Zim, Marvin and Sgt. Frog; too close. EBB = Big Man, the manta ray in Splatoon 3; far enough. SQUAT = same crab as Barge. SKIM = Camille in League of Legends for the legs (from memory), fine. TOLL = no match found."
+    }
+   ],
+   "best_fighters": [
+    {
+     "pitch": "festival",
+     "name": "LARK (hero, acrobat)",
+     "why": "No existing fighter found with this look or with lanterns she hangs in the air and jumps from. The pole with the hook gives a silhouette of her own. Not close to Samus, Captain Falcon, Mega Man, Overwatch or Valorant.",
+     "fix": "Keep the hook pole in every pose. Without it she is a young woman in a red jacket, which could be anyone."
+    },
+    {
+     "pitch": "wildcard",
+     "name": "GNASH (villain, bruiser)",
+     "why": "Biting real pieces out of the stage edge is the most original move in all four pitches. One search found stage hazards that do similar things, but no playable character.",
+     "fix": "The name must change: Gnash has been a playable fighter in Brawlhalla, a direct competitor, for years. Suggest CRUST (one search found no such fighter). In the festival world he is a food critic who wants to eat the sun-egg."
+    },
+    {
+     "pitch": "festival",
+     "name": "HOARD (villain, power)",
+     "why": "A bent street lamp in a coat, and he hits you through your shadow. One search found no lamp-headed game villain like him. Shikamaru and Gecko Moria also use shadows, but to hold or steal, not as a target on the floor.",
+     "fix": "Do not build a machine that blocks the sun, that is Mr. Burns' plan in The Simpsons. Rent and receipts are his own joke. Drop or shorten 'Fine Print', because holding someone by their shadow is exactly Shikamaru's trick."
+    },
+    {
+     "pitch": "festival",
+     "name": "PENNY (hero, gadget)",
+     "why": "A walking mailbox with a door-sized stamp. One search for mailbox or postal fighters found nothing similar. She moves where a launch comes out, which is new.",
+     "fix": "Rename. Penny is already a robot girl in RWBY and a fighter with a placed cannon in Brawl Stars. Suggest FRANKIE ('to frank' a letter means to stamp it). Do not use the US Postal Service colours or eagle."
+    },
+    {
+     "pitch": "festival",
+     "name": "TULLY (hero, bruiser)",
+     "why": "An older woman with a moon on a rope that also saves or drowns her. No fighting game match found. Better than Hitch, who is the same tug captain with a less clear picture.",
+     "fix": "Yellow raincoat plus yellow storm hat plus sea captain is the Gorton's Fisherman, a registered US mascot. Make the hat navy or drop it, and let the moon carry the design."
+    },
+    {
+     "pitch": "festival",
+     "name": "GRIPE (villain, gadget, the alien)",
+     "why": "Best alien for this world. His whole head is the saucer, he is a home owner and not an invader, and his gun runs on noise. That separates him from Crypto in shape, role and weapon.",
+     "fix": "Three changes. (1) Skin apricot instead of mint, and move the mint to the dressing gown: a green grump who hates a town's noisy festival is the Grinch. (2) No burgundy: Crypto wears a red suit in his second game. (3) No quiet, polite angry voice, that is Marvin the Martian. Let him crack and shout."
+    },
+    {
+     "pitch": "festival",
+     "name": "BELLAMY (hero, power)",
+     "why": "One glass bubble that can burn, be stood on or shatter is fresh, and the accordion chest reads at once.",
+     "fix": "Remove the brass organ pipes. Big Band in Skullgirls is already the big man with an iron lung and wind instruments built into his body. Push glass, bellows and leather instead."
+    },
+    {
+     "pitch": "light-sea",
+     "name": "TOLL (villain, gadget)",
+     "why": "A ticket booth with a barrier arm. No existing character found. Two teams invented him separately and he is still not like anything known.",
+     "fix": "Use Toll's shorter name and body. Do not also use Tolliver. Reserve for a ninth fighter."
+    },
+    {
+     "pitch": "festival",
+     "name": "PREEN (villain, acrobat)",
+     "why": "The last attack plays again on the same spot. One search found training replays and copy characters, but no fighter with this move.",
+     "fix": "Lord Shen (Kung Fu Panda 2) is also a vain peacock villain. Keep the mask face and mirror blades, avoid white, avoid real feathers."
+    },
+    {
+     "pitch": "wildcard",
+     "name": "HUMPH (hero, gadget, the alien)",
+     "why": "The safest alien of the four: a tenant, not an invader, with a moustache, a housecoat, slippers and a kitchen tap as gun. Nothing left of Crypto except short, big-headed and grumpy.",
+     "fix": "If this world wins, use him as is, but never make the skin green: three eyes on a green alien are the Toy Story aliens. Shrink the moustache a little, because small angry man under a giant moustache with a gun is Yosemite Sam."
+    },
+    {
+     "pitch": "wildcard",
+     "name": "TWINGE (villain, acrobat)",
+     "why": "All the pushes you took arrive together when he snaps his fingers. A well known anime joke, but not known to us as a platform fighter mechanic. The folding-ruler body is new.",
+     "fix": "Works outside the giant world if he is a folding puppet or a clockwork comedian. Do not use the line 'you are already dead' or anything near it. Hitch stores launches too, so never ship both."
+    },
+    {
+     "pitch": "wildcard",
+     "name": "SKIP (hero, acrobat)",
+     "why": "One huge boot she can leave on the stage is a strong picture and no fighter match was found.",
+     "fix": "Take away the swelling boot attack. A cheerful runner whose limb grows giant and then shrinks is Luffy. Boot on, boot off is enough."
+    }
+   ],
+   "reject": [
+    "NAME UNBOLTED (wildcard's favourite): taken. An itch.io game called Unbolted by AXYLDev, made for the GMTK Game Jam 2026, is about a robot who removes its own bolts to escape. Same word, same bolt idea, same year. App stores are also full of Unbolt, Unbolt It and Unbolt Them All screw puzzles, so it would look like a mobile puzzle game. https://axyldev.itch.io/unbolted",
+    "NAME SHOVE OFF (working-heroes' favourite): taken three times. Shove Off! on itch.io is a two-player game about shoving a stickman off a road sign, which is nearly our genre. Shove Off is also a 1984 board game about pushing pieces off a board, and a last-one-standing mode in the app Carnibal: Demolition Derby. https://boardgamegeek.com/boardgame/20522/shove-off",
+    "NAME PARTWAYS (wildcard): taken. PARTWAYS by STOMISEQ is a horror visual novel released on itch.io on 5 April 2026 with mature content. Partway is also a game on Steam. https://stomiseq.itch.io/partways",
+    "NAME HEADSTRONG (wildcard): two itch.io games use it, one of them a local multiplayer brawler that uses heads as balls. It was also a real studio (Headstrong Games, House of the Dead: Overkill) and is a mental health app. https://natkeyt.itch.io/headstrong",
+    "NAME PITCH IN (working-heroes): Pitch In! by manigrof is an itch.io platformer, and at least four sport and sharing apps use the name.",
+    "NAME BIGFOLK (wildcard): 'Big Folk' is the hobbits' word for humans in Tolkien, and 'bigfolk' is a common word for humans in small goblin and mouse role-playing games. It would never belong to us.",
+    "NAME SWING SHIFT: the working-heroes team was right to drop it. Swing Shift by Spatter Studios is listed for Switch and Steam in September 2026.",
+    "FACTION NAME MOONLIGHTERS (working-heroes): too close to Moonlighter and Moonlighter 2 by 11 bit studios.",
+    "WORLD THE LIGHT SEA as written: breathable space and sailing ships driven by sunlight is Treasure Planet's Etherium. Changing names is not enough. The parts worth saving are the net village, the soup and the word 'Overboard'.",
+    "POMP (light-sea, alien): reject. The team checked him only against Crypto, and he does pass there. But a small, green, uniformed, self-important failed invader who now does chores as a punishment is Sgt. Frog (green alien, abandoned by his fleet, does housework) crossed with Invader Zim and Marvin the Martian. Zim is already playable in Nickelodeon All-Star Brawl 2 and Marvin in MultiVersus, both platform fighters.",
+    "FUSSPOT (working-heroes, alien): same role problem, failed one-man invasion with a punishment job. The crescent frown head, orange skin and teapot gun are good and clearly not Crypto. Usable only if the invasion story is dropped. WarioWare's Orbulon also came to conquer Earth, crashed and stayed to work.",
+    "ZIP (working-heroes): reject name and look together. Mr. ZIP is the US Postal Service's cartoon mailman, the Postal Service still holds the rights and licenses him, and brought him back in 2024. An airmail postman called Zip is asking for a letter. https://news.usps.com/2024/04/22/usps-is-reinventing-mr-zip-for-a-new-generation/",
+    "QUEENIE (working-heroes): too close to Rosalina and Luma. Both raise baby stars and fight through a star that can be sent away from them. The hive helmet changes the picture, not the idea. The yellow hood also recalls Marvel's A.I.M. soldiers.",
+    "JIB (light-sea) in the Light Sea world: a young flyer with one sail riding light is Jim Hawkins' solar surfing scene. Her zigzag mechanic is good and could move to another character with no sail and no sunlight ship.",
+    "BOB (light-sea), name only: Bob is a large, round, surprisingly fast Tekken fighter who returned in Tekken 8 in 2026, and B.O.B. is a big round-chested helper in Overwatch. The rocking buoy body is original and could be reused under a new name.",
+    "OVERHEAD (wildcard), name only: 'overhead' already means a type of attack in every fighting game. The crown who thinks he is the head is a good joke and can keep going under another name.",
+    "GO BIG (wildcard mechanic) in its current form: giant limb, one hit, then shrunk for some seconds is Luffy's Gear Third in One Piece, including the shrinking. If the team insists, drop the shrinking and pay with something else.",
+    "SQUAT AND BARGE TOGETHER: both pitches invented a hermit crab with a lighthouse. No exact copy found outside, but Another Crab's Treasure (crab wearing junk) and the truck hermit crab in Dave the Diver show it is the first idea people have. Use one at most.",
+    "DOUBLES: Toll and Tolliver, Tully and Hitch, the crabs, the postal characters (Penny, Zip, Miss Direct) and the light-selling bosses (Ebb, Hoard, Surcharge) are the same ideas found several times. Never mix two of one kind into the final cast."
+   ],
+   "best_names": [
+    {
+     "name": "SUNDERTOW",
+     "note": "Cleanest strong name. No game found in five searches, including one limited to Steam, itch.io, app stores and MobyGames. Only small uses: a 2020 music track by Phase Meridian and some Final Fantasy XIV player names. Neighbours to know: Undertow (2007 Xbox Live multiplayer game), Sundered (Steam), Sundown (card game announced for 2027). It also fits the festival world: the worlds broke, or 'sundered', the last sun."
+    },
+    {
+     "name": "LAST ABOARD",
+     "note": "No game with this exact title on Steam or itch.io. Two small neighbours: 'Lastaboard: Ferry Puzzle', a tiny Android app posted on GitHub on 24 December, and 'The Last On Board', a 2020 student horror game. It says the rule of the game in two words. Good second choice."
+    },
+    {
+     "name": "BIG MORNING",
+     "note": "No game found. Only neighbour is the old VH1 show Big Morning Buzz Live. Free, friendly and odd, but it does not sound like a fight. Better as a subtitle or as the name of the festival."
+    },
+    {
+     "name": "LAST SUN STANDING",
+     "note": "No exact match, but a crowded street: Last Sun (space game, coming soon on Steam), Last One Standing (a couch fighting game on Steam) and Last Stand Standing (itch.io). People searching for it will find the others first."
+    },
+    {
+     "name": "SUNUP",
+     "note": "Not clear, contrary to the pitch. 'sunup' by Milcilu is a platformer on itch.io, 'Sun Up' by Zeshj is a jam game, 'Midnight Outlaw: 6 Hours to SunUp' is on Steam, and at least five apps are called SunUp. SUNUP is also registered in the US for advertising services, supplements and paper goods. No video game registration found. Keep 'SUN'S UP!' as the start call and the festival's name, not as the title. https://milcilu.itch.io/sunup"
+    },
+    {
+     "name": "MOONYARD",
+     "note": "No game, studio or brand found. MoonWard on Google Play is one letter away. Clean, but only fits the working-heroes world."
+    },
+    {
+     "name": "LOOSE MOON",
+     "note": "No game found. Neighbours: Moonless Moon and Lost Moon. Free to use, but it needs a world with moons on rails."
+    },
+    {
+     "name": "SUNFAIR",
+     "note": "No game found. Friendly but easy to forget, and it reads like a solar company or a holiday offer."
+    },
+    {
+     "name": "BIG SOMEBODY",
+     "note": "No game found. The only safe name in the wildcard pitch. Funny, but it does not promise a fight."
+    },
+    {
+     "name": "RIPLIGHT",
+     "note": "No game found. Easily misread as Relight (a game on Steam), and 'RIP' sounds like death in a game where nobody dies."
+    },
+    {
+     "name": "BRIGHTWAKE",
+     "note": "No game found, but Brightwake Limited is a British medical company with registered marks in the UK and US for wound dressings. Different business, so low risk, but the word has an owner."
+    },
+    {
+     "name": "DAYMAKERS",
+     "note": "No game found. DAYMAKERS is a live US registration in the class for toys and sporting goods (No. 5181281), which is where our merchandise would go. Many apps also use Daymaker. Avoid."
+    },
+    {
+     "name": "SUNTIDE",
+     "note": "Partly taken: Suntide Lodge is an itch.io game and Suntide is a tanning app. Sundertow does the same job better."
+    }
+   ],
+   "best_world_ideas": [
+    "Nine dark worlds meet around a hatching sun-egg and settle in public who takes it home (festival). No game with this story found.",
+    "The KO is a wish: the crowd wishes on the fighter who flies past like a shooting star, and one small wish appears on paper (festival). Keep the flight path along the launch line and never let the fighter shrink into the background, or it becomes the Smash star KO.",
+    "Every KO cracks the shell further and makes the stage brighter, so a match is a sunrise that ends at noon (festival).",
+    "Percent as lost weight, with the number tied down by strings that are also your stocks (festival). Clear, and not used in any fighter we know.",
+    "The net village that hauls in the losers with soup and a rowing boat (light-sea). It works just as well for the festival's catch boats.",
+    "The giant's lost milk teeth as a stage (wildcard). Works in any world as the teeth of something nobody wants to meet.",
+    "The last hit takes the whole picture apart like a model kit (wildcard). A strong alternative final KO image that is not Smash's red flash."
+   ],
+   "best_mechanic": "THE SUNSPOT (festival). One moving band of light in which you earn double meter but also fly 15% farther. One search for a moving light zone in platform fighters found only a small itch.io prototype where a spotlight makes you invisible and invulnerable, which is a different idea. So say 'we have not found one', not 'nobody has done it'. It also belongs to this story and to no other. Second choice: launched fighters swinging round a lamp or moon (Come About, Moon Swing). Two pitches arrived there separately because it was already in the shared research, so it is a sound idea but less our own. Last: Go Big, because of Luffy.",
+   "recommended_eight": [
+    "LARK (festival): hero, acrobat, poster",
+    "TULLY (festival): hero, bruiser, without the yellow storm hat",
+    "BELLAMY (festival): hero, power, glass and bellows only, no organ pipes",
+    "PENNY (festival): hero, gadget, renamed, for example FRANKIE",
+    "HOARD (festival): villain, power, main villain",
+    "GNASH (wildcard): villain, bruiser, renamed, for example CRUST. New motive: he wants to eat the sun-egg. If biting the stage proves too hard to build, use BARGE instead",
+    "PREEN (festival): villain, acrobat",
+    "GRIPE (festival): villain, gadget, the alien, with apricot skin, a mint dressing gown and no burgundy"
+   ],
+   "biggest_risk": "The alien. All four teams measured him against Crypto only. Crypto is the smaller danger: steer clear of grey skin, a bare dome, a dark or red suit, electric guns, mind powers, probes and 1950s Earth and he is far enough away. The bigger danger is the crowd behind him: Invader Zim, Marvin the Martian, Sgt. Frog and, for Gripe, the Grinch. Zim and Marvin are already in other platform fighters, so players will compare on day one. Before any model is built, put the drawing next to these five and ask people who know none of our work what they see. One fact to correct in our notes: the research file gives Crypto red eyes from memory, while a review of the original game calls Furons black-eyed, so check pictures. No fighter in any pitch is close to Samus, Captain Falcon, Mega Man, Ratchet and Clank or a Rivals of Aether character; that part is from memory, not a full roster check.\n\nSecond risk: this is a web search, not a legal clearance. The Steam and App Store search services and the itch.io pages could not be opened from here, so clashes come from search listings, and a hidden or new game can be missed. The first round of plain searches missed Unbolted, Shove Off!, Partways and sunup. The pitches' own 'no game found' notes were wrong for the same reason. Before anything is printed, someone should type the final title into Steam, itch.io and both app stores, and have the US and EU trademark registers checked."
+  }
+ ]
+}

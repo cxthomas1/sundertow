@@ -1,0 +1,1154 @@
+{
+ "jab1": {
+  "total": 17,
+  "hitboxes": [
+   {
+    "frames": [
+     3,
+     4
+    ],
+    "offset": [
+     8,
+     10.5
+    ],
+    "radius": 3.4,
+    "damage": 2.0,
+    "angle": 361,
+    "bkb": 20,
+    "kbg": 25,
+    "effect": "blunt",
+    "sfx": "hit_light"
+   }
+  ],
+  "cancel": {
+   "into": [
+    "jab2"
+   ],
+   "from": 6
+  }
+ },
+ "jab2": {
+  "total": 18,
+  "hitboxes": [
+   {
+    "frames": [
+     3,
+     4
+    ],
+    "offset": [
+     8.5,
+     10.5
+    ],
+    "radius": 3.4,
+    "damage": 2.0,
+    "angle": 361,
+    "bkb": 20,
+    "kbg": 25,
+    "effect": "blunt",
+    "sfx": "hit_light"
+   }
+  ],
+  "cancel": {
+   "into": [
+    "jab3"
+   ],
+   "from": 7
+  }
+ },
+ "jab3": {
+  "total": 28,
+  "hitboxes": [
+   {
+    "frames": [
+     4,
+     6
+    ],
+    "offset": [
+     11,
+     9
+    ],
+    "radius": 4.2,
+    "damage": 4.0,
+    "angle": 361,
+    "bkb": 45,
+    "kbg": 95,
+    "effect": "blunt",
+    "sfx": "hit_medium"
+   }
+  ]
+ },
+ "dash_attack": {
+  "total": 34,
+  "hitboxes": [
+   {
+    "frames": [
+     7,
+     9
+    ],
+    "offset": [
+     9,
+     4.5
+    ],
+    "radius": 4.8,
+    "damage": 8,
+    "angle": 55,
+    "bkb": 60,
+    "kbg": 68,
+    "effect": "blunt",
+    "sfx": "hit_medium"
+   },
+   {
+    "frames": [
+     10,
+     13
+    ],
+    "offset": [
+     9,
+     4.5
+    ],
+    "radius": 4.0,
+    "damage": 5.5,
+    "angle": 65,
+    "bkb": 50,
+    "kbg": 60,
+    "effect": "blunt",
+    "sfx": "hit_light"
+   }
+  ],
+  "motion": [
+   {
+    "frames": [
+     3,
+     14
+    ],
+    "vx": 2.0
+   }
+  ],
+  "cancel_frame": 31
+ },
+ "f_tilt": {
+  "total": 25,
+  "hitboxes": [
+   {
+    "frames": [
+     6,
+     8
+    ],
+    "offset": [
+     6,
+     8
+    ],
+    "radius": 4.4,
+    "damage": 7.5,
+    "angle": 361,
+    "bkb": 35,
+    "kbg": 90,
+    "effect": "blunt",
+    "sfx": "hit_medium",
+    "offset2": [
+     12.5,
+     8.5
+    ]
+   }
+  ]
+ },
+ "u_tilt": {
+  "total": 25,
+  "hitboxes": [
+   {
+    "frames": [
+     5,
+     6
+    ],
+    "offset": [
+     7,
+     14
+    ],
+    "radius": 4.4,
+    "damage": 5.5,
+    "angle": 92,
+    "bkb": 35,
+    "kbg": 112,
+    "effect": "blunt",
+    "sfx": "hit_light"
+   },
+   {
+    "frames": [
+     7,
+     9
+    ],
+    "offset": [
+     0,
+     20
+    ],
+    "radius": 4.6,
+    "damage": 5.5,
+    "angle": 92,
+    "bkb": 35,
+    "kbg": 112,
+    "effect": "blunt",
+    "sfx": "hit_light"
+   }
+  ]
+ },
+ "d_tilt": {
+  "total": 21,
+  "hitboxes": [
+   {
+    "frames": [
+     5,
+     7
+    ],
+    "offset": [
+     5,
+     2.2
+    ],
+    "radius": 3.0,
+    "damage": 5,
+    "angle": 75,
+    "bkb": 45,
+    "kbg": 60,
+    "effect": "blunt",
+    "sfx": "hit_light",
+    "offset2": [
+     13,
+     2.2
+    ]
+   }
+  ]
+ },
+ "f_smash": {
+  "total": 46,
+  "hitboxes": [
+   {
+    "frames": [
+     14,
+     16
+    ],
+    "offset": [
+     5,
+     8
+    ],
+    "radius": 5.0,
+    "damage": 15,
+    "angle": 361,
+    "bkb": 30,
+    "kbg": 96,
+    "effect": "normal",
+    "sfx": "hit_heavy",
+    "offset2": [
+     15,
+     9.5
+    ],
+    "tip": 1.0
+   }
+  ],
+  "charge": {
+   "frame": 5,
+   "max": 60,
+   "hold": 30,
+   "mult": 1.4
+  },
+  "big": {
+   "part": "foot_n",
+   "reach": 1.6
+  }
+ },
+ "u_smash": {
+  "total": 40,
+  "hitboxes": [
+   {
+    "frames": [
+     10,
+     11
+    ],
+    "offset": [
+     8,
+     12
+    ],
+    "radius": 5.0,
+    "damage": 12,
+    "angle": 88,
+    "bkb": 35,
+    "kbg": 97,
+    "effect": "blunt",
+    "sfx": "hit_heavy"
+   },
+   {
+    "frames": [
+     12,
+     14
+    ],
+    "offset": [
+     0,
+     21
+    ],
+    "radius": 5.6,
+    "damage": 12,
+    "angle": 88,
+    "bkb": 35,
+    "kbg": 97,
+    "effect": "blunt",
+    "sfx": "hit_heavy"
+   }
+  ],
+  "charge": {
+   "frame": 4,
+   "max": 60,
+   "hold": 30,
+   "mult": 1.4
+  },
+  "big": {
+   "part": "foot_n",
+   "reach": 1.6
+  }
+ },
+ "d_smash": {
+  "total": 40,
+  "hitboxes": [
+   {
+    "frames": [
+     7,
+     8
+    ],
+    "offset": [
+     4,
+     3
+    ],
+    "radius": 4.4,
+    "damage": 10,
+    "angle": 32,
+    "bkb": 35,
+    "kbg": 90,
+    "effect": "blunt",
+    "sfx": "hit_heavy",
+    "offset2": [
+     13,
+     3
+    ]
+   },
+   {
+    "frames": [
+     15,
+     16
+    ],
+    "offset": [
+     -4,
+     3
+    ],
+    "radius": 4.4,
+    "damage": 9,
+    "angle": 32,
+    "bkb": 35,
+    "kbg": 90,
+    "effect": "blunt",
+    "sfx": "hit_heavy",
+    "offset2": [
+     -13,
+     3
+    ]
+   }
+  ],
+  "charge": {
+   "frame": 3,
+   "max": 60,
+   "hold": 30,
+   "mult": 1.4
+  },
+  "big": {
+   "part": "foot_n",
+   "reach": 1.6
+  }
+ },
+ "n_air": {
+  "total": 38,
+  "hitboxes": [
+   {
+    "frames": [
+     4,
+     7
+    ],
+    "offset": [
+     0,
+     8
+    ],
+    "radius": 7.2,
+    "damage": 7,
+    "angle": 361,
+    "bkb": 25,
+    "kbg": 90,
+    "effect": "blunt",
+    "sfx": "hit_medium"
+   },
+   {
+    "frames": [
+     8,
+     18
+    ],
+    "offset": [
+     0,
+     8
+    ],
+    "radius": 6.2,
+    "damage": 4.5,
+    "angle": 361,
+    "bkb": 20,
+    "kbg": 80,
+    "effect": "blunt",
+    "sfx": "hit_light"
+   }
+  ],
+  "air": true,
+  "landing_lag": 6,
+  "autocancel": [
+   [
+    1,
+    3
+   ],
+   [
+    29,
+    38
+   ]
+  ]
+ },
+ "f_air": {
+  "total": 35,
+  "hitboxes": [
+   {
+    "frames": [
+     8,
+     11
+    ],
+    "offset": [
+     4,
+     9
+    ],
+    "radius": 4.8,
+    "damage": 9.5,
+    "angle": 45,
+    "bkb": 25,
+    "kbg": 95,
+    "effect": "blunt",
+    "sfx": "hit_medium",
+    "offset2": [
+     12,
+     8
+    ]
+   }
+  ],
+  "air": true,
+  "landing_lag": 9,
+  "autocancel": [
+   [
+    1,
+    3
+   ],
+   [
+    27,
+    35
+   ]
+  ]
+ },
+ "b_air": {
+  "total": 32,
+  "hitboxes": [
+   {
+    "frames": [
+     7,
+     9
+    ],
+    "offset": [
+     -4,
+     9
+    ],
+    "radius": 4.6,
+    "damage": 11,
+    "angle": 361,
+    "bkb": 22,
+    "kbg": 100,
+    "effect": "blunt",
+    "sfx": "hit_heavy",
+    "offset2": [
+     -13,
+     9.5
+    ]
+   }
+  ],
+  "air": true,
+  "landing_lag": 9,
+  "autocancel": [
+   [
+    1,
+    3
+   ],
+   [
+    25,
+    32
+   ]
+  ]
+ },
+ "u_air": {
+  "total": 29,
+  "hitboxes": [
+   {
+    "frames": [
+     5,
+     8
+    ],
+    "offset": [
+     6,
+     17
+    ],
+    "radius": 4.4,
+    "damage": 7,
+    "angle": 80,
+    "bkb": 15,
+    "kbg": 120,
+    "effect": "blunt",
+    "sfx": "hit_medium",
+    "offset2": [
+     -5,
+     18
+    ]
+   }
+  ],
+  "air": true,
+  "landing_lag": 8,
+  "autocancel": [
+   [
+    1,
+    3
+   ],
+   [
+    23,
+    29
+   ]
+  ]
+ },
+ "d_air": {
+  "total": 44,
+  "hitboxes": [
+   {
+    "frames": [
+     12,
+     13
+    ],
+    "offset": [
+     1,
+     -2
+    ],
+    "radius": 5.0,
+    "damage": 10.5,
+    "angle": 270,
+    "bkb": 20,
+    "kbg": 90,
+    "effect": "blunt",
+    "sfx": "hit_heavy"
+   },
+   {
+    "frames": [
+     14,
+     16
+    ],
+    "offset": [
+     1,
+     -2
+    ],
+    "radius": 4.4,
+    "damage": 8,
+    "angle": 60,
+    "bkb": 25,
+    "kbg": 80,
+    "effect": "blunt",
+    "sfx": "hit_medium"
+   }
+  ],
+  "air": true,
+  "landing_lag": 13,
+  "autocancel": [
+   [
+    1,
+    3
+   ],
+   [
+    34,
+    44
+   ]
+  ]
+ },
+ "grab": {
+  "total": 33,
+  "hitboxes": [],
+  "grab": {
+   "frames": [
+    7,
+    8
+   ],
+   "offset": [
+    8,
+    9
+   ],
+   "radius": 4.2
+  }
+ },
+ "dash_grab": {
+  "total": 40,
+  "hitboxes": [],
+  "grab": {
+   "frames": [
+    9,
+    10
+   ],
+   "offset": [
+    10,
+    9
+   ],
+   "radius": 4.2
+  },
+  "motion": [
+   {
+    "frames": [
+     1,
+     10
+    ],
+    "vx": 1.4
+   }
+  ]
+ },
+ "pummel": {
+  "total": 8,
+  "hitboxes": [],
+  "pummel": {
+   "frame": 3,
+   "damage": 1.2
+  }
+ },
+ "f_throw": {
+  "total": 30,
+  "hitboxes": [],
+  "throw": {
+   "release": 12,
+   "damage": 7,
+   "angle": 45,
+   "bkb": 60,
+   "kbg": 60,
+   "path": [
+    [
+     0,
+     8,
+     4,
+     0
+    ],
+    [
+     6,
+     6,
+     8,
+     30
+    ],
+    [
+     12,
+     10,
+     8,
+     -20
+    ]
+   ]
+  }
+ },
+ "b_throw": {
+  "total": 34,
+  "hitboxes": [],
+  "throw": {
+   "release": 15,
+   "damage": 9,
+   "angle": 45,
+   "bkb": 62,
+   "kbg": 70,
+   "back": true,
+   "path": [
+    [
+     0,
+     8,
+     4,
+     0
+    ],
+    [
+     8,
+     2,
+     14,
+     90
+    ],
+    [
+     15,
+     -9,
+     8,
+     180
+    ]
+   ]
+  }
+ },
+ "u_throw": {
+  "total": 32,
+  "hitboxes": [],
+  "throw": {
+   "release": 13,
+   "damage": 6,
+   "angle": 90,
+   "bkb": 70,
+   "kbg": 62,
+   "path": [
+    [
+     0,
+     8,
+     4,
+     0
+    ],
+    [
+     7,
+     5,
+     2,
+     20
+    ],
+    [
+     13,
+     1,
+     20,
+     0
+    ]
+   ]
+  }
+ },
+ "d_throw": {
+  "total": 32,
+  "hitboxes": [],
+  "throw": {
+   "release": 14,
+   "damage": 5,
+   "angle": 75,
+   "bkb": 68,
+   "kbg": 45,
+   "path": [
+    [
+     0,
+     8,
+     4,
+     0
+    ],
+    [
+     8,
+     7,
+     6,
+     80
+    ],
+    [
+     14,
+     7,
+     1,
+     90
+    ]
+   ]
+  }
+ },
+ "getup_attack": {
+  "total": 45,
+  "hitboxes": [
+   {
+    "frames": [
+     15,
+     17
+    ],
+    "offset": [
+     7,
+     4
+    ],
+    "radius": 5,
+    "damage": 6,
+    "angle": 361,
+    "bkb": 50,
+    "kbg": 50,
+    "effect": "blunt",
+    "sfx": "hit_light"
+   },
+   {
+    "frames": [
+     22,
+     24
+    ],
+    "offset": [
+     -7,
+     4
+    ],
+    "radius": 5,
+    "damage": 6,
+    "angle": 361,
+    "bkb": 50,
+    "kbg": 50,
+    "effect": "blunt",
+    "sfx": "hit_light"
+   }
+  ],
+  "invuln": [
+   1,
+   24
+  ]
+ },
+ "ledge_attack": {
+  "total": 50,
+  "hitboxes": [
+   {
+    "frames": [
+     20,
+     23
+    ],
+    "offset": [
+     9,
+     5
+    ],
+    "radius": 6,
+    "damage": 7,
+    "angle": 361,
+    "bkb": 50,
+    "kbg": 50,
+    "effect": "blunt",
+    "sfx": "hit_light"
+   }
+  ],
+  "invuln": [
+   1,
+   22
+  ]
+ },
+ "n_special": {
+  "total": 40,
+  "hitboxes": [],
+  "anim": "n_special",
+  "spawn": {
+   "kind": "boot",
+   "frame": 12,
+   "offset": [
+    9,
+    8
+   ],
+   "vx": 2.6,
+   "vy": 0.55,
+   "gravity": 0.035,
+   "damage": 9,
+   "angle": 361,
+   "bkb": 35,
+   "kbg": 75,
+   "radius": 5.2
+  }
+ },
+ "n_special_off": {
+  "total": 26,
+  "hitboxes": [],
+  "recall": {
+   "frame": 7,
+   "speed": 4.2
+  }
+ },
+ "s_special": {
+  "total": 60,
+  "hitboxes": [
+   {
+    "frames": [
+     9,
+     14
+    ],
+    "offset": [
+     5,
+     4
+    ],
+    "radius": 5.4,
+    "damage": 3.5,
+    "angle": 60,
+    "bkb": 38,
+    "kbg": 30,
+    "effect": "blunt",
+    "sfx": "hit_light",
+    "group": 0
+   },
+   {
+    "frames": [
+     24,
+     29
+    ],
+    "offset": [
+     5,
+     4
+    ],
+    "radius": 5.6,
+    "damage": 4.5,
+    "angle": 55,
+    "bkb": 42,
+    "kbg": 40,
+    "effect": "blunt",
+    "sfx": "hit_medium",
+    "group": 1
+   },
+   {
+    "frames": [
+     40,
+     46
+    ],
+    "offset": [
+     6,
+     5
+    ],
+    "radius": 6.4,
+    "damage": 8,
+    "angle": 42,
+    "bkb": 45,
+    "kbg": 78,
+    "effect": "blunt",
+    "sfx": "hit_heavy",
+    "group": 2
+   }
+  ],
+  "motion": [
+   {
+    "frames": [
+     8,
+     15
+    ],
+    "vx": 1.7,
+    "vy": 0.7
+   },
+   {
+    "frames": [
+     23,
+     30
+    ],
+    "vx": 2.1,
+    "vy": 0.9
+   },
+   {
+    "frames": [
+     39,
+     47
+    ],
+    "vx": 2.5,
+    "vy": 1.2
+   }
+  ],
+  "air_total": 60
+ },
+ "s_special_off": {
+  "total": 38,
+  "hitboxes": [
+   {
+    "frames": [
+     7,
+     16
+    ],
+    "offset": [
+     6,
+     3
+    ],
+    "radius": 4.4,
+    "damage": 6,
+    "angle": 65,
+    "bkb": 45,
+    "kbg": 60,
+    "effect": "blunt",
+    "sfx": "hit_light"
+   }
+  ],
+  "motion": [
+   {
+    "frames": [
+     6,
+     18
+    ],
+    "vx": 2.6
+   }
+  ]
+ },
+ "u_special": {
+  "total": 48,
+  "hitboxes": [
+   {
+    "frames": [
+     5,
+     8
+    ],
+    "offset": [
+     3,
+     6
+    ],
+    "radius": 5.8,
+    "damage": 6,
+    "angle": 80,
+    "bkb": 60,
+    "kbg": 50,
+    "effect": "blunt",
+    "sfx": "hit_medium"
+   },
+   {
+    "frames": [
+     9,
+     20
+    ],
+    "offset": [
+     2,
+     14
+    ],
+    "radius": 5.4,
+    "damage": 3,
+    "angle": 75,
+    "bkb": 40,
+    "kbg": 60,
+    "effect": "blunt",
+    "sfx": "hit_light"
+   }
+  ],
+  "motion": [
+   {
+    "frames": [
+     5,
+     20
+    ],
+    "vx": 0.95,
+    "vy": 3.7,
+    "steer": 0.6
+   }
+  ],
+  "invuln": [
+   4,
+   7
+  ],
+  "special_fall": true,
+  "landing_lag": 24
+ },
+ "u_special_off": {
+  "total": 50,
+  "hitboxes": [
+   {
+    "frames": [
+     20,
+     30
+    ],
+    "offset": [
+     3,
+     8
+    ],
+    "radius": 5,
+    "damage": 5,
+    "angle": 75,
+    "bkb": 45,
+    "kbg": 60,
+    "effect": "blunt",
+    "sfx": "hit_light"
+   }
+  ],
+  "zip": {
+   "frames": [
+    10,
+    34
+   ],
+   "speed": 4.4,
+   "max_range": 110
+  },
+  "special_fall": true,
+  "landing_lag": 20
+ },
+ "d_special": {
+  "total": 52,
+  "hitboxes": [
+   {
+    "frames": [
+     12,
+     40
+    ],
+    "offset": [
+     2,
+     -1
+    ],
+    "radius": 5.8,
+    "damage": 11,
+    "angle": 275,
+    "bkb": 28,
+    "kbg": 82,
+    "effect": "blunt",
+    "sfx": "hit_heavy"
+   }
+  ],
+  "motion": [
+   {
+    "frames": [
+     1,
+     10
+    ],
+    "vx": 0.0,
+    "vy": 0.9
+   },
+   {
+    "frames": [
+     11,
+     40
+    ],
+    "vx": 0.25,
+    "vy": -4.2
+   }
+  ],
+  "until_land": true,
+  "land_hit": {
+   "frames": [
+    1,
+    3
+   ],
+   "offset": [
+    0,
+    2
+   ],
+   "radius": 10.0,
+   "damage": 7,
+   "angle": 70,
+   "bkb": 55,
+   "kbg": 55,
+   "effect": "blunt",
+   "sfx": "hit_heavy"
+  },
+  "landing_lag": 22
+ },
+ "d_special_off": {
+  "total": 24,
+  "hitboxes": [
+   {
+    "frames": [
+     7,
+     9
+    ],
+    "offset": [
+     4,
+     1
+    ],
+    "radius": 4,
+    "damage": 3,
+    "angle": 80,
+    "bkb": 30,
+    "kbg": 40,
+    "effect": "blunt",
+    "sfx": "hit_light"
+   }
+  ],
+  "fetch": {
+   "frame": 10,
+   "range": 14
+  }
+ },
+ "ultimate": {
+  "total": 60,
+  "hitboxes": [],
+  "ultimate": {
+   "startup": 10,
+   "length": 190,
+   "aim_frames": 60,
+   "impact": 150,
+   "radius": 30,
+   "damage": 40,
+   "angle": 50,
+   "bkb": 60,
+   "kbg": 78
+  }
+ }
+}

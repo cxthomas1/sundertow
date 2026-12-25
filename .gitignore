@@ -1,0 +1,6 @@
+game/.godot/
+build/
+out/
+*.tmp
+__pycache__/
+node_modules/

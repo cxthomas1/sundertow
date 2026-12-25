@@ -1,0 +1,82 @@
+{
+ "id": "skip",
+ "name": "SKIP",
+ "title": "One Giant Leap",
+ "class": "acrobat",
+ "side": "hero",
+ "weight": 80,
+ "walk": 1.15,
+ "dash": 2.2,
+ "run": 2.3,
+ "dash_frames": 11,
+ "traction": 0.12,
+ "air_speed": 1.22,
+ "air_accel": 0.09,
+ "air_friction": 0.012,
+ "gravity": 0.14,
+ "fall": 1.8,
+ "fast_fall": 2.88,
+ "jump": 38,
+ "short_hop": 18.5,
+ "double_jump": 36,
+ "jumps": 2,
+ "jumpsquat": 3,
+ "height": 16,
+ "width": 6.5,
+ "hurtboxes": [
+  {
+   "a": [
+    0,
+    4
+   ],
+   "b": [
+    0,
+    11
+   ],
+   "r": 3.6
+  },
+  {
+   "a": [
+    0.5,
+    13.5
+   ],
+   "b": [
+    0.5,
+    14.5
+   ],
+   "r": 2.9
+  }
+ ],
+ "crouch_hurtboxes": [
+  {
+   "a": [
+    0,
+    3.5
+   ],
+   "b": [
+    1,
+    7.5
+   ],
+   "r": 3.6
+  }
+ ],
+ "shield_radius": 10.5,
+ "shield_center": [
+  0,
+  8
+ ],
+ "ledge_reach": [
+  8,
+  16
+ ],
+ "vars": {
+  "boot": true
+ },
+ "kit": {
+  "run_mult_off": 1.12,
+  "extra_jump_off": 1,
+  "kick_mult_off": 0.7,
+  "boot_return_offstage": 300,
+  "boot_opponent_kick_speed": 1.6
+ }
+}
