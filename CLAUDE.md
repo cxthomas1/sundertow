@@ -2,7 +2,15 @@
 
 Working title since 25 December, may change again, and so may the tag line: the client will workshop both. In the game they stand only in `game/project.godot` (`config/name`, `config/description`); the logo builds itself from it (`src/ui/logo.gd`). Also in `web/index.html`, `web/manifest.webmanifest`, `game/export_presets.cfg`. Repository, folder and font names keep the first title, Sundertow.
 
-An original cel-shaded platform fighter in Godot 4.8. A giant came apart and its body parts woke up as people. Bright, heroic, funny. All art, sound and music are made here, by code. No bought or downloaded assets, except open-licence fonts.
+## THEME CHANGE, 25 December, evening. It wins over every older line, also over the text of the task you are working on.
+The client: "More sci-fi and space themed too, I'm not sure the bolts or theming like that match the vibe I want", and before that: a more serious look overall, villains menacing.
+- **Out:** bolts, screws, brass, copper boilers, rivets, sawn metal, worn enamel, wood, canvas awnings, little houses, ivy, sailing boats, pastel toy look, a giant's body parts. Make no new ones, in no department. Do not spend time on polishing old ones.
+- **In:** real science fiction and space. Working premise: the hypergiant, the largest star in the sky, burst, and shards of its heart chose a few people. Each fighter carries one star shard in one limb, weapon or machine: that is where the coloured light (aura) comes from. Heroes want to light the star again, villains want its power for themselves. Damage percent = how unstable your core is. Lives = cores.
+- **Material:** pearl white and graphite armour and hulls, deep space blue, glowing plasma lines and cores in the fighter's own colour, crystal, hologram light, thin orbits and ellipses, planets, rings, moons, asteroids. Still bright, clear, cel-shaded with ink lines, never grey corridors.
+- **If you are in the middle of a task:** finish everything that has nothing to do with the theme (rules, camera, hit sizes, training, moves page, touch, load size, layout). Where your task asks for a bolt, a brass plate, a boat or anything else of the old theme, build the function with plain shapes and colours from `theme_kit.gd`, so that the new look can be laid over it, and say in your report where. HUD: the gauge is a glowing core that gets more unstable with damage, not a bolt. The stage gets a completely new picture from another team: do not repaint the old one.
+- The new style guide follows in `docs/STYLE_GUIDE.md`.
+
+An original cel-shaded platform fighter in Godot 4.8. Bright, heroic, science fiction in space. All art, sound and music are made here, by code. No bought or downloaded assets, except open-licence fonts.
 
 ## Read first
 - What we make: `docs/ROSTER.md`. How it looks and sounds: `docs/STYLE_GUIDE.md`.
