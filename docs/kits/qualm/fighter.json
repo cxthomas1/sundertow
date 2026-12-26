@@ -1,0 +1,117 @@
+{
+ "id": "qualm",
+ "name": "QUALM",
+ "title": "Light of a Dead Star",
+ "class": "power",
+ "side": "villain",
+ "weight": 84,
+ "walk": 1.0,
+ "dash": 1.8,
+ "run": 1.6,
+ "dash_frames": 13,
+ "traction": 0.1,
+ "air_speed": 1.14,
+ "air_accel": 0.065,
+ "air_friction": 0.012,
+ "gravity": 0.085,
+ "fall": 1.45,
+ "fast_fall": 2.35,
+ "jump": 35,
+ "short_hop": 17.5,
+ "double_jump": 33,
+ "jumps": 2,
+ "jumpsquat": 3,
+ "height": 19,
+ "width": 6.5,
+ "hurtboxes": [
+  {
+   "a": [
+    0,
+    4.5
+   ],
+   "b": [
+    0,
+    12.8
+   ],
+   "r": 3.4
+  },
+  {
+   "a": [
+    0.4,
+    16
+   ],
+   "b": [
+    0.4,
+    16.6
+   ],
+   "r": 2.6
+  }
+ ],
+ "crouch_hurtboxes": [
+  {
+   "a": [
+    0,
+    4
+   ],
+   "b": [
+    1,
+    9
+   ],
+   "r": 3.6
+  }
+ ],
+ "shield_radius": 12.4,
+ "shield_center": [
+  0,
+  9.5
+ ],
+ "ledge_reach": [
+  8,
+  19
+ ],
+ "steps": {
+  "walk": {
+   "len": 40,
+   "at": []
+  },
+  "run": {
+   "len": 30,
+   "at": []
+  }
+ },
+ "big_bones": {
+  "moon": 1.0
+ },
+ "vars": {
+  "echo": "ready",
+  "rest": 0,
+  "hover": 48,
+  "hovering": false
+ },
+ "kit": {
+  "hover": {
+   "frames": 48,
+   "speed": 0.6,
+   "start_below": 0.35,
+   "hold": 6,
+   "moves": [
+    "n_special",
+    "s_special"
+   ]
+  },
+  "echo": {
+   "center": [
+    0,
+    9.5
+   ],
+   "radius": 5.5,
+   "hp": 6,
+   "life": 360,
+   "delay": 30,
+   "active": 5,
+   "rest_used": 75,
+   "rest_called": 30,
+   "rest_broken": 120
+  }
+ }
+}
