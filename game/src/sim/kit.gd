@@ -17,7 +17,7 @@ func move_start(_sim: MatchSim, _f: SimFighter) -> void: pass
 ## Every frame of a move, after its own motion was set.
 func move_frame(_sim: MatchSim, _f: SimFighter) -> void: pass
 func move_end(_sim: MatchSim, _f: SimFighter) -> void: pass
-## Change a hit before it lands: damage, angle, bkb, kbg, set_kb, hitlag, effect, sfx, launch (list of launch changes, only the largest counts).
+## Change a hit before it lands: damage, angle, dir, bkb, kbg, big, set_kb, hitlag, effect, sfx, launch (list of launch changes, only the largest counts).
 func modify_hit(_sim: MatchSim, _f: SimFighter, _hit: Dictionary, _victim: SimFighter) -> void: pass
 func on_hit(_sim: MatchSim, _f: SimFighter, _hit: Dictionary, _victim: SimFighter) -> void: pass
 func on_hurt(_sim: MatchSim, _f: SimFighter, _hit: Dictionary, _attacker: SimFighter) -> void: pass

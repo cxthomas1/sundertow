@@ -73,7 +73,7 @@ func _kick_off(sim: MatchSim, f: SimFighter, s: Dictionary) -> void:
 	if not f.grounded and not gave_jump: f.jumps_left += int(f.data.kit_data.extra_jump_off); gave_jump = true
 	elif f.grounded: f.refresh_air()
 	boot = sim.spawn_article(f, "boot", f.world(s.offset) - Vector2(0, SOLE), Vector2(s.vx * f.facing, s.vy), _boot_hit(s))
-	boot.life = 0; boot.gravity = s.gravity; boot.drag = s.get("drag", 1.0); boot.radius = s.radius; boot.hit_offset = Vector2(0, SOLE); boot.hurt = true; boot.spin = -13.0; boot.vars = {"resting": false, "returning": false}; boot.hit_by[f.index] = sim.frame + 8
+	boot.shot = true; boot.life = 0; boot.gravity = s.gravity; boot.drag = s.get("drag", 1.0); boot.radius = s.radius; boot.hit_offset = Vector2(0, SOLE); boot.hurt = true; boot.spin = -13.0; boot.vars = {"resting": false, "returning": false}; boot.hit_by[f.index] = sim.frame + 8
 	fx(sim, f, "skip_boot_kick", f.world(s.offset))
 
 func _boot_hit(s: Dictionary, k := 1.0) -> Dictionary:
@@ -141,6 +141,7 @@ func article_tick(sim: MatchSim, a: SimArticle) -> void:
 	if a != boot: return
 	var f: SimFighter = sim.fighters[a.owner]
 	a.angle = fposmod(a.angle + a.spin * a.facing, 360.0) if not a.vars.resting else 0.0
+	a.shot = not a.vars.resting and not a.vars.returning
 	if a.vars.returning:
 		var d := f.center() - Vector2(0, SOLE) - a.pos; var k: float = f.data.moves.n_special_off.recall.speed * (1.0 + a.age * 0.004)
 		if d.length() <= k + 2.0:

@@ -23,5 +23,6 @@ var hit := {}                  # hit data (damage, angle, bkb, kbg ...). Empty =
 var hits := {}                 # fighter index -> true: already hit by this flight
 var hurt := false              # can be hit by fighters (see Kit.article_hurt)
 var hit_by := {}               # fighter index -> frame of the last hit on it
+var shot := false               # a free flying shot: other kits may turn it back or hold it. The kit that spawns it sets this
 var vars := {}
 var alive := true
