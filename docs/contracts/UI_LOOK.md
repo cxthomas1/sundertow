@@ -1,105 +1,103 @@
 # UI look: the burst star
-Pictures: `out/world/ui_*.png`. Drawing code to copy numbers from: `art/concepts/world/ui*.py` (all flat polygons). Units: 1920 x 1080. W = visible width (`App.room`; 2337 on a phone of 844 x 390). Nothing of this is in the game yet.
-**Idea.** One star burst. Its light is one long line, thick at the star, thin at the end. That line is the crossbar of the logo, the top edge of every plate, the ultimate meter and the needle of the clock. Logo star, damage gauge and lives are one drawing: a dark shell with light inside.
-**Rules.** One accent per plate, and it is the fighter's or the player's colour. Gold only for what starts something. No glow blur, no gradients, no scan lines, no made-up readouts, no frames round frames. Ornament: at most one large ellipse or arc per screen.
+Pictures: `out/world/ui_*.png`. **Numbers: `art/concepts/world/ui_look.json`** (colours, core, HUD, fighters), letters `ui_letters.json`, burst `ui_burst.json`, same folder. **Code to copy: `game/src/tools/ui_look_test.gd`, class `Look`**: `light`, `glint`, `blunt`, `text`, `plate`, `glass`, `chosen`, `big_call`, `touch_button`, `star`, `beam`, `logo`, `core`, `number`, `burst_star`. It is checked against the pictures (`ui_look_compare.png`). Copy the numbers into `game/data/ui/look.json`: `art/` is not in the exported game.
+Units 1920 x 1080, y down. W = visible width (2337 on a phone of 844 x 390). `[x, y, w, h]` = rectangle. cap = height of the capitals. Accent = the player's or fighter's colour.
+**Idea.** One star burst. Its light is one line, thick at the star, thin at the end. It is the crossbar of the logo, the top edge of every plate, the ultimate, the needle of the clock and every edge one can stand on.
+**Rules.** Light is white with a gold rim, or a rim in the accent. A gold *plate* only for what starts something (FIGHT, REMATCH). Flat colours: no blur, no gradients, no scan lines, no made-up readouts, no frame in a frame. One large ornament per screen. Never by colour alone.
 
-## Colours (`theme_kit.gd`, constants)
-| Now | New | Use |
+## Colours (`theme_kit.gd`)
+| Today | New | Use |
 |---|---|---|
 | `INK` | `#0B0A1E` | outlines, words on bright plates |
-| `SHEET2` / `SHEET` | `#0A0F2C` / `#121A45` | page, its second tone |
-| `GLASS` / `INK2` | `#1D2757` / `#2A2F4C` | plate at rest / plate that is not possible (words `#7E88B5`) |
-| `RIM` / `TRACE` | `#8E9DDC` / `#2B3872` | line of light at rest / orbits |
-| `PAPER` / `PAPER2` | `#F4F5FC` / `#B4BEE0` | words, chosen plate / lower half of cut words, second words |
-| `PICK` / `PICK2` | `#FFD65A` / `#FFAA2B` | plate that starts something, light of the logo |
-| new `EMBER`, `EMBER2`, `WINE` | `#FF6B2C` `#D9362B` `#7A1B3F` | burst star only |
-| `HEAT` (steps, no blend) | 0 `#F4F5FC`, 50 `#FFE08A`, 100 `#FFA62B`, 150 `#FF5A3C` | damage number |
-| `PLAYER`, `CPU` | unchanged | plates P1 to P4 |
-| `BRASS*`, `TOMATO*`, `CHARGE*`, `BAY*` | delete | the meter takes the pale tone of the fighter |
+| `SHEET2`, `SHEET` | `#0A0F2C`, `#121A45` | page, its second tone |
+| `GLASS`, `INK2` | `#1D2757`, `#2A2F4C` | plate at rest, plate not possible (word `#7E88B5`, no light) |
+| `RIM`, `TRACE` | `#8E9DDC`, `#2B3872` | quiet words, orbits |
+| new `LIGHT`, `LIGHT_RIM` | `#FFFFFF`, `#FFC766` | the line of light and its rim |
+| `PAPER`, `PAPER2` | `#F4F5FC`, `#B4BEE0` | words and chosen plate, lower half of cut words |
+| `PICK`, `PICK2` | `#FFD65A`, `#FFAA2B` | gold plate, its right quarter and the rim of chosen light |
+| new `EMBER`, `EMBER2`, `WINE` | `#FF6B2C`, `#D9362B`, `#7A1B3F` | burst star only |
+| `HEAT`, three steps, no blend | from 0 `#F4F5FC`, 100 `#FFA62B`, 150 `#FF5A3C` | damage number |
+| new `EMPTY`, `METER` | `#1B2247`, `#39457F` | empty life or sign, empty part of the ultimate |
+| `PLAYER`, `CPU` | unchanged | P1 to P4 |
+| `BRASS*`, `TOMATO*`, `CHARGE*`, `BAY*` | delete | fighter colours come from the data: shard, dark, pale, bay |
 
-Fighters: shard, dark, pale, bay. Skip `#2E9BFF #1455B8 #A9DBFF #123F86`; High Five `#FF4F7B #B3204F #FFB3C6 #7A1746`; Humph `#17D39B #0B8264 #A6F7DC #0B5B52`; Qualm `#B9C9FF #5666B8 #F1F4FF #15172E`. Belongs in each fighter's data file as `ui`. Skip and Qualm are provisional until their drawings are chosen.
-
-## Letters
-`art/concepts/world/ui_letters.json` has the layout of `game/assets/fonts/glyphs.json` (cap 700 of 1000, `poly`, `small`, `kern`, the same characters) and two more cuts: `body` (logo) and `bar`. `UiKit._load` can read it as it is. Set `UiParts.SLANT` 0.30 (unchanged). The number uses `small` at every size. TTF and `web/display.woff` still have to be built from it with `art/ui/build_font.py`. Body text stays Inter.
-Sizes (capital height): head 66, call 70 to 82, plate 36 to 40, table 34, smallest 31 (= 11 points on a phone). Inter at least 32.
-
-## Shapes
-| Shape | Proportion |
+## Shapes (h = height of the plate)
+| Shape | Exact |
 |---|---|
-| Plate | Rectangle, only the lower right corner cut: 0.30 x height up, 0.60 x height along. Height at least 123, gap 23 |
-| Line of light, at rest | On the top edge, 4 thick at the left, 1.2 at the right, colour `RIM` |
-| Line, chosen | From 40 left of the plate to 90 right of it, 12 thick to 1.5, accent colour; star at the left corner (radius 40 across, 36 up, white core half as large). Plate pearl, words ink |
-| Call plate (FIGHT, REMATCH) | 141 high, gold, right quarter gold 2 behind a slanted edge; white line 14 to 2, from 60 to 90 left to 160 to 200 right; star 70 x 25 |
-| Tag (P1, CPU 4) | Plate 40 to 52 high in the player's colour, word 31 to 34 in ink, 14 left and right |
-| Needle star | Four hollow points, `r(a) = (abs(cos)^(2/p) + abs(sin)^(2/p))`-type curve, see `glint()`, p 2 to 2.5 |
-| Orbit | Ellipse, height 0.24 x width, tilted -13 degrees, line 3 |
-| Bay edge (select) | Pearl wedge 14 wide at the top, 4 at the bottom, slope 0.2 |
-| Outline of words on a picture | ink, 0.06 x capital height, at least 5 |
+| Plate | Only the lower right corner is cut: 0.30 h up, 0.60 h along. At least 123 high, gap 23 |
+| Light `(x0, y, x1, w0, w1, rim)` | Trapezoid, w0 thick at x0, w1 at x1, in the rim colour; on it a white one to 94% of the length, 0.46 w0 to 0.30 w1 |
+| At rest | plate `GLASS`, light on the top edge, y + 2, 4.5 to 1.4, gold rim, word pearl |
+| Chosen | plate pearl, word ink, light from 40 left to 90 right of the plate, 13 to 1.8, rim accent (menus: gold 2); star on the left corner: 46 x 42 rim, 26 x 26 white |
+| Call plate | 141 high, gold, from 74% of the width gold 2 behind an edge leaning 0.36 h; light 80 left to 180 right, 15 to 2; star 72 x 30 and 58 x 22; word ink, cap 70 to 82 |
+| Tag (P1, CPU 4) | plate in the player's colour, 40 to 52 high, cut 0.26 h; word ink, cap 31 to 34, 15 in |
+| Star `glint(rx, ry, p)` | each quarter: x = rx (1 - t)^p, y = ry t^p, six steps, p 2.6 |
+| Outline of words on a picture | ink, round corners, 5 at cap 31, 6 at 66, 9 at 112 |
+| Bay edge (select) | pearl wedge, 14 wide at the top, 4 at y 738, leaning 0.2 to the left going down |
 
-## Core (`HudBlock._core`, new; `UiParts.core` for lives)
-Outline = the cut of the fighter (`CUT` in `ui_core.py`, 5 to 8 corners, radius 1). One plate per side, open in the middle (40%). Tones `#6C78A8 #434D7C #272E54` by direction, each with 10% shard colour; outer 13% lighter. Ink outside 0.085 x radius.
-| State | From | Plates out | Turn | Light leaking (x radius) | Heart | Pulse every |
+**Needles.** `UiShape` loses its soft rim at corners under 60 degrees, so needles get steps. Send every light, star and leak through `blunt()` first (cuts the tip flat, 0.3 px). `UiShape` wants outer loops not clockwise, holes clockwise.
+**Letters.** `ui_letters.json` has the layout of `glyphs.json` and replaces it. Cuts: `poly` from cap 60 (middle bars lie free), `small` under it, `body` for the logo. Smallest cap 31 (11 points on a phone). Longer text stays Inter, at least 32.
+
+## Core (`Look.core`)
+Outline = `cut` of the fighter, radius 1. One plate per side, open in the middle (0.40). Shell `#46508A` towards the light (up left), `#2A3160`, `#171C3E`, each with 10% shard colour; outer 13% of a plate lighter by 16, 7, 0%. Ink 0.085 r. Under the plates: shard colour, a quarter pale.
+| State | From | Plates out | Turn | Light leaks (x r) | Heart | A pulse every |
 |---|---|---|---|---|---|---|
-| Whole | 0 | 0 | 0 | none, only seams | diamond 0.30 | none |
-| Cracked | 50 | 0.15, top two only | 5 deg | 1 up, 1.50 | star 0.34 | 60 frames |
-| Leaking | 100 | 0.17 | 6 deg | 3, up to 1.56 | star 0.46 | 36 frames |
-| Critical | 150 | 0.36, plates 0.86 | 15 deg | 5 to 6, up to 1.95 | star 0.66 | 20 frames |
+| Whole | 0 | 0 | 0 | none, thin seams | diamond 0.30 | none |
+| Cracked | 50 | 0.20, only the two at the top | 7 | 1, straight up, 1.46 | star 0.36 | 60 frames |
+| Leaking | 100 | 0.17 | 6 | 3, to 1.50 | star 0.46 | 36 |
+| Critical | 150 | 0.36, size 0.86 | 15 | 5 or 6, to 1.80 | star 0.66 | 20 |
 
-Pulse: `b = pow(1 - (t % n) / n, 2.2)`; light x (1 + 0.18 b), plates out x (1 + 0.5 b), heart x (1 + 0.35 b). It changes shape, not brightness, and never comes more than three times a second. The ray that points up stays under 74 units, or it crosses the floor line.
-Number: whole to 99; from 100 one cut (slope 0.105, 0.20 x cap above the base line, slit 0.045 x cap); from 150 the halves stand 0.05 x cap apart to each side with a pearl line 0.025 x cap round them. The cut never runs through the middle, so 0 cannot look like 8.
-Life: fighter's outline, coloured rim, dark shell (0.75), white diamond (0.55). Gone: outline only.
+Pulse every n frames: b = (1 - (t mod n) / n)^2.2. Plates out x (1 + 0.5 b), leaks x (1 + 0.08 b), heart x (1 + 0.35 b). Shape only, no flash, at most 3 a second.
+Number (`Look.number`): pearl and whole to 99; from 100 orange with one cut (rises 0.105, 0.20 cap over the base line, gap 0.045 cap); from 150 red, gap 0.06, halves 0.05 cap to the right and left, pearl line 0.025 cap. No percent sign.
+Life: outline of the fighter in shard colour, dark shell 0.75, white diamond 0.58 x 0.42, ink 0.25 r. Gone: `EMPTY`, line `RIM`, no diamond.
 
-## Block (local units, origin = middle of the core, at y 966; right half of the picture is the mirror image, words are not)
-| Part | Place |
+## HUD block (origin = middle of the core; right half of the screen = mirror image, words and digits are not mirrored)
+Core r 48. Number cap 92, x 100, base +32. Ultimate x 92, y +49, 372 long, 13 to 5 thick, ink 5 round it: `METER`, over it the shard colour, over it white at 52% thickness; it fills away from the core. Full: star 50 x 34 at the end, and the name becomes ULTIMATE. Tag x 96, y +63, 40 high, cap 31; name 12 beside it, cap 31. Orbit: arc of 128 to 232 degrees on the outer side, `PAPER2` 3.5 on ink 11 (both / root of the scale). Spare lives on it round 180 degrees: all lives = core + spares; more than 3: one spare and `x N`. Kit sign x 100 + width("888") + 18, y -12, 60 high, no frame: Skip boot, High Five five lamps, Humph tank, Qualm two echoes (`kit()` in `ui_match.py`).
+| Players | Scale | y | Core x | Life r | Orbit r, step | Tag + name at most | Kit |
+|---|---|---|---|---|---|---|---|
+| 2 | 1.0 | 966 | 130, W-130 | 16.5 | 82, 34 | 500 | 1.0 |
+| 3, 4 | 0.72 | 974 | 92, 580, W-580, W-92 | 18.5 | 84, 36 | 340 outside, 296 inside | 0.72 |
+| 2 touch | 1.0 | 966 | 566, W-631 | 18.5 | 84, 36 | 470 | 1.0 |
+| 3, 4 touch | 0.60 | 974 | 572, 890, W-955, W-637 | 26 | 92, 40 | tag only | none |
+
+Three players leave out the third place. Tag and name are drawn at 1 / scale, so they stay cap 31. With 3 and 4 the word in the tag is at most 105 wide: CPU 4 gets narrower but keeps its number, or two of them differ by colour only. 0.60: ultimate 232 long. Measured at the worst (888, all lives, ultimate full, strongest pulse): y 886 to 1072, 9 units between the middle blocks, 14 on a phone. HUD SIZE may only make it smaller.
+Clock: cap 50, middle W/2, base 71, ink 7; light from 24 to 244 beside the digits, y 45, 6.4 thick to a needle. Last ten seconds `#FF5A3C`, scale 1.3.
+Marks: tag 40 high, cap 31, its needle 26 down to the head. Outside the picture: eight-sided window r 58 in the player's colour with the face, needle towards the fighter to 1.75 r, `2 M` cap 31 under it.
+
+## Touch (`game/data/ui/touch.json` is the source; ours and theirs agree)
+Ink under a button 28%, under the stick 22%; 10% within 4 frames while a fighter is behind it. Down: the colour at 80%, ring white, sign ink. Ring 6, sign and word (cap 31, ink 5) never fade. Middle from the right and lower edge in points, size: ATTACK 148/70 92, HEAVY 106/158 74, SPECIAL 56/92 74, JUMP 236/112 76, SHIELD 42/178 66, GRAB 128/232 62, ULTIMATE 54/252 64 (added by the web team, only while the meter is full; not in the pictures). Stick 112/104 from the left, 128, knob 62.
+
+## Screens
+| Screen | Exact |
 |---|---|
-| Core | radius 48 |
-| Orbit with spare lives | arc of radius 82, 128 to 232 degrees on the outer side, line 3.5 in ink 11; lives radius 16.5, 34 degrees apart. Core plus spares = all lives. More than 3: one spare and `x N` |
-| Number | cap 92, from x 100, base line y +32 |
-| Ultimate | line from x 92, length 372, y +49, 13 to 5 thick, ink 5 round it, empty `#39457F`; fills away from the core in the pale tone with a white tip. Full: white, star 48 x 32 at the end, and the word ULTIMATE instead of the name |
-| Tag and name | tag from x 96, y +63, 40 high; name cap 31 beside it |
-| Kit | after three digits, x 100 + width("188") + 24, 64 high, no window: Skip boot, High Five five lamps, Humph tank, Qualm two echoes |
+| Title | Page, burst r 500 at (W/2 - 20, 640), villain left at W/2 - 500, 860 high, facing the star, rim `#B9C9FF` 5 on that side; deck (`deck()` in `ui_scene.py`) from W/2 + 150 to the right edge, line of light y 1030; hero at W/2 + 460, 740 high, foot 1022, rim `#FFF1C2`. Logo middle W/2, base 250, cap 116, outline 9 `SHEET2`, reach 2.2 and 1.6. Chosen plate `[96, 918, word + 104, 104]` PRESS ANY BUTTON, on touch `[150, 899, word + 104, 123]` TAP TO START, cap 40. Over the running arena: the same without burst and deck |
+| Select | Places as today. Bays to y 738, light 17 to 5 in the player's colour on top; tag y 34; name cap 66, base 178 (touch 234, under BACK), HERO or VILLAIN cap 31, 50 lower. READY and LEVEL plates y 595, 123 high. Colours: no plate, four diamonds 66 apart (21 x 27, chosen 31 x 40 pearl with the colour inside), two arrows, ink 6 round each, y 449 to 572, all of it can be touched. Tiles 186 x 123, y 762, gap 23, nine fit; free place `#10183F` with an empty life. Row below y 929: cores `[28, 380]`, time `[431, 250]`, STAGE `[704, 300]`, MOVES `[1027, 220]`, FIGHT `[1290, 911, 602, 141]`; phone: margin 130, x and w scaled to fit |
+| Results | Name cap 112, base 312, WINS cap 84, base 440, in the pale tone, light beside it. Table x 60, w 1000, rows 70 high, 78 apart from y 540, winner pearl; columns 590, 714, 846, 978, heads cap 31. REMATCH `[60, 890, 520, 141]`, FIGHTER SELECT `[610, 899, 230, 132]`, MAIN MENU `[863, 899, 230, 132]`. Winner at x 1545, 860 high, foot 1004; burst r 540 at (1770, 380); deck from 1190, light y 1012 |
+| Other pages | Page of two tones (`space()`), plates as above, one arc `TRACE` 3 |
 
-| Players | Scale | Core x, no touch | Core x, touch |
-|---|---|---|---|
-| 2 | 1.0 | 130, W-130 | 566, W-631 |
-| 3 | 0.72 / touch 0.60 | 92, 580, W-92 | 566, 886, W-631 |
-| 4 | 0.72 / touch 0.60 | 92, 580, W-580, W-92 | 566, 886, W-951, W-631 |
+Logo (`Look.logo`): the first I is the star, without an I it stands in the first O, else in the gap nearest 62% (`place()` in `ui_logo.py`). Letters grow from the star outwards, 1 + 0.8 d / 10 cap. Light at 0.497 cap: 0.140 cap thick at the star, 0.074 at the ends; the letters keep 0.034 cap clear. Icon: first letter 0.70 x 0.72 of the side, slit 0.09, star 0.40 up and down, light from edge to edge.
+Burst (`Look.burst_star`): fronts from the file, then rings r 0.60, 0.42, 0.27 (height 0.30, tilt -24, far half thinner), two needles 0.98 r across them, core 0.088 r.
 
-At 0.72 and 0.60 tag and name keep their size (31). At 0.60 the line is 232 long, no name, no kit, y 974. Everything lies between y 886 and 1076: the lowest 18%. HUD SIZE may only make it smaller. `set_fade(0.35)` stays.
-
-## Arriving and leaving (frames, `UiKit.away`)
+## Arriving and leaving (frames)
 | What | In | Out |
 |---|---|---|
-| Plate | 0 to 8 from 300 right, clipped to its own rectangle; the line of light is there first. Stops dead. 9: line 4 to 12 thick and star 44 x 36, back in 6 | 6, to the left; the line goes 2 later |
-| Plate chosen | pearl at once; line runs from the star to its end in 4 | 3 |
-| Bays | 8, along their slanted edge, 2 apart | 6 |
-| Words of a match | halves from both sides in 8, on the line of light; lock 9: line x 2, star at the end | 8, the same way |
-| Damage | number jumps as today; core gets one full pulse, 10 | |
-| Life lost | plates fly outwards 14, light 20 | place stays an outline |
-| Life back | 0 to 14 a spare leaves the orbit along an arc and grows to 48; 14 closes, star 110 x 84; 20 done | |
-| Change of screen (`Blades`) | two dark halves, 8, meet on the line of light; pulse 1 | 8 |
-| Logo | line 0 to 10 out of the star, halves 4 to 12 from both sides | with the screen |
+| Plate | light is there first; plate slides 300 from the right inside its own rectangle, 0 to 8, stops dead; 9: light 13 thick and star, back in 6 | 6 to the left, light 2 later |
+| Chosen | pearl at once, light runs out of the star in 4 | 3 |
+| Bays | 8 along their edge, each 2 later | 6 |
+| Words of a match | halves from both sides in 8 on the light; 9: light twice as thick | 8, the same way |
+| Damage | number at once, core one full pulse (10) | |
+| Life lost, new life | plates fly out 14, leaks 20 | 0 to 14 a spare flies in and grows to 48, 14 the shell closes, star 110 x 84, 20 done |
+| Change of screen | two dark halves, 8, meet on the light | 8 |
+| Logo | light out of the star 0 to 10, halves 4 to 12 | with the screen |
 
-## Part, and the function that changes
+## Part, and the function of today that changes (`game/src/ui/`, screens in `screens/`)
 | Part | File: function |
 |---|---|
-| Colours, letters, outline | `theme_kit.gd`: constants, `_load`; `enamel` gets `line()` instead of rim and shade; new `taper(a, b, w0, w1)`, `glint`, `ell`; delete `bolt`, `hole`, `bolt_side`, `bolt_head`, `_bolt_parts`, `PITCH`, `BRASS*` when nobody calls them |
-| Plates | `ui_parts.gd`: `plate`, `call_plate`, `stepper`, `lid`, `back`, `pick`, `rail`, `gauge` |
-| Core, orbit, burst | `ui_parts.gd`: `core`, `orbits`, `burst`; page `page` |
-| Logo | `logo.gd`: `build` (letters from `body`; perspective from the star outwards, 1 + 0.8 x distance / 10 cap; two `UiShape.split` with slope 0 at 0.497 cap, slit = line + 0.034 cap each side), `_half` (above pearl, below pearl 2), `_axis` (line 0.140 cap at the star, 0.074 at the ends, needle 0.9 cap), `_bolt` becomes `_star` (0.92 cap up and down); delete `_screw`, `_side_bolt`, `_side`. Star stands for the first I, else in the first O, else in the gap nearest 62% |
-| Icon | `icon.gd`: first letter, same cut, star with four side points; 512, 180 (no rounding), 64 |
-| Title | `title_screen.gd`: `_line`, `_call`; burst star behind the hero in `backdrop.gd` or as 2D |
-| Menu, options, controls, moves | `menu_screen.gd` `_sheet`, `_rack`, `_foot`; the others follow from `UiParts` |
-| Select | `select_screen.gd`: `_bays`, `_names`, `_line`, `_lines`, `_strip`, `_rail`, `_call`. Places stay. On touch the name goes 46 lower, under BACK. Tiles: 186 x 117, nine fit in 1864 |
-| Block | `hud.gd`: `_layout`, `BASE`, `CENTERS`, `SCALES`, `_warm`. `hud_block.gd`: `_num`, `_rail` (tag, name, line), `_bolt` becomes `_core`, `_burst`, `_kit`, `tick`, `ko`, `back`; delete `_plate`, `_bust`, `_frame` |
-| Kit | `hud_kit.gd`: `has`, `draw`, and one function per fighter; the bolt in `_boot` becomes a small core |
-| Clock | `hud_timer.gd`: `_body`: cap 50, base line y 71, needle 220 to each side; last ten seconds `#FF5A3C`, scale 1.3 |
-| Words | `hud_banner.gd`: `_half`, `_half_ink`, `_back`, `_front` (no bolts), `SAW` 0 |
-| Marks | `hud_marks.gd`: `_pin`, `_pointer`, `_bubble`, `_arrow`, `_dist`: tag with a needle; eight-sided window radius 58 in the player's colour |
-| Results | `results_screen.gd`: `_field`, `_word`, `_table` (rows 70 high, 78 apart), `_menu` |
-| Touch | `ui_parts.gd`: `touch_button`, `stick`, `TOUCH_COL`; `web/shell.css`: ink at 62%, ring 6 in the colour of the action, pearl word. Places as today |
+| Colours, letters, shapes | `theme_kit.gd`: constants, `_load`, `heat`, `shade`, `enamel`; delete `bolt`, `hole`, `bolt_side`, `bolt_head`, then `_bolt_parts` (`UiParts.disc` still uses its `face`) |
+| Plates, core, burst, page | `ui_parts.gd`: `page`, `core`, `orbits`, `call_plate`, `lid`, `burst`, `rail`, `back`, `plate`, `stepper`, `gauge`, `pick`, `touch_button`, `stick` |
+| Logo, icon | `logo.gd`: `build`, `_screw`, `_bend`, `_body`, `_side`, `_half`, `_bolt`, `_side_bolt`, `_axis`; `icon.gd` |
+| Title, select, results | `title_screen.gd`: `_line`, `_call`. `select_screen.gd`: `line_rect`, `tile`, `_bays`, `_names`, `_line`, `_lines`. `results_screen.gd`: `_rect`, `_field`, `_word`, `_table`, `_menu` |
+| Menu, pause | `menu_screen.gd`: `_sheet`, `_rack`, `_foot`. `pause_screen.gd`: `_sheet`, `_rows`. The other pages follow from `UiParts` |
+| Block | `hud.gd`: `BASE`, `CENTERS`, `SCALES`, `_layout`, `_warm`. `hud_block.gd`: `_num`, `_rail`, `_burst`, `_kit`, `tick`, `ko`, `back`; `_bolt` becomes the core; delete `_plate`, `_bust`, `_frame`. `hud_kit.gd`: `has`, `draw`, `_boot` and one function per fighter |
+| Clock, words, marks | `hud_timer.gd`: `_body`. `hud_banner.gd`: `DEF`, `_half`, `_half_ink`, `_back`, `_front`. `hud_marks.gd`: `_pin`, `_pointer`, `_bubble`, `_arrow`, `_dist` |
 
-## Words that belong to the old story
-LAST BOLT becomes LAST CORE. LAST LEGS and TOPPLED! are open: the producer decides (they are in `DEF`). BOLTS as a rule becomes CORES. Tag line: undecided, not in any picture.
-## Not tested
-Drawn with a browser, not with Godot. Movement, speed and frame rate were not judged. Stage and the figures of Skip and Qualm in the pictures are stand-ins.
+Words: LAST BOLT becomes LAST CORE, the rule BOLTS becomes CORES. LAST LEGS and TOPPLED! wait for the producer. No tag line in the game yet.
+**Not tested:** movement, feel and speed; screens and HUD as a whole were only drawn in the browser. Drawn by Godot: logo, plates, two touch buttons, burst, core and number at 0, 60, 120, 180. The rim of `UiShape` makes everything about half a pixel fatter there. Build shapes once and keep them. Qualm's figure is a stand-in.

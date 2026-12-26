@@ -1,0 +1,34 @@
+{
+"_": "The numbers of the interface look. The pictures (ui_*.py) and the test in the real renderer (game/src/tools/ui_look_test.gd) both read this file. Words: docs/contracts/UI_LOOK.md. Lengths in 1920 x 1080 units, x right, y down, angles in degrees.",
+"colour": {
+ "ink": "#0B0A1E", "space": "#0A0F2C", "space2": "#121A45", "glass": "#1D2757", "graph": "#2A2F4C", "graph_word": "#7E88B5", "line": "#8E9DDC", "trace": "#2B3872", "empty": "#1B2247", "meter": "#39457F",
+ "pearl": "#F4F5FC", "pearl2": "#B4BEE0", "light": "#FFFFFF", "light_rim": "#FFC766", "gold": "#FFD65A", "gold2": "#FFAA2B", "ember": "#FF6B2C", "ember2": "#D9362B", "wine": "#7A1B3F",
+ "player": ["#FF5A4E", "#2F8FFF", "#FFB01F", "#27B36A"]},
+"heat": [[0, "#F4F5FC"], [100, "#FFA62B"], [150, "#FF5A3C"]],
+"fighter": {
+ "_": "cut = the outline of the core, unit radius",
+ "skip": {"name": "SKIP", "side": "HERO", "shard": "#2E9BFF", "dark": "#1455B8", "pale": "#A9DBFF", "bay": "#123F86", "suits": ["#FFC928", "#2F8FFF", "#FF7AA8", "#4C9A5B"], "cut": [[0, -1], [0.82, -0.34], [0.5, 0.6], [0, 1], [-0.5, 0.6], [-0.82, -0.34]]},
+ "high_five": {"name": "HIGH FIVE", "side": "HERO", "shard": "#FF4F7B", "dark": "#B3204F", "pale": "#FFB3C6", "bay": "#7A1746", "suits": ["#2B4FD0", "#C23A4A", "#3C8C6C", "#5B5F78"], "cut": [[0, -1], [0.951, -0.309], [0.588, 0.809], [-0.588, 0.809], [-0.951, -0.309]]},
+ "humph": {"name": "HUMPH", "side": "HERO", "shard": "#17D39B", "dark": "#0B8264", "pale": "#A6F7DC", "bay": "#0B5B52", "suits": ["#B4DC8C", "#C98BE0", "#F0B45A", "#7CC7E8"], "cut": [[0, -1], [0.7, -0.5], [0.7, 0.5], [0, 1], [-0.7, 0.5], [-0.7, -0.5]]},
+ "qualm": {"name": "QUALM", "side": "VILLAIN", "shard": "#B9C9FF", "dark": "#5666B8", "pale": "#F1F4FF", "bay": "#15172E", "suits": ["#2A2C4A", "#6A2034", "#1D4B4A", "#5C5F78"], "cut": [[0, -1.1], [0.36, -0.3], [0.62, 0.06], [0.26, 0.42], [0, 1.1], [-0.26, 0.42], [-0.62, 0.06], [-0.36, -0.3]]}},
+"core": {
+ "_": "shell and bevel: towards the light, sideways, away from it. bevel = share of white in the outer 13 percent of a plate. States: from = damage, out = plates move away from the middle, turn = degrees, size = of a plate, only = 1 all plates, 0 the two at the top, leak = [corner, length], wide = half width of a leak at its foot, heart = size of the white star, pulse = frames from one to the next, 0 none. beat = how much a pulse at its strongest adds to the way of the plates, the leaks, the heart. Everything else is a share of the radius",
+ "shell": ["#46508A", "#2A3160", "#171C3E"], "tint": 0.10, "bevel": [0.16, 0.07, 0.0], "beat": {"out": 0.5, "leak": 0.08, "heart": 0.35}, "middle": [-0.05, -0.06], "ink": 0.085, "wobble": [0.4, -1.0, 0.8, -0.5, 1.0, -0.8, 0.6, -0.3],
+ "states": [
+  {"name": "WHOLE", "from": 0, "out": 0.0, "turn": 0, "size": 1.0, "only": 1, "open": 0.40, "leak": [], "wide": 0.0, "heart": 0.30, "pulse": 0},
+  {"name": "CRACKED", "from": 50, "out": 0.20, "turn": 7, "size": 1.0, "only": 0, "open": 0.40, "leak": [[0, 1.46]], "wide": 0.30, "heart": 0.36, "pulse": 60},
+  {"name": "LEAKING", "from": 100, "out": 0.17, "turn": 6, "size": 1.0, "only": 1, "open": 0.40, "leak": [[0, 1.46], [3, 1.50], [1, 1.40]], "wide": 0.17, "heart": 0.46, "pulse": 36},
+  {"name": "CRITICAL", "from": 150, "out": 0.36, "turn": 15, "size": 0.86, "only": 1, "open": 0.50, "leak": [[0, 1.46], [1, 1.56], [2, 1.75], [3, 1.62], [4, 1.80], [5, 1.40]], "wide": 0.24, "heart": 0.66, "pulse": 20}]},
+"hud": {
+ "_": "Block: origin = middle of the core. The right half of the screen is the mirror image. life = radius of a spare life, orbit = radius of their orbit, step = degrees from one to the next, room = most width of tag and name together, kit = size of the kit sign, long = length of the ultimate, bare = no name and no kit, short = most width of the word in the tag, CPU 4 gets narrower, it keeps its number. x: number = distance from the side, negative = from the right side, touch is measured on a picture 2337 wide",
+ "core": 48, "number": {"x": 100, "base": 32, "cap": 92}, "meter": {"x": 92, "y": 49, "long": 372, "thick": [13, 5]}, "tag": {"x": 96, "y": 63, "high": 40, "cap": 31}, "arc": [128, 232],
+ "layout": {
+  "2": {"scale": 1.0, "y": 966, "x": [130, -130], "life": 16.5, "orbit": 82, "step": 34, "room": [500, 500], "kit": 1.0},
+  "4": {"scale": 0.72, "y": 974, "x": [92, 580, -580, -92], "life": 18.5, "orbit": 84, "step": 36, "room": [340, 296, 296, 340], "kit": 0.72, "short": 105},
+  "2 touch": {"scale": 1.0, "y": 966, "x": [566, -631], "life": 18.5, "orbit": 84, "step": 36, "room": [470, 470], "kit": 1.0},
+  "4 touch": {"scale": 0.60, "y": 974, "x": [572, 890, -955, -637], "life": 26, "orbit": 92, "step": 40, "long": 232, "bare": true, "short": 105}}},
+"touch": {
+ "_": "Points of a phone that is 390 high, from the right and the lower edge: [x, y, size]. fill = share of ink under a button, behind = the same while a fighter is behind it, reached in `frames` frames",
+ "fill": 0.28, "stick_fill": 0.22, "behind": 0.10, "frames": 4, "ring": 6, "stick": [112, 104, 128, 62],
+ "attack": [148, 70, 92, "#FF5A4E"], "heavy": [106, 158, 74, "#FFC93A"], "special": [56, 92, 74, "#2F8FFF"], "jump": [236, 112, 76, "#27B36A"], "shield": [42, 178, 66, "#B9C9FF"], "grab": [128, 232, 62, "#A58BE0"]}
+}
