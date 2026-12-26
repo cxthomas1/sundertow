@@ -55,6 +55,7 @@ func _press(a: Array) -> void:
 		"stats": show_stats = not show_stats; page.stats("" if not show_stats else "...")
 		"touch": DeviceInput.touch = self
 		"no_touch": DeviceInput.touch = null
+		"fighter_size": CameraRig.fighter_size = float(a[1]) if a.size() > 1 else 0.0        # how large the camera draws fighters: 1 = computer, 1.2 = phone (the standard with touch), up to 1.6. 0 = by device
 
 func _key(code: int, on: bool) -> void:
 	if _keys.get(code, false) == on: return

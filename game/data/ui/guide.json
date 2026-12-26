@@ -1,0 +1,47 @@
+{
+ "_note": "The MOVES page: how every move is pressed and what it is good for, the same for all fighters. Owner: menus. how: words of src/ui/move_guide.gd. A fighter's own file data/fighters/<id>/guide.json changes names and lines, and adds rows. A line is at most 36 letters long.",
+ "tabs": ["BASICS", "GROUND", "AIR", "SPECIAL", "GRAB"],
+ "rows": [
+  {"tab": "BASICS", "slot": "ultimate", "name": "ULTIMATE", "how": ["attack", "+", "special"], "text": "The ultimate. Needs a full meter."},
+  {"tab": "BASICS", "slot": "go_big", "name": "GO BIG", "how": ["heavy:side", "HOLD"], "text": "Hold a heavy to the end: it grows.", "anim": "f_heavy", "move": "f_heavy"},
+  {"tab": "BASICS", "slot": "tilt", "name": "TILT", "how": ["tilt:side"], "text": "A light push. Quick and safe.", "anim": "f_tilt", "move": "f_tilt"},
+  {"tab": "BASICS", "slot": "heavy", "name": "HEAVY", "how": ["heavy:side"], "text": "Slow, and it sends them far.", "anim": "f_heavy", "move": "f_heavy"},
+  {"tab": "BASICS", "slot": "shield", "name": "SHIELD", "how": ["shield"], "text": "Stops hits, not grabs. It wears down.", "anim": "shield"},
+  {"tab": "BASICS", "slot": "parry", "name": "PARRY", "how": ["shield"], "text": "Shield just before you are hit.", "anim": "shield"},
+  {"tab": "BASICS", "slot": "roll", "name": "ROLL", "how": ["shield", "+", "side"], "text": "Slips past a hit, to the other side.", "anim": "roll_f"},
+  {"tab": "BASICS", "slot": "spot_dodge", "name": "DODGE", "how": ["shield", "+", "down"], "text": "Lets a hit or a grab pass, on the spot.", "anim": "spot_dodge"},
+  {"tab": "BASICS", "slot": "short_hop", "name": "SHORT HOP", "how": ["jump", "TAP"], "text": "Let go at once for a low jump.", "anim": "jump"},
+  {"tab": "BASICS", "slot": "home", "name": "GET BACK", "how": ["jump", "THEN", "up", "special"], "text": "Off the stage: jump first, then this.", "anim": "u_special"},
+
+  {"tab": "GROUND", "slot": "jab1", "name": "JAB", "how": ["attack"], "text": "Fastest hit. Press again to go on."},
+  {"tab": "GROUND", "slot": "dash_attack", "name": "DASH ATTACK", "how": ["RUN", "attack"], "text": "Catches someone who lands."},
+  {"tab": "GROUND", "slot": "f_tilt", "name": "SIDE TILT", "how": ["tilt:side"], "text": "Keeps others at a distance."},
+  {"tab": "GROUND", "slot": "f_heavy", "name": "SIDE HEAVY", "how": ["heavy:side"], "text": "Knocks them out at the edge."},
+  {"tab": "GROUND", "slot": "u_tilt", "name": "UP TILT", "how": ["tilt:up"], "text": "Against jumps. Starts a string."},
+  {"tab": "GROUND", "slot": "u_heavy", "name": "UP HEAVY", "how": ["heavy:up"], "text": "Knocks out upwards. After a parry."},
+  {"tab": "GROUND", "slot": "d_tilt", "name": "DOWN TILT", "how": ["tilt:down"], "text": "Low and quick. Follow it with a jump."},
+  {"tab": "GROUND", "slot": "d_heavy", "name": "DOWN HEAVY", "how": ["heavy:down"], "text": "Hits both sides. Against rolls."},
+
+  {"tab": "AIR", "slot": "n_air", "name": "NEUTRAL AIR", "how": ["AIR", "attack"], "text": "Stays out long. Safe when you land."},
+  {"tab": "AIR", "slot": "f_air", "name": "FORWARD AIR", "how": ["AIR", "forward", "attack"], "text": "Chase someone off the stage."},
+  {"tab": "AIR", "slot": "b_air", "name": "BACK AIR", "how": ["AIR", "back", "attack"], "text": "The strongest hit in the air."},
+  {"tab": "AIR", "slot": "u_air", "name": "UP AIR", "how": ["AIR", "up", "attack"], "text": "Keeps someone up in the air."},
+  {"tab": "AIR", "slot": "d_air", "name": "DOWN AIR", "how": ["AIR", "down", "attack"], "text": "Straight down on someone below."},
+  {"tab": "AIR", "slot": "air_dodge", "name": "AIR DODGE", "how": ["AIR", "shield"], "text": "Once in the air. Push: a short dash.", "anim": "air_dodge"},
+  {"tab": "AIR", "slot": "fast_fall", "name": "FAST FALL", "how": ["AIR", "down"], "text": "Push down quickly on the way down.", "anim": "fast_fall"},
+
+  {"tab": "SPECIAL", "slot": "n_special", "name": "SPECIAL", "how": ["special"], "text": ""},
+  {"tab": "SPECIAL", "slot": "s_special", "name": "SIDE SPECIAL", "how": ["side", "special"], "text": ""},
+  {"tab": "SPECIAL", "slot": "u_special", "name": "UP SPECIAL", "how": ["up", "special"], "text": ""},
+  {"tab": "SPECIAL", "slot": "d_special", "name": "DOWN SPECIAL", "how": ["down", "special"], "text": ""},
+
+  {"tab": "GRAB", "slot": "grab", "name": "GRAB", "how": ["grab"], "text": "Goes through a shield."},
+  {"tab": "GRAB", "slot": "shield_grab", "name": "SHIELD GRAB", "how": ["shield", "+", "attack"], "text": "The answer to a hit on your shield.", "anim": "grab", "move": "grab"},
+  {"tab": "GRAB", "slot": "dash_grab", "name": "DASH GRAB", "how": ["RUN", "grab"], "text": "Catches someone who only shields."},
+  {"tab": "GRAB", "slot": "pummel", "name": "PUMMEL", "how": ["HELD", "attack"], "text": "A few hits before the throw."},
+  {"tab": "GRAB", "slot": "f_throw", "name": "FORWARD THROW", "how": ["HELD", "forward"], "text": "Off the stage with them."},
+  {"tab": "GRAB", "slot": "b_throw", "name": "BACK THROW", "how": ["HELD", "back"], "text": "When the edge is behind you."},
+  {"tab": "GRAB", "slot": "u_throw", "name": "UP THROW", "how": ["HELD", "up"], "text": "Up, for a hit from below."},
+  {"tab": "GRAB", "slot": "d_throw", "name": "DOWN THROW", "how": ["HELD", "down"], "text": "Starts a string at low damage."}
+ ]
+}

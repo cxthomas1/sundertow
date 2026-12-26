@@ -7,7 +7,7 @@ const TOP := 176.0; const W := 1500.0; const X := 210.0
 const SIZE := {"head": 150.0, "sub": 84.0, "line": 66.0, "gap": 40.0, "law": 33.0, "part": 64.0}
 static var _lines: Array = []            # [[kind, text, y], ...]
 static var _tall := 0.0
-var pos := 0.0; var goal := 0.0; var page: HudPart; var sheet: HudPart; var held := {}; var _drawn := -1.0
+var pos := 0.0; var goal := 0.0; var page: HudPart; var sheet: HudPart; var _drawn := -1.0; var _from := 0.0
 
 static func build() -> void:
 	if not _lines.is_empty(): return
@@ -31,7 +31,7 @@ static func _wrap(s: String) -> Array:
 		out.append(["law", cur])
 	return out
 
-func _open(_a: Dictionary) -> void: leave = 8; build(); sheet = layer(_sheet); page = layer(_page); _tick(); zones = [[Rect2(1790, TOP, 90, 800), "bar"]]
+func _open(_a: Dictionary) -> void: leave = 8; build(); sheet = layer(_sheet); page = layer(_page); _tick(); zones = [[Rect2(0, TOP, 1740, 796), "page"], [Rect2(1766, TOP, 140, 796), "bar"]]
 func _limit() -> float: return maxf(0.0, _tall - 780.0)
 func _tick() -> void:
 	var k := UiKit.away(t, 9) * -2300.0
@@ -51,23 +51,30 @@ func press(e: Dictionary) -> bool:
 		_: return false
 	return true
 func wheel(n: int) -> void: move(n * 160.0)
-func click(id: Variant, p: Vector2) -> void: if id == "bar": goal = clampf((p.y - TOP) / 780.0, 0.0, 1.0) * _limit()
+func click(id: Variant, p: Vector2) -> void:
+	if id == "bar": drag(id, p)
+	_from = p.y
+## A finger moves the sheet itself, or the mark at the side.
+func drag(id: Variant, p: Vector2) -> void:
+	if id == "bar": goal = clampf((p.y - TOP - 40.0) / 716.0, 0.0, 1.0) * _limit()
+	else: goal = clampf(goal - (p.y - _from) * 1.6, 0.0, _limit()); _from = p.y
 
 func _sheet(ci: CanvasItem) -> void:
-	UiKit.fill(ci, UiParts.p2([-300, -10, 2260, -10, 1930, 1090, -300, 1090]), UiKit.PAPER); UiParts.stroke(ci, Vector2(2262, -10), Vector2(1932, 1090), 12.0, UiKit.INK); UiParts.boot_drawing(ci, Vector2(1290, 380), 4.6)
+	UiParts.page(ci); UiParts.orbits(ci, Vector2(1420, 570), 360.0)
 func _page(ci: CanvasItem) -> void:
 	for l: Array in _lines:
 		var y: float = l[2] + TOP - pos
 		if y < TOP - 60.0: continue
 		if y > 1010.0: break
 		match l[0]:
-			"head": UiKit.text(ci, l[1], Vector2(X, y - 20), 104.0, UiKit.INK)
-			"sub": UiKit.text(ci, l[1], Vector2(X, y - 14), 44.0, UiKit.TOMATO)
-			"part": UiKit.body(ci, l[1], Vector2(X, y - 12), 32, UiKit.INK, "ExtraBold")
-			"line": UiKit.body(ci, l[1], Vector2(X, y - 16), 42, UiKit.INK, "SemiBold")
-			"law": UiKit.body(ci, l[1], Vector2(X, y - 8), 24, UiKit.INK, "Medium")
+			"head": UiKit.text(ci, l[1], Vector2(X, y - 20), 104.0, UiKit.PAPER)
+			"sub": UiKit.text(ci, l[1], Vector2(X, y - 14), 44.0, UiKit.PICK)
+			"part": UiKit.body(ci, l[1], Vector2(X, y - 12), 32, UiKit.PAPER, "ExtraBold")
+			"line": UiKit.body(ci, l[1], Vector2(X, y - 16), 42, UiKit.PAPER, "SemiBold")
+			"law": UiKit.body(ci, l[1], Vector2(X, y - 8), 24, UiKit.PAPER, "Medium")
 	# the sheet runs under these two
-	UiKit.fill(ci, UiParts.p2([-10, -10, 1930, -10, 1930, TOP - 20, -10, TOP - 20]), UiKit.PAPER); UiParts.stroke(ci, Vector2(0, TOP - 20), Vector2(1920, TOP - 20), 6.0, UiKit.INK); UiKit.text(ci, "CREDITS", Vector2(80, 126), 78.0, UiKit.INK)
-	UiKit.fill(ci, UiParts.p2([-10, 974, 1930, 974, 1930, 1090, -10, 1090]), UiKit.PAPER); UiParts.stroke(ci, Vector2(0, 974), Vector2(1920, 974), 6.0, UiKit.INK); UiParts.prompts(ci, Vector2(80, 1028), [[app.icon("up") + app.icon("down"), "READ"], [app.icon("back"), "BACK"]], UiKit.INK)
-	# where we are: a bolt that runs down a thread
-	var k := pos / maxf(1.0, _limit()); UiKit.axis(ci, Vector2(1836, TOP + 20), Vector2(1836, 950), UiKit.INK, 5.0); UiKit.bolt(ci, Vector2(1836, TOP + 40.0 + k * 700.0), 30.0, k * 40.0, 6.0)
+	UiKit.fill(ci, UiParts.p2([-600, -400, 2400, -400, 2400, TOP - 20, -600, TOP - 20]), UiKit.SHEET2); UiParts.stroke(ci, Vector2(-600, TOP - 20), Vector2(2400, TOP - 20), 4.0, UiKit.RIM); UiKit.text(ci, "CREDITS", Vector2(HEAD, 128), 78.0, UiKit.PAPER)
+	UiKit.fill(ci, UiParts.p2([-600, 974, 2400, 974, 2400, 1480, -600, 1480]), UiKit.SHEET2); UiParts.stroke(ci, Vector2(-600, 974), Vector2(2400, 974), 4.0, UiKit.RIM); 
+	if app.dev == "touch": UiParts.icon(ci, app.icon("up")[0], Vector2(HEAD, 1026), 56.0); UiKit.text(ci, "PUSH THE SHEET UP", Vector2(HEAD + 76.0, 1042), 34.0, UiKit.PAPER)
+	else: UiParts.prompts(ci, Vector2(HEAD, 1028), [[app.icon("up") + app.icon("down"), "READ"]])
+	UiParts.rail(ci, Vector2(1836, TOP + 40), Vector2(1836, TOP + 740), pos / maxf(1.0, _limit()))      # where we are

@@ -1,15 +1,17 @@
 class_name MenuInput
 extends RefCounted
 ## Turns raw events of every device into menu presses: {act, dev, again}. act: up down left right ok back start prev next any.
-## dev: "kb1", "kb2", "kb" (keys that belong to no half, such as Enter), "pad0".. or "mouse". again = repeated by holding.
+## dev: "solo" (the keyboard of one person), "kb1", "kb2" (its halves), "kb" (keys that belong to nobody, such as Enter), "pad0".., "touch" or "mouse". again = repeated by holding.
+## As long as nobody shares the keyboard (split), the keys of its left half and those of the one-person layout both belong to "solo".
 ## Enter and Esc, and on a pad the lower and right face button, always work, whatever a player has changed. Nobody can lock himself out.
 
 const FIRST := 18; const NEXT := 5       # ticks until a held direction repeats, and between repeats
-const FIXED := {KEY_ENTER: "ok", KEY_KP_ENTER: "ok", KEY_SPACE: "ok", KEY_ESCAPE: "back", KEY_BACKSPACE: "back", KEY_LEFT: "left", KEY_RIGHT: "right", KEY_UP: "up", KEY_DOWN: "down", KEY_PAGEUP: "prev", KEY_PAGEDOWN: "next"}
+const FIXED := {KEY_ENTER: "ok", KEY_KP_ENTER: "ok", KEY_SPACE: "ok", KEY_ESCAPE: "back", KEY_BACKSPACE: "back", KEY_LEFT: "left", KEY_RIGHT: "right", KEY_UP: "up", KEY_DOWN: "down", KEY_PAGEUP: "prev", KEY_PAGEDOWN: "next", KEY_Q: "prev", KEY_E: "next", KEY_TAB: "next"}
 const PAD := {JOY_BUTTON_A: "ok", JOY_BUTTON_B: "back", JOY_BUTTON_START: "start", JOY_BUTTON_DPAD_UP: "up", JOY_BUTTON_DPAD_DOWN: "down", JOY_BUTTON_DPAD_LEFT: "left", JOY_BUTTON_DPAD_RIGHT: "right", JOY_BUTTON_LEFT_SHOULDER: "prev", JOY_BUTTON_RIGHT_SHOULDER: "next"}
 const DIRS := ["up", "down", "left", "right"]
 
 var settings: GameSettings
+var split := false                       # two people at one keyboard. Set by the fighter select
 var _held := {}                          # "dev/act/code" -> ticks
 var _stick := {}                         # pad -> direction word or ""
 var _axis := {}                          # pad -> Vector2
@@ -23,12 +25,14 @@ func feed(e: InputEvent) -> Array:
 	if e is InputEventKey:
 		if e.echo: return out
 		var c := DeviceInput.code_of(e); var hit := ["", ""]
-		for dev: String in ["kb1", "kb2"]:
+		for dev: String in (["kb1", "kb2"] if split else ["solo", "kb1", "kb2"]):
 			var m := settings.get_map(dev)
 			for a: String in ["up", "down", "left", "right", "attack", "special"]:
 				if hit[0] == "" and c in m[a]: hit = [{"attack": "ok", "special": "back"}.get(a, a), dev]
 		if hit[0] == "" and FIXED.has(c): hit = [FIXED[c], "kb"]
 		if c == KEY_ESCAPE: hit = ["back", "kb"]
+		if hit[1] == "kb1" and not split: hit[1] = "solo"
+		if DeviceInput.touch != null: hit[1] = "touch"          # the page presses keys for the finger (web_link.gd)
 		_push(out, hit[0] if hit[0] != "" else "any", hit[1] if hit[0] != "" else "kb", c, e.pressed); return out
 	if e is InputEventJoypadButton:
 		var dev := "pad%d" % e.device; var c: int = e.button_index; var act: String = PAD.get(c, "")

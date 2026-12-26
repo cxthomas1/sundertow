@@ -4,6 +4,7 @@ const KICK := {"at": [0.02, 0.98, 0], "dist": 1.78, "fov": 60.0, "yaw": 22.0, "p
 const POSE := {"base": "fa_hit", "hn": [-0.75, 0.5, 0.4], "en": [-0.6, -0.5, 0.6], "h": [-18, 22, -4], "x": "shout"}
 var logo := UiLogo.new(); var call_: HudPart; var line: HudPart
 
+func has_back() -> bool: return false
 func _open(a: Dictionary) -> void:
 	leave = 10; app.set_place(true); app.backdrop.look(Vector2(18, 58), 168.0, true)
 	app.under.add_child(logo); logo.position = Vector2(960, 262); logo.scale = Vector2(0.80, 0.80); logo.redraw()
@@ -33,6 +34,6 @@ func _line(ci: CanvasItem) -> void:
 		var q := [part, x]; x -= 16.0
 		var w := UiKit.width(q[0], 32.0) + 76.0; UiKit.enamel(ci, UiKit.plate(Rect2(q[1], y, w, 58), [0, 0, 0, 0], true, true), UiKit.INK, {"edge": 0.0, "lit": false}); UiKit.text(ci, q[0], Vector2(q[1] + w * 0.5, y + 45), 32.0, UiKit.PAPER, {"align": 0.5}); y += 64.0
 func _call(ci: CanvasItem) -> void:
-	var s := "PRESS ANY BUTTON"; var on := (t / 8) % 8 < 6; var w := UiKit.width(s, 46.0) + 200.0; var r := Rect2(96, 900, w, 108)
-	UiKit.enamel(ci, UiKit.plate(r, [0, 0, 0, 0], true, true), UiKit.TOMATO, {"edge": 9.0, "lit": false})
-	UiKit.bolt(ci, Vector2(r.position.x + 74, r.get_center().y), 25.0, (t / 8) * 0.4, 5.0); UiKit.text(ci, s, Vector2(r.position.x + 124, r.position.y + 78), 46.0, UiKit.PAPER if on else UiKit.INK)
+	var s := "TAP THE SCREEN" if app.dev == "touch" or DeviceInput.touch != null else "PRESS ANY BUTTON"; var on := (t / 8) % 8 < 6; var w := UiKit.width(s, 46.0) + 200.0; var r := Rect2(96, 896, w, 116)
+	UiKit.enamel(ci, UiKit.plate(r, [0, 0, 0, 0], true, true), UiKit.PICK if on else UiKit.PICK2, {"edge": 7.0, "lit": false})
+	UiParts.core(ci, Vector2(r.position.x + 74, r.get_center().y), 28.0, on, UiKit.PAPER); UiKit.text(ci, s, Vector2(r.position.x + 124, r.position.y + 82), 46.0, UiKit.INK)

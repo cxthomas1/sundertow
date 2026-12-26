@@ -19,6 +19,13 @@ static func fighters() -> Array:
 	_list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.hero and not b.hero if a.hero != b.hero else a.name < b.name)
 	return _list
 static func find(id: String) -> Dictionary: return fighters().filter(func(f: Dictionary) -> bool: return f.id == id)[0]
+## The data folder of a fighter. Another one than the id only in a pretended roster.
+static func folder(id: String) -> String: return id.get_slice("~", 0)
+## For tests and pictures of the menus: as if there were n fighters, all made from the ones we have. names: how they are called.
+static func pretend(n: int, names := []) -> void:
+	_list = []; var real := fighters().duplicate(); if n <= real.size(): return
+	for i in range(real.size(), n): var f: Dictionary = real[i % real.size()].duplicate(); f.id = "%s~%d" % [f.id, i]; f.name = names[i % names.size()] if not names.is_empty() else "%s %d" % [f.name, i]; _list.append(f)
+static func stage_name(id: String) -> String: return String(SimStage.load_id(id).raw.get("name", id)).to_upper()
 
 static func stages() -> Array:
 	var out := []

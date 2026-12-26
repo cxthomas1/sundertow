@@ -9,8 +9,10 @@ func setup(id: String) -> void:
 	var env := Environment.new(); env.background_mode = Environment.BG_COLOR; env.background_color = Color("#bfe6f2"); var we := WorldEnvironment.new(); we.environment = env; add_child(we)
 	stage = load("res://src/view/stages/%s.gd" % id).new(); add_child(stage); stage.setup(SimStage.load_id(id)); add_child(rig); rig.setup(stage.stage.camera); rig.snap(at, h)
 	for i in 400: stage.t += 1                                    # not the first second of its life
+## A window wider than 16:9 looks a little closer and nearer to the middle, so that the painted plates still fill it.
 func look(p: Vector2, height: float, now := false) -> void:
-	_goal = [p, height]
+	var k := minf(1.0, 16.0 / 9.0 / maxf(0.1, get_viewport().get_visible_rect().size.aspect())) if is_inside_tree() else 1.0
+	height *= k * (1.0 if k > 0.99 else 0.86); p.x *= 1.0 if k > 0.99 else 0.2; _goal = [p, height]
 	if now: at = p; h = height
 func tick() -> void:
 	_t += 1; at = at.lerp(_goal[0], 0.16); h = lerpf(h, _goal[1], 0.16); var s := _t / 60.0

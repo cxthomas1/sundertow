@@ -28,7 +28,7 @@ func fit() -> void:
 	position = area.position; scale = area.size / Vector2(s)
 
 func add(id: String, palette: int, at := Vector3.ZERO, facing := 1) -> Actor:
-	var a := Actor.new(); a.id = id; a.model = FighterModel.new(); vp.add_child(a.model); a.model.setup(id, palette); a.lib = AnimLibrary.get_for(id); a.at = at; a.facing = facing; a.f = actors.size() * 23.0
+	var a := Actor.new(); a.id = id; a.model = FighterModel.new(); vp.add_child(a.model); a.model.setup(Roster.folder(id), palette); a.lib = AnimLibrary.get_for(Roster.folder(id)); a.at = at; a.facing = facing; a.f = actors.size() * 23.0
 	if a.model.has_tag("noboot"): a.model.set_tag_visible("noboot", false)
 	actors.append(a); _light(a); _step(a); return a
 

@@ -1,0 +1,17 @@
+{
+ "_note": "Skip on the MOVES page and in the fighter select. rows: changes to data/ui/guide.json by slot; a slot that is not there is a new row. select_pose: how she stands in the fighter select (docs/contracts/ANIMATION.md). Owner: menus.",
+ "select_pose": {"base": "hero", "x": "idle", "h": [-6, 24, 3], "c": [-5, 34, -2], "hn": [0.05, -0.60, 0.42], "en": [-0.45, -0.1, 0.9], "hf": [0.12, -0.62, -0.34], "ef": [-0.2, -0.2, -0.95]},
+ "rows": [
+  {"slot": "ultimate", "name": "THE OTHER SHOE"},
+  {"slot": "f_heavy", "text": "Her best way to end it at the edge."},
+  {"slot": "d_air", "text": "The heel sends them straight down."},
+  {"slot": "n_special", "name": "KICK OFF", "text": "Shoots the boot. Again: it is back."},
+  {"slot": "s_special", "name": "SKIPPING STONE", "text": "Three skips, the last one hits hard."},
+  {"slot": "u_special", "name": "ROCKET HEEL", "text": "A high arc. The way back home."},
+  {"slot": "d_special", "name": "HEEL DROP", "text": "Straight down, heel first."},
+  {"tab": "SPECIAL", "slot": "n_special_off", "name": "WHISTLE", "how": ["BOOT OFF", "special"], "text": "Pulls the boot back by its lace."},
+  {"tab": "SPECIAL", "slot": "s_special_off", "name": "SLIDE", "how": ["BOOT OFF", "side", "special"], "text": "A fast kick along the ground."},
+  {"tab": "SPECIAL", "slot": "u_special_off", "name": "LACE", "how": ["BOOT OFF", "up", "special"], "text": "Throws the lace, flies to the boot."},
+  {"tab": "SPECIAL", "slot": "d_special_off", "name": "HOP IN", "how": ["BOOT OFF", "down", "special"], "text": "Back into the boot, if it is near."}
+ ]
+}

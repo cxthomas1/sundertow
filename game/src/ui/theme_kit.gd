@@ -1,23 +1,34 @@
 class_name UiKit
 extends RefCounted
-## The visual kit of all interface: colours, type, enamel plates, bolts, part lines, timing. Flat shapes only: no gradients, no glow, no round pills.
+## The visual kit of all interface: colours, type, plates, thin lines, timing. Flat shapes only: no gradients, no soft glow, no round pills.
+## The look of all menus stands in two places: the block "menus" below (colours) and "shapes that carry the look" in ui_parts.gd.
 ## Everything is drawn as polygons, so it stays sharp at any resolution. Lengths are in 1920x1080 units.
 ## Call the draw helpers from _draw(). `pixel` is the size of one screen pixel in those units; Hud and screens keep it up to date with UiKit.measure(self).
 
 # ---------- colour
 const INK := Color("#1A0F24")            # outlines, dark plates
-const INK2 := Color("#33234A")           # face of a dark plate
-const PAPER := Color("#FBF2DE")          # cream: text on dark, light plates
-const PAPER2 := Color("#E4D3B4")         # cream in shade
+const INK2 := Color("#2B2C54")           # face of a dark plate
+const PAPER := Color("#F5F5FB")          # pearl: words on dark, light plates
+const PAPER2 := Color("#C5CCE4")         # pearl in shade
 const TOMATO := Color("#E8392C")         # the accent of the match screen
 const TOMATO2 := Color("#A8142C")
 const CHARGE := Color("#8FE8F2")         # ultimate meter. Not used for anything else
 const CHARGE2 := Color("#3FB4CC")
 const BRASS := Color("#E2A234"); const BRASS_HI := Color("#FFE49A"); const BRASS_LO := Color("#9A5A1C")
+# menus: deep space and graphite glass, thin lines of light, one star-yellow for what is chosen. Change these and every menu changes
+const SHEET := Color("#141F47")          # a page
+const SHEET2 := Color("#0C1430")         # its quiet part: strips above and below, the picture behind the results
+const TRACE := Color("#2E4085")          # orbits and other quiet lines on a page
+const GLASS := Color("#26356B")          # a plate that is not chosen
+const RIM := Color("#8FA6EE")            # the thin line of light round it
+const KEY := Color("#23305F"); const KEY2 := Color("#4A5A96")       # controls page: a key without an action, and one that the other half of the keyboard uses
+const PICK := Color("#FFD23F"); const PICK2 := Color("#F0A92A")     # what is chosen, and the large plate that starts something
+const BAY := {"face": Color("#213674"), "line": Color("#3E57A6"), "low": Color("#17265A")}        # fighter select: the place of a person
+const BAY_CPU := {"face": Color("#3B3A58"), "line": Color("#5D5B83"), "low": Color("#2A2944")}    # the same for a CPU
 const PLAYER := [Color("#FF5A4E"), Color("#2F8FFF"), Color("#FFB01F"), Color("#27B36A")]
 const CPU := Color("#8D86A3")
 ## Damage number: [from this percent, colour]
-const HEAT := [[0, Color("#FBF2DE")], [25, Color("#FFE58F")], [50, Color("#FFC83A")], [75, Color("#FF9F2A")], [100, Color("#FB7429")], [125, Color("#EC4327")], [150, Color("#C2142B")]]
+const HEAT := [[0, Color("#F5F5FB")], [25, Color("#FFE58F")], [50, Color("#FFC83A")], [75, Color("#FF9F2A")], [100, Color("#FB7429")], [125, Color("#EC4327")], [150, Color("#C2142B")]]
 
 static func player(i: int, cpu := false) -> Color: return CPU if cpu else PLAYER[i % 4]
 static func heat(percent: float) -> Color:
@@ -45,7 +56,7 @@ static func measure(n: Node) -> bool:
 
 # ---------- type
 ## Letter heights in units at 1080p (capitals). Nothing under 28 reaches the screen, except licence texts.
-const TEXT := {"huge": 260.0, "title": 120.0, "head": 64.0, "label": 34.0, "small": 28.0}
+const TEXT := {"huge": 260.0, "title": 120.0, "head": 64.0, "label": 34.0, "small": 31.0}
 const CAP := 0.7                         # capital height / font size
 static var _glyph := {}; static var _small := {}; static var _adv := {}; static var _kern := {}
 static var _fonts := {}
@@ -138,7 +149,7 @@ static func fill(ci: CanvasItem, p: PackedVector2Array, col: Color, px := -1.0) 
 static func shape(ci: CanvasItem, s: UiShape, col: Color, xf := Transform2D(), px := -1.0) -> void: s.draw(ci.get_canvas_item(), xf, col, pixel if px < 0.0 else px)
 static func clip(p: PackedVector2Array, by: PackedVector2Array) -> Array: return Geometry2D.intersect_polygons(p, by)
 
-## A painted metal plate: ink edge, flat colour, a second flat tone behind one straight part line, and a thin lit edge.
+## A plate: edge, flat colour, a second flat tone behind one straight line, and a thin lit edge.
 ## o: edge = ink width (6), split = where the part line crosses, 0..1 from left (-1 = none), lit = true
 static func enamel(ci: CanvasItem, p: PackedVector2Array, col: Color, o := {}, px := -1.0) -> void:
 	var s := UiShape.poly(p); var e := float(o.get("edge", 6.0)); var b := s.bounds
@@ -225,7 +236,7 @@ static func star(c: Vector2, r: float, n := 4, inner := 0.22, turn := 0.0) -> Pa
 static func rays(ci: CanvasItem, area: PackedVector2Array, c: Vector2, col: Color, n: int, turn: float, px := -1.0) -> void:
 	for i in n:
 		var a := turn + TAU * i / n; var b := a + TAU / n * 0.5
-		for q: PackedVector2Array in Geometry2D.intersect_polygons(_ccw(area), _ccw(PackedVector2Array([c, c + Vector2.from_angle(a) * 900.0, c + Vector2.from_angle(b) * 900.0]))): fill(ci, q, col, px)
+		for q: PackedVector2Array in Geometry2D.intersect_polygons(_ccw(area), _ccw(PackedVector2Array([c, c + Vector2.from_angle(a) * 2600.0, c + Vector2.from_angle(b) * 2600.0]))): fill(ci, q, col, px)
 
 static var _pics := {}
 static func portrait(id: String, pal: int, face := "_s") -> Texture2D:
