@@ -31,7 +31,7 @@ Outline: 0.8% of fighter height (1.5 to 6 px), heavier on the shadow side. Inner
 Snappy, then held. Poses change in steps; position, camera and effects move every frame. Impact order: contact pose, freeze, flash shape, launch, trail, dust. Shake is directional and short.
 
 ## Effects
-Hand-drawn shapes: solid, sharp, with a dark part and a light part, on 2s, gone in 8 to 16 frames. Hit marks sit at the real contact point and never hide the fighter. Each fighter has an effect colour family: Skip yellow-white with red lace streaks, Humph white steam with cherry, High Five coral-pink beam with five-colour sparks, Morsel bone chips and slate dust. No soft round particles, no lens flares, no generic glow.
+Hand-drawn shapes: solid, sharp, with a dark part and a light part, on 2s, gone in 8 to 16 frames. Hit marks sit at the real contact point and never hide the fighter. Each fighter has an effect colour family: Skip blue fire with yellow-white, Humph mint plasma with white, High Five coral beam with five-colour sparks, Qualm cold star light with pieces of rock and ice. **Law for every effect: dashed = not yet, filled = it hurts exactly here.** No soft round particles, no lens flares, no generic glow.
 
 ## Interface
 Instruments of a very good starship: deep space blue and graphite glass, one or two thin lines of light, orbits and ellipses as the only ornament, big plain capitals, plenty of empty space. Panels arrive in 8 frames along an orbit or a straight line and lock with a short pulse of light. The damage gauge is a glowing core that gets more unstable. No bolts, no paper, no candy buttons, no hexagon wallpaper, no lines of fake computer text, no cyan on everything: the accent is the fighter's colour. Text never under 22 px at 1080p.

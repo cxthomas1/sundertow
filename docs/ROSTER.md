@@ -23,46 +23,33 @@ First stage: **The Open Palm**. Later stages (Left Ear Lane, The Milky Teeth, Cr
 - **Humph (hero):** a small, wiry space invader who takes himself completely seriously. He rented a quiet rock in the light of the star for 900 years. Now the light is gone and he wants his deposit back. Swept-back skull, amber eyes, plum flight suit, ray blaster, jetpack with a gauge. His shard feeds the tank. The ear on the jetpack becomes a listening dish.
 - **Qualm (villain, menacing): NOT approved, new design.** The client: "maybe make her be more spacey. She has human and earth structures so maybe have it be comets or stars". So: nothing from the earth around her, no lamp posts, benches, slabs or skull. She is of the night sky: comets, dying stars, broken moons and rings obey her. She did not wait until a shard chose her, she took one. Her idea: *the light of a star still arrives when the star is long gone.* That is why her attacks land twice (second thoughts).
 
-**Proportions (2026-12-25).** The user asked for a normal foot for Skip, with an aura or a special shoe instead. The lead applies the same idea to everyone: no oversized body parts. Every fighter has normal, heroic proportions. The giant's part shows in its design (worn enamel, brass bolts) and in an **aura**: drawn flames round that part, low at rest, bright when it strikes, gone when the part is gone. Only Go Big makes it large, for one hit.
+**Proportions (2026-12-25).** The user asked for a normal foot for Skip, with an aura or a special shoe instead. The lead applies the same idea to everyone: no oversized body parts. Every fighter has normal, heroic proportions. The star shard shows as a small core and in an **aura**: drawn flames round that part, low at rest, bright when it strikes, gone when the part is gone. Only Go Big makes it large, for one hit.
 
 ### Skip. The left boot. Hero, acrobat, light. Archetype G (weight 80, run 2.3)
-Sun yellow, cream, tomato red hair and lace, brown skin. Signature part: the left shoe, an enamel high-top of normal size with a rocket heel, a long lace and a blue aura.
+Look: being redrawn (above). Signature part: the left boot of normal size with the star shard in its rocket heel, a line that brings it home, blue fire.
 - **Boot on / boot off.** She can kick the boot off and leave it on the stage. On: heavy kicks. Off: run x1.12, one extra jump, but kick damage x0.7 and no Go Big. The boot lies on stage as an object: she can stand on it or fetch it. A grounded opponent can kick it away (any hit moves it). Off stage it comes back to her after 5 s.
 - N special **Kick Off**: the boot flies as a big slow shot. Press again: it is yanked back by the lace. It does not hit on the way home. Boot off and far away: a quick whistle that starts the same return.
 - Side special **Skipping Stone**: rides the boot in three low skips, each harder. Boot off: a fast sliding kick.
 - Up special **Rocket Heel**: a high arc from the heel rocket. Boot off: throws the lace and zips to the boot.
 - Down special **Heel Drop**: straight down heel first, meteor in the air. Boot off: hops back into the boot if near, else a small stomp.
-- Ultimate **The Other Shoe**: whistles, and the giant's right boot drops from the sky where she pointed.
+- Ultimate **The Other Shoe**: whistles, and the lost right boot of the pair comes down from the sky as a giant of hard light where she pointed.
 
-### Humph. The alien tenant of the left ear. Hero, gadget. Archetype E, light (weight 90, slow feet, superb in the air)
-Pistachio housecoat, apricot skin (never green skin), copper boiler, cherry red tap handles. Signature part: the ear he lives in, worn as his headset and hat brim, with a mint aura. A head of normal size for his body with a strong own outline, two half-shut eyes, small moustache. The shortest fighter (14 u), but a capable jetpack gunfighter, not a joke. Clear of Crypto from Destroy All Humans: no bald grey dome, no dark suit, no ray electricity, no mind lifting.
-- **One tank.** Boiler jetpack and kitchen-tap blaster drink from the same tank (100). Everybody can see the level in a glass on his back. Refills slowly on the ground (0.25 per frame after 30 frames), fast with Crank It.
-- N special **Hot Tap**: tap: a steam bolt, 12 tank. Hold: a fat slow ring, 30 tank. Empty: one sad drip.
-- Side special **Door Slam**: unfolds his own front door and slams it. Reflects shots, pushes people.
-- Up special **Boiler Up**: jetpack, steer in any direction while the tank lasts (1.6 per frame). No special fall if tank is left.
-- Down special **Crank It**: refills 2.2 per frame. The whistle rises. Stop at full. Six frames too many and it bursts and sprays him: 8 damage, long stun.
-- Ultimate **Moving Day**: a removal saucer glides over and drops everything he owns. The piano comes last, where he aims.
+### Humph. Wants his deposit. Hero, gadget. Weight 90, 14 u, slow feet, superb in the air
+**Everything that burns star fuel throws him the other way.** Ray blaster and jetpack drink from one tank of 100. The shot goes forward and he slides back; the jet burns whoever is behind him and he flies ahead.
+- N **Warning Shot** (tap) / **Final Notice** (hold). Side **No Visitors**: a hatch plate that sends shots back. Up **Full Burn**: steered flight. Down **Red Line**: pumps the tank, too long and it blows out. Ultimate **Paid in Full**: a satellite sends five light pillars and one wide column.
+- After an air attack that hits, up special cuts straight into flight (**Afterburn**). Go Big: the listening dish. Kit: `docs/kits/humph/KIT.md`.
 
-### High Five. The right hand. Hero, sentai mech with a beam sword. Archetype B (weight 110)
-A hero robot crewed by five tiny pilots, one per finger. Our own design: the helmet crest is a fan of five fingers like an open palm. Cobalt armour with cream plates, coral-pink beam sword, one crew lamp per finger (red, yellow, green, blue, pink). Signature part: the right gauntlet and its sword. **Never** white-red-blue-yellow Gundam colours, never a V-shaped fin, no red and gold armour, no chest reactor.
-- **Roll call.** Each hit with a different move lights one crest finger (the same move twice does not count). At five lamps the beam sword grows from short to full length for the next heavy or side special, which then spends all five. A tumble hit on High Five puts one lamp out.
-- N special **Palm Reader**: palm beam. Hold up to 40 frames. Each lit lamp adds 1 damage.
-- Side special **Sword Hand**: a jet dash and one beam sword cut. Range follows the lamps.
-- Up special **Lift Off**: thrusters, a straight rising flight he can aim at the start, slash at the top.
-- Down special **Strike a Pose**: the full hero pose. Coloured smoke bursts behind him (hits behind and above). Finish it untouched and one lamp lights.
-- Ultimate **All Together Now**: five voices, one stage-high beam sword, one cut. He turns his back, and then it explodes.
+### High Five. Five pilots, one blade. Hero machine with a beam sword. Weight 110, 20 u with the crest
+**Every kind of attack lights one of five lamps** (throw, special, heavy, air, quick). With all five the next heavy or side special strikes with the full blade and spends them. Only Go Big or his own KO puts them out.
+- N **Guiding Light**: beam from the palm. Side **Sword Hand**: jet dash and one cut. Up **Lift Off**: one straight line. Down **Stand Tall**: the hero pose; untouched to the end lights a lamp. Ultimate **Five as One**.
+- Go Big: the right forearm. Kit: `docs/kits/high_five/KIT.md`.
 
-### Qualm. The back of the giant's mind. Villain, floating psychic. Archetype: light, tall, hits hard (weight about 84)
-(The user's wish, 2026-12-25: the villain floats and has psychic powers. Name and kit are ours.)
-The giant used a tenth of its mind. Qualm is the rest: the small voice at the back of the head that says "are you sure?". Nobody ever listened to her, and now everybody will. Tall, elegant, unhurried, terribly polite. She never touches the ground if she can help it.
-- **Floats.** She glides instead of walking and can hover in the air for a short, visible time.
-- **Moves things with her mind.** Fighters, shots and loose objects, Skip's boot too.
-- **Second thoughts.** What she does can happen twice: a thought stays where she was and acts again a moment later. Both players can see it and plan for it.
-- Weakness: light, big, slow to get going up close. Whoever gets past the thoughts wins.
-- **Clear of Mewtwo and other known psychics:** no cat or alien-animal body, no tail, no tube at the neck, no horns or ears, no round finger tips, no grey-lilac skin, no dark ball charged between two hands as her main shot, never the same four specials. No bare giant brain. She is a person in worn enamel, cloth and brass from this world.
-- Specials and ultimate: `docs/kits/qualm/KIT.md`.
+### Qualm. Light of a dead star. Villain, floating psychic. Weight 84, 19 u
+**Her blow lands, and half a second later it lands again, from where she no longer is.** She floats, points, and the sky does the hitting: a broken moon for the heavy blows, a comet for the quick ones, a small shard that carries her late light.
+- Down **Late Light**: leaves or sends the light, one at a time, visible for both, breakable (6 hp). It repeats her next blow once. Side **Tide**: a lane that pushes or pulls people and holds shots. N **Cold Comet**. Up **Moonrise**. Ultimate **Second Eclipse**.
+- Weak when touched, slow to start, one blow like everybody else while the light is gone. Go Big: the moon. Kit: `docs/kits/qualm/KIT.md`.
 
-## Designed, not built yet
+## Designed, not built yet (ideas from before the space theme; names and stories need a new version)
 Ticker (heart, hero, power on the beat), Miss Direct (left pointing finger, villain, acrobat), Blare (voice, villain, power, and the biased announcer), King Caput (the crown who thinks he is the head, main villain, gadget). Kits: `docs/pitch/panel.json` with the panel's fixes.
 
 Morsel (jaw, villain, super heavy): was in the first release until the user chose a psychic villain. Full note and picture: `docs/later/MORSEL.md`.

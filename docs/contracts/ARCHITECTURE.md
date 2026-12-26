@@ -38,12 +38,13 @@ Do not edit another owner's files. If a contract does not fit, write the need in
 - `frame:int`, `phase:String` = `"ready"` (inputs ignored, 150 f), `"fight"`, `"over"` (90 f of slow follow-through), `"done"`. `winner:int` (-1 = none), `time_left:int` in frames.
 - `fighters: Array[SimFighter]`, `articles: Array[SimArticle]`, `stage: SimStage`, `events: Array[Dictionary]`, `rng` (seeded, the only source of chance).
 - `cinema`: `{}` or `{owner, name, frame, length}` while an ultimate has frozen the others.
+- `practice`: `null`, or a `SimPractice` when the configuration has `practice` (training mode, see `game/src/sim/README.md`)
 - `state_hash() -> int` for determinism tests.
 
 `SimFighter`
 - `index, id, data (FighterData), kit, team, palette`
 - `pos, vel, kb_vel : Vector2`, `facing: int` (1 or -1), `grounded: bool`, `platform: int`
-- `percent: float`, `stocks: int`, `meter: float` (0..100), `shield: float` (0..50)
+- `percent: float`, `stocks: int`, `meter: float` (0..100), `shield: float` (0..`rules.shield_max`, 60)
 - `state: String`, `state_frame: int`, `move: Dictionary` or `{}`, `move_frame: int`
 - `hitlag: int` (frames left; the fighter is frozen), `hitlag_total`, `hitlag_victim: bool`, `hitstun: int`, `invuln: int`, `tumble: bool`
 - `jumps_left`, `ledge: int` (-1 none, 0 left, 1 right), `grab_target`, `grabbed_by` (-1 none)
@@ -53,7 +54,7 @@ Do not edit another owner's files. If a contract does not fit, write the need in
 - `vars: Dictionary`: public kit values for HUD and view. Skip `{boot:true}`, Humph `{tank:0..100}`, High Five `{lamps:[5 bools], blade:0..1}`, Qualm see `docs/kits/qualm/KIT.md`
 - `dead: bool`, `respawn: int`
 
-`SimArticle` (projectiles, the boot, the door, rubble): `id:int, kind:String, owner:int, pos, vel, angle, facing, age:int, hitlag:int, vars:Dictionary, alive`.
+`SimArticle` (projectiles, the boot, the hatch, a comet): `id:int, kind:String, owner:int, pos, vel, angle, facing, age:int, hitlag:int, vars:Dictionary, alive`.
 
 `SimStage` (from `data/stages/<id>.json`): `ground` = polygon-free solids `[{x0,x1,y,y_bottom}]`, `platforms` `[{x0,x1,y,move?}]`, `ledges`, `blast {l,r,t,b}`, `camera {l,r,t,b}`, `spawns`. Kits may change `ledge_offset = [left, right]` (Morsel's bites).
 
@@ -62,7 +63,8 @@ Do not edit another owner's files. If a contract does not fit, write the need in
 | type | fields |
 |---|---|
 | `hit` | attacker, victim, at, angle (deg), kb, damage, hitlag, effect (`normal, slash, steam, beam, electric, bite, blunt`), sfx, level (0 light, 1 medium, 2 heavy, 3 KO power), article (id or -1), big |
-| `block`, `parry` | attacker, victim, at, damage |
+| `block`, `parry` | attacker, victim, at, damage, id (move) |
+| `advantage` | attacker, victim, id, on (`hit, block, parry`), frames: who is free first after an exchange, plus = the attacker. Training only |
 | `clash` | a, b, at |
 | `launch` | victim, angle, kb: the first frame after hitlag of a tumble hit |
 | `final_hit` | attacker, victim, at: this launch will end the match |
@@ -80,7 +82,7 @@ Do not edit another owner's files. If a contract does not fit, write the need in
 `setup(f)`, `reset(f)` on respawn, `tick(sim, f)`, `can_start(sim, f, slot) -> String` (return another move id to swap, `""` to refuse), `move_start(sim, f)`, `move_frame(sim, f)`, `move_end(sim, f)`, `modify_hit(sim, f, hit, victim) -> void` (change the hit before it lands), `on_hit(sim, f, hit, victim)`, `on_hurt(sim, f, hit, attacker)`, `stat(f, name, value) -> float` (change a base stat), `article_tick(sim, a)`, `article_hit(sim, a, victim)`, `land(sim, f)`, `ultimate_frame(sim, f)`.
 
 ## Move data
-`moves.json`: `{ "<id>": {...} }`, schema in `docs/research/03-mechanics.md` 11.12 plus: `anim` (default id), `cancel_frame` (first frame another action may start; default `total`), `anim_end` (frame where the follow-through ends), `air: bool`, `big: {"part": "...", "reach": 1.6}` on heavies, `landing: "<id>"`.
+`moves.json`: `{ "<id>": {...} }`, schema in `docs/research/03-mechanics.md` 11.12 plus: `anim` (default id), `cancel_frame` (first frame another action may start; default `total`), `anim_end` (length of the clip when `total` is longer: the part after the last hit is stretched), `limbs [{frames, a, b, r}]` and `head [{frames, at}]` (what can be hit on a stretched leg or in a lean, see `game/src/sim/README.md`), `air: bool`, `big: {"part": "...", "reach": 1.6}` on heavies, `landing: "<id>"`.
 Hitboxes: `offset` is in u from the fighter's `pos`, x = forward. An optional `offset2` makes a capsule. Sweeps between frames are done by the core. No bone lookup: the simulation has no skeleton. The animator matches the contact pose to the box, and `src/tools/hitbox_sheet.gd` draws both together.
 Slots: `jab1 jab2 jab3 dash_attack f_tilt u_tilt d_tilt f_heavy u_heavy d_heavy n_air f_air b_air u_air d_air grab dash_grab pummel f_throw b_throw u_throw d_throw getup_attack ledge_attack n_special s_special u_special d_special ultimate`.
 
