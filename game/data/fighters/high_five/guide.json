@@ -1,0 +1,23 @@
+{
+ "_note": "High Five on the MOVES page and in training. Same form as Skip's: rows change data/ui/guide.json by slot, a slot that is not there is a new row. select_pose comes with his animations. Owner of the page: menus, of the words: his kit (docs/kits/high_five/KIT.md).",
+ "rows": [
+  {"slot": "ultimate", "name": "FIVE AS ONE", "text": "One cut, very far. Turn in time."},
+  {"slot": "go_big", "text": "Hold a heavy: his arm grows."},
+  {"slot": "home", "text": "Jump first, then this. Aim it once."},
+  {"slot": "jab1", "text": "Fastest hit. Lights the QUICK lamp."},
+  {"slot": "f_tilt", "text": "Long cut. The tip hits harder."},
+  {"slot": "d_tilt", "text": "Low kick. Then jump and up air."},
+  {"slot": "f_heavy", "text": "Slow and strong. Hit with the tip."},
+  {"slot": "u_heavy", "text": "Straight up. The answer to a jump."},
+  {"slot": "f_air", "text": "A big slow cut. Costly if it misses."},
+  {"slot": "b_air", "text": "Back jets. His knock-out in the air."},
+  {"slot": "d_throw", "text": "Run after them: dash attack."},
+  {"slot": "n_special", "name": "GUIDING LIGHT", "text": "Hold: faster. Each lamp adds damage."},
+  {"slot": "s_special", "name": "SWORD HAND", "text": "A dash and a cut. Early if close."},
+  {"slot": "u_special", "name": "LIFT OFF", "text": "Straight line. Aim it as it starts."},
+  {"slot": "d_special", "name": "STAND TALL", "text": "Finish it untouched: lights a lamp."},
+  {"tab": "BASICS", "slot": "five_lamps", "name": "FIVE LAMPS", "how": ["attack"], "text": "Each kind of hit lights one lamp.", "anim": "taunt"},
+  {"tab": "BASICS", "slot": "long_blade", "name": "LONG BLADE", "how": ["FIVE LIT", "heavy:side"], "text": "Five lit: one swing, twice as long.", "anim": "f_heavy", "move": "f_heavy_five"},
+  {"tab": "SPECIAL", "slot": "s_special_five", "name": "LONG SWORD HAND", "how": ["FIVE LIT", "side", "special"], "text": "The dash with the long blade.", "anim": "s_special", "move": "s_special_five"}
+ ]
+}

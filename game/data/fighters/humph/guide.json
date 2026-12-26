@@ -1,0 +1,19 @@
+{
+ "_note": "Humph on the MOVES page and in training. rows: changes to data/ui/guide.json by slot; a slot that is not there is a new row. A line is at most 36 letters long. No select_pose yet: it needs his model (docs/contracts/ANIMATION.md).",
+ "rows": [
+  {"slot": "ultimate", "name": "PAID IN FULL", "text": "Steer the light. Then run from it."},
+  {"slot": "f_heavy", "name": "NOW HEAR THIS", "text": "The dish. Ends it at the edge."},
+  {"slot": "u_heavy", "name": "HEADS UP", "text": "The dish, over his head."},
+  {"slot": "d_heavy", "name": "AFTER YOU", "text": "In front, then behind."},
+  {"slot": "n_air", "text": "Late it lifts them for the next hit."},
+  {"slot": "b_air", "name": "BACKFIRE", "text": "8 fuel. Hits behind, throws you on."},
+  {"slot": "d_air", "name": "DOWNWASH", "text": "8 fuel. Straight down, lifts you."},
+  {"slot": "d_throw", "text": "Jump after it: up air, then the jet."},
+  {"slot": "n_special", "name": "WARNING SHOT", "text": "12 fuel. Pushes you back. Aim up."},
+  {"slot": "s_special", "name": "NO VISITORS", "text": "Free. Sends them off, shots back."},
+  {"slot": "u_special", "name": "FULL BURN", "how": ["up", "special", "HOLD"], "text": "Fly anywhere. Burns who is behind."},
+  {"slot": "d_special", "name": "RED LINE", "how": ["down", "special", "HOLD"], "text": "Pump fuel. Let go before it bursts."},
+  {"tab": "SPECIAL", "slot": "n_special_full", "name": "FINAL NOTICE", "how": ["special", "HOLD"], "text": "30 fuel. Slow and strong. Follow it."},
+  {"tab": "SPECIAL", "slot": "afterburn", "name": "AFTERBURN", "how": ["AIR", "HIT", "THEN", "up", "special"], "text": "From an air hit into the jet.", "anim": "u_special", "move": "u_special"}
+ ]
+}

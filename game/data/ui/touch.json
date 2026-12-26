@@ -1,0 +1,18 @@
+{
+ "_": "The touch controls: the only place for their look and their standard places. Read by the page (web/build.py puts it in, web/pad.js) and by the game (controls page, moves page: ui_parts.gd). Look: docs/contracts/UI_LOOK.md.",
+ "_places": "Points of a phone that is 390 high. at = middle from the right and the lower edge (stick: from the left and the lower edge), tall = the same for a phone held upright. A player can move them; that is kept on the device.",
+ "_fill": "share of ink under a button: at rest, under the stick, while a fighter is behind it, while it is pressed. ring = width of the line in units of a 1080 high picture",
+ "fill": 0.28, "stick_fill": 0.22, "behind": 0.1, "down": 0.8, "ring": 6, "ink": "#0B0A1E", "word": "#F4F5FC", "quiet": "#B4BEE0",
+ "stick": {"at": [112, 104], "tall": [92, 128], "size": 128, "knob": 62},
+ "_own": "HEAVY can have a button of its own (option HEAVY ON TOUCH). Then it is there, and the others stand elsewhere: [x, y, size, x upright, y upright]. Without it a swipe on ATTACK or a long press is the heavy",
+ "_ultimate": "only on the glass while the meter is full",
+ "keys": {
+  "attack": {"name": "ATTACK", "bit": 1, "at": [126, 76], "tall": [140, 104], "size": 96, "own": [148, 70, 92, 140, 96], "colour": "#FF5A4E", "sign": [-1, -0.1, 0.2, -0.1, 0.2, -0.55, 1.05, 0, 0.2, 0.55, 0.2, 0.1, -1, 0.1]},
+  "heavy": {"name": "HEAVY", "bit": 2, "at": [106, 158], "tall": [150, 192], "size": 74, "colour": "#FFC93A", "sign": [0.0, -1.05, 0.297, -0.297, 1.05, 0.0, 0.297, 0.297, 0.0, 1.05, -0.297, 0.297, -1.05, 0.0, -0.297, -0.297]},
+  "special": {"name": "SPECIAL", "bit": 4, "at": [44, 132], "tall": [48, 164], "size": 72, "own": [56, 92, 74, 52, 146], "colour": "#2F8FFF", "sign": [0.15, -1.05, -0.75, 0.15, -0.1, 0.15, -0.25, 1.05, 0.75, -0.25, 0.1, -0.25]},
+  "jump": {"name": "JUMP", "bit": 8, "at": [218, 108], "tall": [56, 60], "size": 74, "own": [236, 112, 76, 62, 52], "colour": "#27B36A", "sign": [0, -1, 0.9, -0.05, 0.34, -0.05, 0.34, 0.9, -0.34, 0.9, -0.34, -0.05, -0.9, -0.05]},
+  "shield": {"name": "SHIELD", "bit": 16, "at": [44, 212], "tall": [48, 250], "size": 66, "own": [42, 178, 66, 60, 240], "colour": "#B9C9FF", "sign": [0, -1, 0.85, -0.5, 0.85, 0.15, 0, 1, -0.85, 0.15, -0.85, -0.5]},
+  "grab": {"name": "GRAB", "bit": 32, "at": [118, 176], "tall": [134, 214], "size": 62, "own": [128, 232, 62, 146, 276], "colour": "#A58BE0", "sign": [-0.95, -0.8, -0.45, -0.8, -0.45, 0.1, 0.45, 0.1, 0.45, -0.8, 0.95, -0.8, 0.95, 0.45, 0.4, 0.95, -0.4, 0.95, -0.95, 0.45]},
+  "ultimate": {"name": "ULTIMATE", "bit": 64, "at": [44, 290], "tall": [134, 292], "size": 62, "own": [54, 252, 64, 52, 322], "colour": "#FFD65A", "sign": [0.0, -1.35, 0.161, -0.388, 0.601, -0.601, 0.388, -0.161, 1.35, 0.0, 0.388, 0.161, 0.601, 0.601, 0.161, 0.388, 0.0, 1.35, -0.161, 0.388, -0.601, 0.601, -0.388, 0.161, -1.35, 0.0, -0.388, -0.161, -0.601, -0.601, -0.161, -0.388]}
+ }
+}

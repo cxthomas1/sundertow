@@ -39,6 +39,8 @@ Limits without a source are our own first guesses.
 - Loading: `web/build.py` prints the 20 largest files and the sums by kind every time. Data (with music) at most 24 MB, packed 16; above 30 MB the build stops (`--max-data` overrides it). Only the title music is in the first load, the rest comes while the game gets ready. What no player needs is left out by `web/slim.py`. On 26 December: data 15.3 MB; before the title 18.7 MB are loaded, 9.5 of them the program. No file over 25 MB (the build cuts bigger ones).
 - 60 pictures a second on a three year old phone. We cannot measure that here: hold the pause button for a second and the page shows it. The size of the 3D picture goes down by itself if needed.
 - The rules stay the same on every device. Touch changes how a move is pressed, never what it does.
+- ATTACK does three things on touch: tap, swipe = heavy in that direction, hold = heavy that charges. HEAVY as a button of its own is an option. After every change in `web/pad.js`, in the first frames of light attacks or in `sim_actions.gd`: `node web/test/pad.test.js`, `web/test/fingers.js` and `web/test/fingers.gd` (how to start them: first lines of each file). Goal: 98 percent of swipes right, under 1 percent of taps become a heavy, none stuck.
+- Ways around known faults of iPhone and Android browsers: `web/shell.js`, "ways", with switches in the address (`#sound=`, `#skin=`, `#figures=`). Test: `web/test/ways.js`. Putting it online: `docs/DEPLOY.md`.
 
 After G9: hand over the build, known issues and a half-page look back.
 

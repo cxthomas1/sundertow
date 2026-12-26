@@ -34,7 +34,8 @@ func _initialize() -> void:
 	for i in n: var lv := cpu if cpu > 0 else (5 if c.has("mixed") and i > 0 else 0); fs.append({"id": o.get("who", "skip"), "palette": i, "team": i, "cpu_level": lv}); ctr.append(load("res://src/ai/cpu_player.gd").new(lv) if cpu > 0 else null)
 	var opt := {}; CameraRig.fighter_size = float(o.get("size", 0.0))
 	for k: String in o: if k.begins_with("set."): opt[k.substr(4)] = str_to_var(o[k])
-	var ms := MatchScene.new(); ms.auto_step = false; vp.add_child(ms); ms.view.with_hud = not o.has("nohud"); ms.start({"seed": int(o.get("seed", 7)), "stage": "open_palm", "stocks": 3, "time_sec": 420, "launch_rate": 1.0, "fighters": fs}, ctr, null, opt)
+	var ms := MatchScene.new(); ms.auto_step = false; vp.add_child(ms); ms.view.with_hud = not o.has("nohud"); ms.start({"seed": int(o.get("seed", 7)), "stage": o.get("stage", "open_palm"), "stocks": 3, "time_sec": 420, "launch_rate": 1.0, "fighters": fs}, ctr, null, opt)
+	if o.has("phone"): _phone(vp, Vector2(size), float(o.phone) if String(o.phone) != "1" else 0.0, ms)
 	var want := (a[2] as String).split(","); var pics: Array[Image] = []; var fr := 0
 	while ms.sim.phase == "ready":
 		_step(ms, ctr, []); fr += 1
@@ -75,6 +76,24 @@ func _shoot(vp: SubViewport, ms: MatchScene, o: Dictionary, tag: String) -> Imag
 		print(tag, "  view height %.1f  centre %s  " % [cam.view_height(), cam.view_center().snapped(Vector2(0.1, 0.1))], t)
 	if o.has("crop"): var q := (o.crop as String).split(":"); img = img.get_region(Rect2i(int(float(q[0]) * img.get_width()), int(float(q[1]) * img.get_height()), int(float(q[2]) * img.get_width()), int(float(q[3]) * img.get_height())))
 	return img
+
+## The same places as web/pad.js: points of a phone 390 high, k = this phone against that one.
+func _phone(vp: SubViewport, size: Vector2, notch: float, ms: MatchScene) -> void:
+	var p := size.y / (size.y if size.y <= 900.0 else size.y / 2.0); var h := size.y / p; var w := size.x / p; var k := clampf(h / 390.0, 0.8, 1.25); var u := 1080.0 / h; var d := UiParts.touch_keys(); var at := UiParts.touch_places(); var left := maxf(0.0, notch - 48.0 * k)
+	var st := Vector2(left + float(d.stick.at[0]) * k, h - float(d.stick.at[1]) * k); var r := float(d.stick.size) * 0.5 * k; var to := 1.0; var low := h * 0.82; var far := [0.0, 0.0]
+	for a: String in d.keys:
+		if a == "ultimate" or not at.has(a): continue
+		var q: Array = at[a]; var in_: float = (float(q[0]) + float(q[2]) * 0.5) * k
+		if h - (float(q[1]) - float(q[2]) * 0.5) * k > low: to = minf(to, 1.0 - in_ / w - 0.008)
+		if in_ > far[0]: far = [in_, (float(q[1]) + float(q[2]) * 0.5) * k / h]
+	ScreenRoom.take({"safe": [notch / w, 0.0, 14.0 / w if notch > 0.0 else 0.0, 21.0 / h if notch > 0.0 else 0.0], "thumbs": [(st.x + r * 0.92) / w + 0.008, to], "low": far[1]})
+	if CameraRig.fighter_size == 0.0: CameraRig.fighter_size = clampf(468.0 / h, 1.0, 1.35)
+	var l := CanvasLayer.new(); l.layer = 90; vp.add_child(l); var c := Control.new(); l.add_child(c); c.draw.connect(func() -> void:
+		UiParts.disc(c, st * u, r * u, Color(UiKit.INK, 0.22)); UiParts.ring(c, st * u, r * u, 4.0, UiKit.PAPER2); UiParts.disc(c, st * u, r * u * 0.48, Color(UiKit.PAPER, 0.8))
+		for a: String in d.keys:
+			if not at.has(a): continue
+			var q: Dictionary = d.keys[a]; var m := Vector2(w - float(at[a][0]) * k, h - float(at[a][1]) * k) * u; var kr := float(at[a][2]) * 0.5 * k * u
+			if a != "ultimate" or ms.sim.fighters[0].meter >= 100.0: UiParts.disc(c, m, kr, Color(UiKit.INK, float(d.fill))); UiParts.ring(c, m, kr - 3.0, 6.0, Color(String(q.colour))); UiKit.fill(c, UiParts.p2(q.sign, Transform2D(0.0, Vector2(kr, kr) * 0.42, 0.0, m)), Color(String(q.colour))))
 
 func _step(ms: MatchScene, ctr: Array, ins: Array) -> void:
 	var u := []

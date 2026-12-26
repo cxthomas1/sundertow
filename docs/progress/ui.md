@@ -30,7 +30,7 @@ Moves page: `data/ui/guide.json` (what all fighters share) and `data/fighters/<i
 - Everything is used with a thumb first: every place is at least 122 units (44 points on a phone 390 points high) with 22 between two, back is always at the upper left. `app.thumb_sizes` checks 496 places on all screens, with 1, 4 and 9 fighters.
 - Fighter select: slanted bays with the fighter in its own pose. One person starts with one press: title, FIGHT, FIGHT. With more than one fighter a rail of faces appears below. From three places on, the figures are cut at the knees so that heads, tags and names stay apart.
 - One person has the whole keyboard (`solo`: WASD, J K L, U I O, Space, Shift). When a second one joins, it splits into the two halves; when they leave, it goes back.
-- Touch is a device of its own; prompts show a finger, not letters.
+- Touch is a device of its own; prompts show a finger, not letters. HEAVY is a swipe or a hold on ATTACK there (order of the client, 26 December); an option brings the button back.
 - DIRECTION + ATTACK: by feel, always a tilt, or a heavy with every full push. Dash attack, grab and ultimate stay the same. Done in `DeviceInput`, not in the simulation.
 - Training offers only what works: without `sim.practice` that is the dummy's behaviour.
 - Only the player who paused moves the pause menu. Enter, Esc, arrows and the mouse always work.

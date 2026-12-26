@@ -1,6 +1,6 @@
 # QUALM. Light of a dead star
 
-**Status: ready for the grey fight** (26 December 2026). Villain, power user, light and tall. Numbers live in `fighter.json` and `moves.json`; if this page and the files differ, the files win. Units u, frames at 60 per second, `f17` = first hit on frame 17. Hair, face and clothes are not described here: three designs are being drawn. What the rules need from the drawing is in `LOOK.md`.
+**Status: built in the simulation** (26 December 2026, see section 15: where it differs from the sections above it, section 15 and the files in `game/data/fighters/qualm/` win). Villain, power user, light and tall. Numbers live in `fighter.json` and `moves.json`; if this page and the files differ, the files win. Units u, frames at 60 per second, `f17` = first hit on frame 17. Hair, face and clothes are not described here: three designs are being drawn. What the rules need from the drawing is in `LOOK.md`.
 
 **Pitch.** The light of a star still arrives when the star is long gone. So does her blow: it lands, and half a second later it lands again, from where she no longer is.
 
@@ -196,3 +196,74 @@ All of this ran in a trial copy. Hooks of today are enough, plus the **one share
 
 She loses to Skip and High Five here and beats today's Humph. This CPU does not know how to use the light (ring: 2 to 4% of her damage), so a part of it is the player, not the kit. **Do not tune her by these numbers before `ai.json` knows section 10.** Afterwards this is the first thing to measure again.
 **Not tested:** feel and speed at real time, readability on screen with four players, touch, whether 30 frames is the right wait, whether people like the light at all.
+
+## 15. In the game
+Built: `game/src/sim/kits/qualm.gd`, `game/data/fighters/qualm/` (`fighter.json`, `moves.json`, `guide.json`, `ai.json`, `anim.json` with lengths only), tests `game/tests/t_qualm.gd`, measuring tool `game/tests/qa_qualm.gd` (`-- ko`, `ring`, `price`, `lane`, `loops`, `home`, `soak <seed> <minutes>`). `fighter.json` and `moves.json` in this folder stay as the paper version. All rules of section 3 to 5 are in, unless this section says otherwise.
+
+### What HUD, effects, sound and view read
+**`f.vars`, always there**
+| Name | Meaning |
+|---|---|
+| `echo` | `ready` (with her), `idle` (out, waits), `loaded` (will strike), `strike`, `rest` (shard on its way home) |
+| `rest`, `rest_of` | frames until it is home, and out of how many (30, 75 or 120): the filling of the window |
+| `hover` | frames of hover left, 48 to 0: three orbit parts of 16 |
+| `hovering` | she stands on the air now: pose `hover` when no move runs |
+
+**`f.vars`, only while it lasts** (ask with `has`)
+| Name | Meaning |
+|---|---|
+| `line`, `line_y` | COLD COMET, frame 9 to 23: x of the dashed line, and y where it ends (floor, or 30 u below her off the stage). `line` moves while the button is held and stands still after that |
+| `lane` | TIDE, from frame 14 on: 1 push, -1 pull. Before that the direction is open, draw the dashes without one |
+| `aim` | SECOND ECLIPSE, from its start to its end: x of the place |
+
+**Things (`sim.articles`)**
+| Kind | `vars` |
+|---|---|
+| `echo` | `state` (`idle`, `loaded`, `strike`), `left` (frames to live while idle, the last 90 blink), `hp`, `hp_max`, `move` (whose blow it repeats), `ring_at` (from `pos`), `ring_r`, `ring_in` (30 to 0: the ring shrinks to `ring_r`), `t`. `facing` = where it looks. `vel` is not zero while it is being sent |
+| `comet` | `floor` (y where it ends), `down` (0 while it falls, then counts: it lies there 6 frames, harmless) |
+| `eclipse` | the two halves: each stands `gap` u left and right of `pos`; `part` 0 rising, 1 between the closings, 2 after the second; `radius`, `height`. It is only a picture, the blow comes from the kit |
+
+**Events.** All `fx`, with `fighter`, `at`, and `name` =
+| Name | When, and what else it carries |
+|---|---|
+| `qualm_leave`, `qualm_sent` | the light leaves her; it stands. `far`: it was sent |
+| `qualm_load` | her blow is stamped on it, 30 frames before the ring. `move`, `radius` |
+| `qualm_strike` | the ring. `move`, `radius` |
+| `qualm_crack`, `qualm_break` | hit but still there, `left` 0 to 1; broken |
+| `qualm_home`, `qualm_dark`, `qualm_lost`, `qualm_empty` | too old; called back; a toppling hit took it; called back with nothing out |
+| `qualm_hover`, `qualm_hover_end`, `qualm_rise` | hover begins, ends; MOONRISE starts |
+| `qualm_comet_falls`, `qualm_comet` | it starts at the top; it lands, also when it hits nobody |
+| `qualm_lane_push`, `qualm_lane_pull` | direction decided, 6 frames before the hit. `at` to `to` is the lane, `radius` |
+| `qualm_held` | a shot hangs still. `article` |
+| `qualm_ult_rise`, `qualm_ult_clap` | halves appear; a closing. `radius`, `second` |
+
+Besides the shared `move`, `hit`, `block`, `ult_start`, `ult_hit` (`second`), `ult_end`. A hit of the ring has `id` `echo`. There is no event for the start of the comet's line: `move` with `n_special`, then `vars.line`.
+
+### What differs from the paper, and why
+| What | Paper | Now | Why |
+|---|---|---|---|
+| Angle 361 | 361 | `auto` | TUNING.md |
+| Charge of the heavies | 60, x1.4 | 48, x1.35 | TUNING.md |
+| f heavy | 18, 28 + 97 | 16.5, 30 + 84 | ended Skip at 69 from the middle, now 90 (edge 65, full charge 60 and 41) |
+| u heavy, d heavy | 15, 14 | 14, 12.5 | 86 on Skip; 103, at the edge 75 |
+| f tilt | 9.5, 35 + 97 | 9, 46 + 70 | throws far enough for a far light at 0% and not too far at 30%. It is no way to end a fight any more (175%) |
+| u tilt | 7.5, 38 + 112 | 7, 44 + 92 | same: the ring on her own spot connects at 15% |
+| Other blows | jab 2.5 2.5 5, dash attack 10 / 7, d tilt 6.5, n air 8, f air 11.5, b air 13.5, u air 9.5, d air 12.5 / 9 | 2.3 2.3 4.5, 9 / 6.5, 6, 7.5, 10.5, 12.5, 9, 11.5 / 8.5 | the same cut Skip got. Rings and throws keep the paper damage |
+| `echo.hp` | 6 | 5.5 | Skip's down tilt does 5.5 now, and one tilt has to break it. One jab cracks it, a string of jabs breaks it |
+| TIDE `set_kb` | 12 | 46 (ring 40) | knockback is counted differently now, 12 moved them 1.5 u. Measured: 19 to 23 u, the same at every percent |
+| TIDE length, `echo.at` | 42, 21 | 45, 25 | the shorter stun of today: victims are free 4 to 6 frames before her, the ring comes 13 to 15 frames after they are free |
+| Ring of TIDE | 15 ahead, radius 8.5 | 12.5 ahead, radius 9.5 | somebody pushed from 28 u flew just past it |
+| COLD COMET `near` | 16 | 19 | bodies push each other to 7 u, so the blind spot of 10 u did not exist. Now it does |
+| Hover | speed 0.6 | also `brake` 0.05 | the speed of the jump lasted for 38 of 48 frames |
+| Ultimate `stomp.kbg` | 52 | 49 | Skip out from 65% (steps of 5; the paper said 63) |
+| Arms | nothing to hit | `limbs`, radius 1.5, on the fourteen moves with a stretched arm | reach needs a price: a jab from 21 u finds the arm. Written by hand, `limb_boxes.gd` replaces them after the model |
+| Numbers that stood in the script | - | `echo.stand_in` 6, `echo.shot_again` 12, `spawn.life` 40, `spawn.stay` 6, `lane.back` 0.5, `ultimate.aim_from` 34, `aim_edge` 14, `under` 10 | numbers live in JSON |
+
+**Faults of the trial script that are gone:** Go Big was repeated; the ring came after 29 frames instead of 30; hover went on through the freeze of a hit; GO DARK during the strike gave the short rest; the comet stayed after a KO; its line followed her after letting go; a lying boot was kicked the wrong way by a pull; the ultimate froze her as well.
+
+### Measured in the simulation of today
+- **Ring, victim does nothing, light sent the whole way:** f tilt 0 to 30%, dash attack 0 to 15, f heavy 0 to 15, d heavy 15 to 30, n air 15 to 60, f air 0 to 30 (15 on another Qualm), TIDE and COLD COMET at every percent up to 75 (TIDE always). b air only at 30 on Skip: do not teach it. **Light on her spot:** u tilt and d tilt 0 to 15, u heavy, u air and MOONRISE only at 0.
+- **After TIDE into the light** shield, jump, both rolls and spot dodge all get out, push and pull, at 0, 50 and 100%. They may wait 12 frames with the shield, 6 with the jump, 8 to 9 with the others.
+- **Price of TIDE:** a hop up to frame 9 clears it, and every hop that clears it also lands on her. After a shield a dash attack reaches her from about 22 to 26 u. **From 30 u on nothing reaches her after a shield:** the answer there is only to walk in, she is free 18 frames later than they are. Knob: `total` (48: from 30 u too, 51: from 34, but then a pull is more dangerous for her).
+- **Way home** with double jump, hover and MOONRISE: from 60 to 90 u below the edge, depending on how far out. Without the jump from 50 to 65. The 100 u of section 12 are no longer true.
+- **Ultimate** from 65% on Skip and Qualm, 75 on weight 100 (damage before the first closing).

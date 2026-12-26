@@ -10,6 +10,10 @@ class Actor:
 	func play(a: String, from := 0.0) -> void: pose = {}; anim = a if lib.has(a) else "idle"; f = from
 	func hold(p: Dictionary) -> void: pose = AnimLibrary._full(p, model.meta.get("stance", {}))
 
+static var samples := Viewport.MSAA_4X       # against stairs. WebLink takes two on a phone: half the memory of this picture
+## true: a figure is drawn once when it or the view has changed and stands still then. For iPhones that lose the picture with a second 3D view (web/shell.js, ways)
+static var stills := false
+var _was := []; var _until := 0
 var vp := SubViewport.new(); var cam := Camera3D.new(); var actors: Array[Actor] = []
 var area := Rect2(0, 0, 1920, 1080)
 var line := 0.0062                       # ink width as a share of the fighter's height in the picture
@@ -20,7 +24,7 @@ func _init() -> void:
 	centered = false; vp.own_world_3d = true; vp.transparent_bg = true; vp.msaa_3d = Viewport.MSAA_4X; vp.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE; add_child(vp); vp.add_child(cam); cam.near = 0.05; cam.far = 60.0
 	var m := CanvasItemMaterial.new(); m.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA; material = m; texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR; texture = vp.get_texture()
 
-func setup(r: Rect2, v := {}) -> void: area = r; view.merge(v, true); fit(); _place()
+func setup(r: Rect2, v := {}) -> void: vp.msaa_3d = samples; area = r; view.merge(v, true); fit(); _place()
 
 ## Match the picture to the real size of the screen.
 func fit() -> void:
@@ -45,6 +49,11 @@ func tick() -> void:
 		_move_f += 1; var k := 1.0 - pow(1.0 - _move_f / float(_move_n), 3.0)
 		for q: String in ["dist", "fov", "yaw", "pitch", "roll"]: view[q] = lerpf(_from[q], _goal[q], k)
 		view.at = [lerpf(_from.at[0], _goal.at[0], k), lerpf(_from.at[1], _goal.at[1], k), lerpf(_from.at[2], _goal.at[2], k)]; _place()
+	if stills:
+		var now := [vp.size, view.at, view.dist, view.yaw, view.pitch]; for a in actors: now.append_array([a.id, a.anim, a.at, a.facing, a.turn, a.aura, a.flash, a.pose.hash(), a.model.get_instance_id()])
+		if now != _was: _was = now; _until = Engine.get_frames_drawn() + 3          # drawn pictures, not ticks: a slow phone has several ticks for one picture. Three: the first may come before the figure is ready
+		var on := Engine.get_frames_drawn() < _until; vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+		if not on: return
 	for a in actors: _step(a)
 
 func _step(a: Actor) -> void:

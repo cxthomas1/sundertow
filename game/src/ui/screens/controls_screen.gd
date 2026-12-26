@@ -16,8 +16,7 @@ const BOARD := [
 	[[KEY_CTRL, 1.4], [-1, 1.2], [KEY_ALT, 1.4], [KEY_SPACE, 6.2], [-1, 1.6], [-1, 1.6], [-1, 1.6], [0, 0.4], [KEY_LEFT, 1.0], [KEY_DOWN, 1.0], [KEY_RIGHT, 1.0], [0, 0.4], [KEY_KP_0, 2.0], [KEY_KP_PERIOD, 1.0]]]
 const TX := 640.0                        # the row of devices begins here
 const PAD_HOME := Vector2(960, 430)
-## The touch buttons as the page shows them (web/shell.js, KEYS): middle from the lower right corner and size, in points of a phone 844 x 390.
-const TOUCH := {"attack": [148, 70, 92], "heavy": [106, 158, 74], "special": [56, 92, 74], "jump": [236, 112, 76], "shield": [42, 178, 66], "grab": [184, 214, 62]}
+const MOVE_ROW := 929.0                  # touch: the row of the two plates below the phone
 
 var tabs: Array = []; var tab := 0; var sel := 0; var wait := false; var msg := ""; var from_match := false      # sel -1 = the cursor is on the row of devices
 var page: HudPart; var draw_: HudPart; var grid: HudPart
@@ -35,10 +34,11 @@ func _tick() -> void:
 
 func device() -> String: return tabs[tab]
 func actions() -> Array: return DeviceInput.actions_of(device()) if device() != "touch" else []
-func cells() -> int: return actions().size() + 1 if device() != "touch" else 0                 # the last one: standard buttons
-func cols() -> int: return 4 if device().begins_with("pad") else 5
+func cells() -> int: return actions().size() + 1 if device() != "touch" else 2                 # the last one: standard buttons
+func cols() -> int: return 4 if device().begins_with("pad") else (2 if device() == "touch" else 5)
 func _tab_rect(i: int) -> Rect2: var w := (1892.0 - TX - GAP * (tabs.size() - 1)) / tabs.size(); return Rect2(TX + i * (w + GAP), 28, w, 124)
 func _cell(i: int) -> Rect2:
+	if device() == "touch": return Rect2(330.0 + i * (618.0 + GAP), MOVE_ROW, 618.0, TAP)
 	var n := cols(); var w := (1864.0 - GAP * (n - 1)) / n; var rows := ceili(cells() / float(n)); var y := 1052.0 - rows * TAP - (rows - 1) * GAP; return Rect2(28.0 + (i % n) * (w + GAP), y + (i / n) * (TAP + GAP), w, TAP)
 func _zones() -> void:
 	zones = []
@@ -73,6 +73,10 @@ func click(id: Variant, _p: Vector2) -> void:
 	if id[0] == "tab": _tab_to(id[1])
 	else: _do()
 func _do() -> void:
+	if device() == "touch": # the page around the game does it: it has the buttons (web/pad.js)
+		var web := app.web(); msg = "" if sel == 0 else "STANDARD PLACES ARE BACK"; sound("confirm")
+		if web != null: web.call("edit_pad" if sel == 0 else "reset_pad")
+		redraw(); return
 	if sel == actions().size(): app.settings.reset_map(device()); msg = "STANDARD BUTTONS ARE BACK"; sound("confirm")
 	else: wait = true; msg = ""; sound("confirm")
 	redraw()
@@ -151,16 +155,26 @@ func _pad(ci: CanvasItem) -> void:
 	for q: Array in [["MOVE", Vector2(-300, -30), Vector2(-560, 30), 1.0], ["HEAVY ATTACK", Vector2(140, 50), Vector2(556, 104), 0.0], ["PAUSE", Vector2(54, -80), Vector2(54, -190), 0.5]]:
 		var a: Vector2 = c + q[1]; var b: Vector2 = c + q[2]; UiParts.stroke(ci, a, b, 9.0, UiKit.SHEET); UiParts.stroke(ci, a, b, 3.0, UiKit.PAPER); UiParts.disc(ci, a, 8.0, UiKit.INK); UiKit.text(ci, q[0], b + Vector2([12.0, 0.0, -12.0][int(q[3] * 2.0)], 14.0 if q[3] != 0.5 else -8.0), UiParts.SMALL, UiKit.PAPER, {"align": q[3], "small": true})
 
-## A phone with our buttons on it, at the places where they are in a fight.
+## A phone with our buttons on it, at the places where they are in a fight: the standard ones (data/ui/touch.json) or where the player has put them.
 func _touch(ci: CanvasItem) -> void:
-	var k := 1.86; var r := Rect2(960 - 422 * k, 210, 844 * k, 390 * k); UiKit.enamel(ci, UiKit.plate(r.grow(26), [54, 54, 54, 54]), UiKit.INK, {"edge": 4.0, "edge_col": UiKit.RIM, "lit": false}); UiKit.fill(ci, UiKit.plate(r, [30, 30, 30, 30]), UiKit.GLASS)
+	var k := 1.60; var r := Rect2(960 - 422 * k, 200, 844 * k, 390 * k); UiKit.enamel(ci, UiKit.plate(r.grow(24), [50, 50, 50, 50]), UiKit.INK, {"edge": 4.0, "edge_col": UiKit.RIM, "lit": false}); UiKit.fill(ci, UiKit.plate(r, [28, 28, 28, 28]), UiKit.GLASS)
 	UiKit.fill(ci, UiKit.plate(Rect2(960 - 180 * k, r.position.y + 236 * k, 360 * k, 16 * k), [0, 0, 14, 14]), UiKit.PAPER2)          # the stage
-	for q: Array in [[-112.0, UiKit.player(0)], [52.0, UiKit.player(1)]]: UiParts.disc(ci, Vector2(960 + q[0] * k, r.position.y + 190 * k), 11 * k, q[1]); UiKit.fill(ci, UiKit.plate(Rect2(960 + (q[0] - 13.0) * k, r.position.y + 203 * k, 26 * k, 33 * k), [8, 8, 2, 2]), q[1])
-	var st := Vector2(r.position.x + 118 * k, r.end.y - 104 * k); UiParts.disc(ci, st, 76 * k, Color(UiKit.INK, 0.35)); UiParts.disc(ci, st, 34 * k, UiKit.PAPER)
-	for a: String in TOUCH: var q: Array = TOUCH[a]; UiParts.touch_button(ci, a, r.end - Vector2(q[0], q[1]) * k, q[2] * k * 0.5)
+	for q: Array in [[-112.0, UiKit.player(0)], [36.0, UiKit.player(1)]]: UiParts.disc(ci, Vector2(960 + q[0] * k, r.position.y + 190 * k), 11 * k, q[1]); UiKit.fill(ci, UiKit.plate(Rect2(960 + (q[0] - 13.0) * k, r.position.y + 203 * k, 26 * k, 33 * k), [8, 8, 2, 2]), q[1])
+	var all := UiParts.touch_keys(); var own := UiParts.touch_places(); var s: Array = own.stick; var st := Vector2(r.position.x + float(s[0]) * k, r.end.y - float(s[1]) * k)
+	UiParts.disc(ci, st, float(s[2]) * 0.5 * k, Color(UiKit.INK, 0.5)); UiParts.ring(ci, st, float(s[2]) * 0.5 * k, 4.0, UiKit.PAPER2); UiParts.disc(ci, st, float(s[2]) * 0.25 * k, UiKit.PAPER)
+	for a: String in all.keys: if own.has(a): var p: Array = own[a]; UiParts.touch_button(ci, a, r.end - Vector2(float(p[0]), float(p[1])) * k, float(p[2]) * k * 0.5)
 	var i := 0                               # what they are called, in the sky
-	for a: String in TOUCH: var p := Vector2(r.position.x + 76.0 + (i % 3) * 420.0, r.position.y + 76.0 + (i / 3) * 104.0); UiParts.touch_button(ci, a, p, 42.0); UiKit.text(ci, NAMES[a], p + Vector2(62, 18), 36.0, UiKit.PAPER, {"max_w": 280.0}); i += 1
-	UiKit.body(ci, "Push the stick far for a run and heavy attacks, a little for a walk and tilts.", Vector2(28, 1034), 38, UiKit.PAPER, "SemiBold", HORIZONTAL_ALIGNMENT_CENTER, 1864)
+	for a: String in ["attack", "swipe", "hold"] + all.keys.keys().filter(func(q: String) -> bool: return q != "attack"):
+		if (a == "heavy") if DeviceInput.touch_swipe else (a in ["swipe", "hold"]): continue
+		var p := Vector2(r.position.x + [70.0, 420.0, 830.0][i % 3], r.position.y + 58.0 + (i / 3) * 84.0); i += 1
+		match a:
+			"swipe": UiParts.swipe(ci, p, 80.0, Vector2(1, 0))
+			"hold": UiParts.swipe(ci, p, 88.0, Vector2.ZERO)
+			_: UiParts.touch_button(ci, a, p, 38.0)
+		UiKit.text(ci, {"swipe": "SWIPE: HEAVY", "hold": "HOLD: CHARGE"}.get(a, all.keys.get(a, {}).get("name", "")), p + Vector2(72 if a == "swipe" else 56, 14), 32.0, UiKit.PAPER, {"max_w": 270.0, "small": true})
+	UiKit.body(ci, "Flick the stick to dash, with ATTACK for a heavy hit, too. Push it a little to walk and for quick hits." if DeviceInput.touch_swipe else "Flick the stick to dash, with ATTACK for a heavy hit. Push it a little to walk and for quick hits.", Vector2(28, 896), 36, UiKit.PAPER, "SemiBold", HORIZONTAL_ALIGNMENT_CENTER, 1864)
+	for n in 2: var c := _cell(n); UiParts.label(ci, c, ["MOVE THE BUTTONS", "STANDARD PLACES"][n], 40.0, UiParts.plate(ci, c, n == sel, UiKit.PICK, n == sel))
+	if msg != "": UiKit.text(ci, msg, Vector2(960, 172), 32.0, UiKit.PICK, {"align": 0.5})
 func _grid(ci: CanvasItem) -> void:
 	if device() == "touch": return
 	var d := device(); var m := app.settings.get_map(d); var acts := actions(); var pad := d.begins_with("pad")

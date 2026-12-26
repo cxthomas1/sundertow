@@ -1,0 +1,23 @@
+{
+ "_note": "Qualm on the MOVES page and in training. rows: changes to data/ui/guide.json by slot; a slot that is not there is a new row. A line is at most 36 letters long. No select_pose yet: it needs her model (docs/contracts/ANIMATION.md).",
+ "rows": [
+  {"slot": "ultimate", "name": "SECOND ECLIPSE", "text": "It closes twice. Aim with the stick."},
+  {"slot": "jab1", "text": "Slow. Better keep them away."},
+  {"slot": "f_tilt", "text": "Long arm. With a light far ahead."},
+  {"slot": "f_heavy", "text": "Slow, long, ends it at the edge."},
+  {"slot": "u_tilt", "text": "Up. With a light where you stand."},
+  {"slot": "u_heavy", "text": "Knocks out upwards. Repeats too."},
+  {"slot": "d_tilt", "text": "Low. With a light where you stand."},
+  {"slot": "dash_attack", "text": "Carries them into a light far ahead."},
+  {"slot": "n_air", "text": "Throws them into a light far ahead."},
+  {"slot": "u_throw", "text": "Then wait below them and hover."},
+  {"slot": "n_special", "name": "COLD COMET", "how": ["special", "HOLD"], "text": "Hold: the line moves away. Let go."},
+  {"slot": "s_special", "name": "TIDE", "text": "Pushes them along. Jump clears it."},
+  {"slot": "u_special", "name": "MOONRISE", "text": "Straight up. The way back home."},
+  {"slot": "d_special", "name": "LATE LIGHT", "how": ["down", "special", "HOLD"], "text": "Tap: it stays. Hold: it flies ahead."},
+  {"tab": "SPECIAL", "slot": "repeat", "name": "THE REPEAT", "how": ["down", "special", "THEN", "tilt:side"], "text": "Your next blow lands a second time.", "anim": "f_tilt", "move": "f_tilt"},
+  {"tab": "SPECIAL", "slot": "d_special_off", "name": "GO DARK", "how": ["LIGHT OUT", "down", "special"], "text": "Calls the light back to you."},
+  {"tab": "SPECIAL", "slot": "pull", "name": "TIDE, PULL", "how": ["side", "special", "THEN", "back"], "text": "Stick back at once: towards you.", "anim": "s_special", "move": "s_special"},
+  {"tab": "AIR", "slot": "hover", "name": "HOVER", "how": ["jump", "HOLD"], "text": "Keep it held: you stand on the air.", "anim": "hover"}
+ ]
+}

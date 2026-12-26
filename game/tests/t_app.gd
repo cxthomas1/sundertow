@@ -38,12 +38,12 @@ func pad(b: int, wait := 3, dev := 0) -> void:
 	for on: bool in [true, false]: var e := InputEventJoypadButton.new(); e.device = dev; e.button_index = b as JoyButton; e.pressed = on; send(e); app.tick()
 	ticks(wait)
 func click(at_: Vector2) -> void:
-	var p := app.get_viewport().get_final_transform() * at_          # window pixels
+	var p := app.get_viewport().get_final_transform() * (at_ * app.zoom + app.room)          # window pixels. room: what a window that is not 16:9 shows beside the screens
 	for on: bool in [true, false]: var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.pressed = on; e.position = p; e.global_position = p; send(e)
 	ticks(3)
 ## A finger: Godot sends it as a mouse event of a made-up device.
 func finger(at_: Vector2, wait := 3) -> void:
-	var p := app.get_viewport().get_final_transform() * (at_ + app.room)
+	var p := app.get_viewport().get_final_transform() * (at_ * app.zoom + app.room)
 	for on: bool in [true, false]: var e := InputEventMouseButton.new(); e.device = InputEvent.DEVICE_ID_EMULATION; e.button_index = MOUSE_BUTTON_LEFT; e.pressed = on; e.position = p; e.global_position = p; send(e)
 	ticks(wait)
 ## The middle of a place that can be pressed. want: the id, or the first parts of it.
@@ -274,7 +274,7 @@ func test_moves_page(rig: TestRig) -> String: # data for every fighter: names, a
 		for tab: String in MoveGuide.tabs(): var k := MoveGuide.of_tab(f.id, tab).size(); rig.check(k >= 1 and k <= 10, "%s: %d moves on the page %s, ten fit" % [f.id, k, tab])
 		for m: String in moves: rig.check(m in ["jab2", "jab3", "getup_attack", "ledge_attack"] or m.ends_with("_land") or rows.any(func(r: Dictionary) -> bool: return r.slot == m or r.move == m), "%s: %s is not explained" % [f.id, m])
 	# the same move on every device, and with every setting
-	rig.check(MoveGuide.resolve(["heavy:side"], "touch") == [["dir", Vector2(1, 0), 1.0], ["btn", "heavy"]], "touch: %s" % [MoveGuide.resolve(["heavy:side"], "touch")]); rig.check(MoveGuide.resolve(["tilt:up"], "solo") == [["btn", "soft"], ["dir", Vector2(0, -1), 1.0], ["btn", "attack"]], "keyboard: %s" % [MoveGuide.resolve(["tilt:up"], "solo")]); rig.check(MoveGuide.resolve(["heavy:down"], "pad0")[1] == ["right", Vector2(0, 1)], "gamepad: the right stick"); rig.check(MoveGuide.resolve(["tilt:side"], "solo", 1) == [["dir", Vector2(1, 0), 1.0], ["btn", "attack"]], "attack plus direction = tilt")
+	rig.check(MoveGuide.resolve(["heavy:side"], "touch") == [["swipe", Vector2(1, 0)]], "touch: %s" % [MoveGuide.resolve(["heavy:side"], "touch")]); rig.check(MoveGuide.resolve(["tilt:up"], "solo") == [["btn", "soft"], ["dir", Vector2(0, -1), 1.0], ["btn", "attack"]], "keyboard: %s" % [MoveGuide.resolve(["tilt:up"], "solo")]); rig.check(MoveGuide.resolve(["heavy:down"], "pad0")[1] == ["right", Vector2(0, 1)], "gamepad: the right stick"); rig.check(MoveGuide.resolve(["tilt:side"], "solo", 1) == [["dir", Vector2(1, 0), 1.0], ["btn", "attack"]], "attack plus direction = tilt")
 	var no: Array = MoveGuide.numbers("skip", "f_tilt"); var tilt: Dictionary = FighterData.get_for("skip").moves.f_tilt; rig.check(no[0] == int(tilt.hitboxes[0].frames[0]) and no[1] == int(tilt.total) and is_equal_approx(no[2], tilt.hitboxes[0].damage), "the numbers are those of moves.json: %s" % [no])
 	if not _begin(rig): return ""
 	tap(KEY_J, 20); menu_to("FIGHT"); while app.top().crew[0].row != "moves": tap(KEY_S)

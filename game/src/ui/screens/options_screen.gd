@@ -5,8 +5,8 @@ const TABS := ["SOUND", "PICTURE", "PLAY"]
 const ALL := [
 	[["music", "MUSIC", "gauge"], ["effects", "EFFECTS", "gauge"], ["voice", "ANNOUNCER", "gauge"]],
 	[["hud_size", "HUD SIZE", "pick", ["S", "M", "L"]], ["shake", "SCREEN SHAKE", "gauge"], ["fewer_flashes", "FEWER FLASHES", "switch"], ["tags", "NAME TAGS", "switch"], ["full_screen", "FULL SCREEN", "switch"]],
-	[["dir_attack", "DIRECTION + ATTACK", "pick", ["BY FEEL", "TILT", "HEAVY"]], ["tap_jump", "PUSH UP TO JUMP", "switch"], ["dead_zone", "STICK DEAD ZONE", "pick", ["S", "M", "L"]], ["vibration", "VIBRATION", "switch"]]]
-const HINTS := {"dir_attack": ["A quick push is a heavy attack, a light one a tilt.", "Always the quick, light attack. Heavies have their own button.", "Every full push is a heavy attack, a light one a tilt."], "dead_zone": ["The stick answers at once.", "The stick needs a small push.", "For an old stick that drifts by itself."]}
+	[["touch_heavy", "HEAVY ATTACK", "pick", ["SWIPE", "BUTTON"]], ["dir_attack", "DIRECTION + ATTACK", "pick", ["BY FEEL", "TILT", "HEAVY"]], ["tap_jump", "PUSH UP TO JUMP", "switch"], ["dead_zone", "STICK DEAD ZONE", "pick", ["S", "M", "L"]], ["vibration", "VIBRATION", "switch"]]]
+const HINTS := {"touch_heavy": ["Swipe on ATTACK for a heavy, hold to charge it.", "HEAVY has a button of its own again."], "dir_attack": ["A quick push is a heavy attack, a light one a tilt.", "Always the quick, light attack. Heavies have their own button.", "Every full push is a heavy attack, a light one a tilt."], "dead_zone": ["The stick answers at once.", "The stick needs a small push.", "For an old stick that drifts by itself, or a thumb that rests on the glass."]}
 const Y0 := 321.0; const VX := 520.0; const VW := 560.0
 const VIEW := {"at": [-0.98, 0.72, 0], "dist": 6.2, "fov": 24.0, "yaw": 14.0, "pitch": -4.0, "roll": 0.0}
 static var last_tab := 0
@@ -32,6 +32,9 @@ func _tick() -> void:
 func _bench() -> void:
 	var k: float = app.settings.v.hud_size * 0.80; block.scale = Vector2(k, k); block.px = UiKit.pixel / k; block.position = Vector2(1888.0 - HudBlock.WIDTH * k, 1036.0); block.redraw()
 
+func _hint(r: Array) -> String:
+	if r[0] == "dir_attack" and _place_now(r) == 1 and DeviceInput.touch != null and DeviceInput.touch_swipe: return "Always the quick, light attack. A heavy is a swipe."
+	return HINTS[r[0]][_place_now(r)]
 func _tab_rect(i: int) -> Rect2: return Rect2(28.0 + i * (360.0 + GAP), 175, 360, TAP)
 func _row_y(i: int) -> float: return Y0 + i * (TAP + GAP)
 func _value(i: int) -> Rect2: return Rect2(VX, _row_y(i), VW, TAP)
@@ -39,7 +42,7 @@ func _places(r: Array) -> Array: return ["OFF", "ON"] if r[2] == "switch" else r
 func _place(i: int, k: int) -> Rect2: var n := _places(rows[i]).size(); var w := (VW - GAP * (n - 1)) / n; return Rect2(VX + k * (w + GAP), _row_y(i), w, TAP)
 func _tab_to(i: int, noisy := true) -> void:
 	tab = i; last_tab = i; sel = 0 if sel >= 0 else -1
-	rows = ALL[i].filter(func(r: Array) -> bool: return (r[0] != "vibration" or Rumble.possible()) and (r[0] != "dead_zone" or app.dev != "touch") and (r[0] != "full_screen" or DeviceInput.touch == null))
+	rows = ALL[i].filter(func(r: Array) -> bool: return (r[0] != "vibration" or Rumble.possible()) and (r[0] != "full_screen" or DeviceInput.touch == null) and (r[0] != "touch_heavy" or DeviceInput.touch != null))
 	zones = []; for k in TABS.size(): zones.append([_tab_rect(k), ["tab", k]])
 	for k in rows.size():
 		if rows[k][2] == "gauge": var e := UiParts.ends(_value(k)); zones.append([e[0], ["step", k, -1]]); zones.append([e[1], ["step", k, 1]]); zones.append([_gauge(k).grow_individual(-GAP, 46, -GAP, 26), ["gauge", k]])
@@ -116,4 +119,6 @@ func _list(ci: CanvasItem) -> void:
 			UiParts.gauge(ci, _gauge(i), float(v), UiKit.PICK, 10); UiKit.text(ci, "%d" % roundi(float(v) * 100.0), Vector2(_gauge(i).get_center().x, y + 34.0), UiParts.SMALL, UiKit.PAPER, {"align": 0.5, "small": true})
 			for s in 2: var e: Rect2 = UiParts.ends(_value(i))[s]; var full: bool = (float(v) <= 0.0) if s == 0 else (float(v) >= 1.0); UiKit.enamel(ci, UiKit.plate(e.grow(-10.0), [14, 14, 14, 14]), UiKit.GLASS, {"edge": 3.0, "edge_col": UiKit.TRACE if full else UiKit.RIM, "lit": false}); var ink := UiKit.PAPER if not full else UiKit.RIM; UiParts.stroke(ci, e.get_center() - Vector2(20, 0), e.get_center() + Vector2(20, 0), 9.0, ink); if s == 1: UiParts.stroke(ci, e.get_center() - Vector2(0, 20), e.get_center() + Vector2(0, 20), 9.0, ink)
 		else: for k in _places(q).size(): var r := _place(i, k); UiParts.label(ci, r, _places(q)[k], 40.0 if q[2] == "switch" or String(q[3][k]).length() < 3 else 32.0, UiParts.plate(ci, r, k == _place_now(q), UiKit.PAPER), 27.0)
-	if sel >= 0 and HINTS.has(rows[sel][0]): UiKit.body(ci, HINTS[rows[sel][0]][_place_now(rows[sel])], Vector2(40, _row_y(rows.size()) + 34.0), 34, UiKit.PAPER, "SemiBold")
+	if sel >= 0 and HINTS.has(rows[sel][0]): # below the last row, or, when five rows fill the sheet, in two lines beside the head
+		if rows.size() < 5: UiKit.body(ci, _hint(rows[sel]), Vector2(40, _row_y(rows.size()) + 34.0), 34, UiKit.PAPER, "SemiBold")
+		else: ci.draw_multiline_string(UiKit.body_font("SemiBold"), Vector2(764, 78), _hint(rows[sel]), HORIZONTAL_ALIGNMENT_LEFT, 372.0, 31, 3, UiKit.PAPER)

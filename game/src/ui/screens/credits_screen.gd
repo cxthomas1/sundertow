@@ -9,25 +9,35 @@ static var _lines: Array = []            # [[kind, text, y], ...]
 static var _tall := 0.0
 var pos := 0.0; var goal := 0.0; var page: HudPart; var sheet: HudPart; var _drawn := -1.0; var _from := 0.0
 
-static func build() -> void:
-	if not _lines.is_empty(): return
-	var y := 0.0; var list := OURS.duplicate(); list.append(["sub", "LICENCE OF INTER"]); list.append_array(_wrap(FileAccess.get_file_as_string("res://assets/fonts/Inter-OFL.txt")))
-	list.append_array([["gap", ""], ["sub", "LICENCE OF GODOT ENGINE"]]); list.append_array(_wrap(Engine.get_license_text())); list.append_array([["gap", ""], ["sub", "PARTS OF GODOT ENGINE"]])
-	for c: Dictionary in Engine.get_copyright_info():
-		list.append(["part", c.name])
-		for p: Dictionary in c.parts: list.append_array(_wrap("\n".join(p.copyright.map(func(s: String) -> String: return "(c) " + s)) + "\nLicence: " + p.license))
-	list.append_array([["gap", ""], ["sub", "THE LICENCES OF THESE PARTS"]]); var laws := Engine.get_license_info()
-	for k: String in laws: list.append(["part", k]); list.append_array(_wrap(laws[k]))
-	for l: Array in list: y += SIZE[l[0]]; _lines.append([l[0], l[1], y])
-	_tall = y + 60.0
+static var _raw: Array = []; static var _at := 0          # [kind, text] that still has to be cut into lines ("wrap"), and how far it is
+
+## Cuts everything into lines. With a number of milliseconds it stops after about that long and goes on at the next call (Warmup, behind the title). true = ready.
+static func build(ms := 1e9) -> bool:
+	if _tall > 0.0: return true
+	var t0 := Time.get_ticks_usec()
+	if _raw.is_empty():
+		_raw = OURS.duplicate(); _raw.append_array([["sub", "LICENCE OF INTER"], ["wrap", FileAccess.get_file_as_string("res://assets/fonts/Inter-OFL.txt")], ["gap", ""], ["sub", "LICENCE OF GODOT ENGINE"], ["wrap", Engine.get_license_text()], ["gap", ""], ["sub", "PARTS OF GODOT ENGINE"]])
+		for c: Dictionary in Engine.get_copyright_info():
+			_raw.append(["part", c.name])
+			for p: Dictionary in c.parts: _raw.append(["wrap", "\n".join(p.copyright.map(func(s: String) -> String: return "(c) " + s)) + "\nLicence: " + p.license])
+		_raw.append_array([["gap", ""], ["sub", "THE LICENCES OF THESE PARTS"]]); var laws := Engine.get_license_info()
+		for k: String in laws: _raw.append_array([["part", k], ["wrap", laws[k]]])
+	while _at < _raw.size():
+		if Time.get_ticks_usec() - t0 > ms * 1000.0: return false
+		var l: Array = _raw[_at]; _at += 1
+		for q: Array in (_wrap(l[1]) if l[0] == "wrap" else [l]): _y += SIZE[q[0]]; _lines.append([q[0], q[1], _y])
+	_tall = _y + 60.0; _raw = []; _word = {}; return true
+static var _y := 0.0; static var _word := {}          # width of every word that came so far
 static func _wrap(s: String) -> Array:
-	var f := UiKit.body_font("Medium"); var out := []
+	var f := UiKit.body_font("Medium"); var out := []; var gap := f.get_string_size("n n", HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x - f.get_string_size("nn", HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 	for par in s.replace("\r", "").replace("\t", "    ").split("\n"):
-		var cur := ""
+		var cur := ""; var long := 0.0
 		for w in par.split(" "):
-			var try := w if cur == "" else cur + " " + w
-			if cur != "" and f.get_string_size(try, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x > W: out.append(["law", cur]); cur = w
-			else: cur = try
+			if not _word.has(w): _word[w] = f.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+			var wide: float = _word[w]
+			if cur != "" and long + gap + wide > W: out.append(["law", cur]); cur = w; long = wide
+			elif cur == "": cur = w; long = wide
+			else: cur += " " + w; long += gap + wide
 		out.append(["law", cur])
 	return out
 

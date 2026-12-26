@@ -6,6 +6,7 @@ const A := SimInput.ATTACK; const S := SimInput.SPECIAL; const J := SimInput.JUM
 const G := SimInput.GRAB; const T := SimInput.TAUNT; const C := SimInput.CSTICK
 
 static func run(sim: MatchSim, f: SimFighter) -> void:
+	if f.inp.cur.finger > 1 and _turn(sim, f): return
 	match f.state:
 		"idle", "walk", "dash", "run", "skid", "turn", "crouch": ground(sim, f)
 		"jump", "double_jump", "fall", "tumble": air(sim, f)
@@ -199,6 +200,21 @@ static func _late(sim: MatchSim, f: SimFighter) -> bool:
 	i.age[A] = i.attack_since; i.dir[A] = i.stick
 	if f.grounded: return _ground_attack(sim, f)
 	air(sim, f); return true
+
+## Touch screen: one finger on ATTACK does everything (InputFrame.finger, 0 for everybody else). The light attack starts at the touch, so nothing feels late. When the finger then swipes (2) or stays down (3), that comes as a new press
+## of the heavy stick, and the heavy takes the place of the light attack, as long as it has touched nobody. In the air a swipe is the air attack to its side; a long press means nothing there.
+const LIGHT := ["jab1", "f_tilt", "u_tilt", "d_tilt", "dash_attack", "n_air", "f_air", "b_air", "u_air", "d_air"]      # later parts of a jab string are not here: nobody gets a heavy out of a jab that has hit
+static func _turn(sim: MatchSim, f: SimFighter) -> bool:
+	var i := f.inp
+	if i.cur.finger == 3 and (not f.grounded or f.grab_target >= 0 or f.move.has("charge")): i.age[C] = -1; return false       # a heavy that runs already only charges
+	if i.cur.finger < 2 or i.pressed[C] == 0 or f.state != "attack" or f.landed_hit or f.move_frame > sim.rules.finger_turn: return false
+	if not (f.move.id in LIGHT or (f.move.has("charge") and i.attack_since >= f.move_frame - 1)): return false          # the second: this same touch, with a flick of the stick, has begun a heavy to another side. The swipe says where
+	if f.grounded: ground(sim, f, true)
+	else: air(sim, f)
+	return true
+## The other half: the last frame before the hit waits, `finger_wait` frames at most, while the finger may still become a swipe (1). Otherwise the jab would be out before the swipe is seen.
+static func finger_open(f: SimFighter, r: SimRules) -> bool:
+	return f.inp.cur.finger == 1 and f.finger_frames < r.finger_wait and f.move_frame == int(f.move.first_hit) - 1 and f.move.id in LIGHT
 
 static func _in_move(sim: MatchSim, f: SimFighter) -> void:
 	var m := f.move; var i := f.inp; var r := sim.rules

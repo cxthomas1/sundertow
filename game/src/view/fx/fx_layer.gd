@@ -325,10 +325,12 @@ func _process(_d: float) -> void:
 			for n in _warm_nodes: n.queue_free()
 			_warm_nodes.clear(); screen.im.set_shader_parameter("show", 1.0)
 
-func books() -> Array:
+func books() -> Array: return books_of(actors.map(func(a: FxActor) -> Dictionary: return a.f.data.moves))
+## The same without a match: the moves of all fighters who may come (Warmup draws them ahead, behind the title).
+static func books_of(all_moves: Array) -> Array:
 	var o := ["dust:dash", "dust:dash:l", "dust:skid", "dust:skid:l", "dust:land", "dust:heavy", "dust:jump", "dust:step", "dust:step:l", "dust:puff", "smokering", "djump", "launch", "block", "parry", "clash", "shards", "core:still", "core:tumble", "charge", "big", "glint", "ledge", "disc", "kofan", "kosmoke", "confetti", "flame", "flamebit", "ripple", "stompwave", "crater", "slab", "whistle", "lines", "thrust"]; var types := {"normal": true, "blunt": true}
-	for a in actors:
-		for m: Dictionary in a.f.data.moves.values():
+	for mv: Dictionary in all_moves:
+		for m: Dictionary in mv.values():
 			for h: Dictionary in m.get("hitboxes", []): types[String(h.get("effect", "normal"))] = true
 	for t: String in types: if t in ["normal", "blunt", "slash", "steam", "beam", "electric", "bite"]: for l in 4: o.append("hit:%s:%d:b" % [t, l]); o.append("hit:%s:%d:f" % [t, l])
 	return o

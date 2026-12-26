@@ -292,7 +292,7 @@ func _bays(ci: CanvasItem) -> void:
 		var x := lerpf(left(i, 330.0), right(i, 330.0), 0.52); UiParts.orbits(ci, Vector2(x, b * 0.46), 440.0 if wide() else 270.0, 4.0, line)
 		UiKit.fill(ci, quad.call(b - 62.0, b), dark); UiParts.stroke(ci, Vector2(edge(i, b - 62.0), b - 62.0), Vector2(edge(i + 1, b - 62.0), b - 62.0), 4.0, line)          # the floor
 		if i > 0: UiKit.fill(ci, PackedVector2Array([Vector2(edge(i, -400), -400), Vector2(edge(i, -400) + 24.0, -400), Vector2(edge(i, b) + 24.0, b), Vector2(edge(i, b), b)]), color(i))      # the band in the player's colour
-		else: var o := -app.room.x; UiKit.fill(ci, PackedVector2Array([Vector2(o - 40, -400), Vector2(o + 14, -400), Vector2(o + 14, b), Vector2(o - 40, b)]), color(i))
+		else: var o := -app.room.x / app.zoom; UiKit.fill(ci, PackedVector2Array([Vector2(o - 40, -400), Vector2(o + 14, -400), Vector2(o + 14, b), Vector2(o - 40, b)]), color(i))
 	for i in range(1, n + (1 if column() else 0)): UiParts.stroke(ci, Vector2(edge(i, -400), -400), Vector2(edge(i, b), b), 12.0, UiKit.INK)
 
 func tag_of(i: int) -> String: return ("DUMMY" if training else ("CPU" if crew.size() < 3 else "CPU %d" % (i + 1))) if crew[i].dev == "" else "P%d" % (i + 1)

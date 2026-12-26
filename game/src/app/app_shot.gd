@@ -34,7 +34,7 @@ func _initialize() -> void:
 			for i in 200: if app.match_scene != null and app.match_scene.sim.phase == "fight": SimMotion.leave_ground(f); f.set_state("fall"); f.pos = Vector2(0, -900); f.prev_pos = f.pos; app.tick()
 		elif s == "touch": DeviceInput.touch = Glass.new(); app.dev = "touch"
 		elif s.begins_with("roster:"): Roster.pretend(int(s.substr(7)), ["HUMPH", "HIGH FIVE", "QUALM", "MORSEL"])
-		elif s.begins_with("tap:"): var q := s.split(":"); for d in [true, false]: var e := InputEventMouseButton.new(); e.device = InputEvent.DEVICE_ID_EMULATION; e.button_index = MOUSE_BUTTON_LEFT; e.pressed = d; e.position = Vector2(float(q[1]), float(q[2])) + app.room; app._input(e); app.tick()
-		elif s.begins_with("mouse:"): var q := s.split(":"); var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.pressed = true; e.position = Vector2(float(q[1]), float(q[2])) + app.room; app._input(e); app.tick()
+		elif s.begins_with("tap:"): var q := s.split(":"); for d in [true, false]: var e := InputEventMouseButton.new(); e.device = InputEvent.DEVICE_ID_EMULATION; e.button_index = MOUSE_BUTTON_LEFT; e.pressed = d; e.position = Vector2(float(q[1]), float(q[2])) * app.zoom + app.room; app._input(e); app.tick()
+		elif s.begins_with("mouse:"): var q := s.split(":"); var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.pressed = true; e.position = Vector2(float(q[1]), float(q[2])) * app.zoom + app.room; app._input(e); app.tick()
 		else: for d in [true, false]: var e := InputEventKey.new(); e.physical_keycode = OS.find_keycode_from_string(s); e.keycode = e.physical_keycode; e.pressed = d; app._input(e); app.tick()
 	DeviceInput.touch = null; Roster.pretend(0); print("ok, at ", app.top_name()); quit()

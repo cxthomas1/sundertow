@@ -16,6 +16,8 @@ var limb_radius: float
 var practice_back: int               # training: frames until damage comes back, and between two actions of a dummy
 var practice_beat: int
 var late_direction: int              # a direction that comes this many frames after the attack button still counts
+var finger_wait: int                 # touch screen: a light attack waits this many frames at most before its hit, while the finger may still become a swipe
+var finger_turn: int                 # touch screen: up to this frame a light attack that has hit nobody becomes the heavy of the same finger
 var stick_dead: float
 var walk_stick: float
 var dash_stick: float

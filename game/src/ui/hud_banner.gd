@@ -11,6 +11,7 @@ const DEF := {
 	"time": {"text": "TIME!", "cap": 216.0, "at": Vector2(960, 400), "life": 9999, "style": "band"},
 	"game": {"text": "TOPPLED!", "cap": 216.0, "at": Vector2(960, 400), "life": 9999, "style": "band"}}
 var px := 1.0
+var middle := Vector2(960, 540)         # of the window: wider or taller than 16:9 on a phone or tablet (Hud)
 var id := ""; var f := -1; var who := ""; var who_col := Color.WHITE
 var _words := {}
 var back := HudPart.new(); var low_ink := HudPart.new(); var high_ink := HudPart.new(); var low := HudPart.new(); var high := HudPart.new(); var front := HudPart.new()
@@ -51,7 +52,7 @@ func _edge(d: Dictionary) -> float: return clampf(float(d.cap) * 0.058, 7.0, 14.
 # Where the halves are this frame. They run along the saw cut.
 func _place() -> void:
 	var d: Dictionary = DEF[id]; var w := _word(id); var at: Vector2 = d.at - Vector2(w.w * 0.5, -float(d.cap) * 0.5); var out := f - int(d.life); var run := Vector2(1, -SAW).normalized()
-	position = Vector2.ZERO; low.scale = Vector2.ONE; high.scale = Vector2.ONE; high.modulate = Color.WHITE; low.modulate = Color.WHITE
+	position = middle - Vector2(960, 540); low.scale = Vector2.ONE; high.scale = Vector2.ONE; high.modulate = Color.WHITE; low.modulate = Color.WHITE
 	match String(d.style):
 		"cut":
 			var k := UiKit.away(f) * 1750.0; var n := UiKit.knock(f - UiKit.SLIDE) * 14.0

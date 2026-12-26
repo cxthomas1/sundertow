@@ -50,6 +50,8 @@ Frame 1 of a move is the tick of the press. Total 25 = free on frame 26. During 
 ## Direction after the button
 A direction that comes up to `late_direction` (2) frames after attack turns the jab, or the neutral air attack, into the move that was meant, as long as nothing has been hit (`SimActions._late`).
 
+Touch screen only (`InputFrame.finger`, 0 for everybody else): one finger on ATTACK does everything. The light attack starts at the touch. While the finger may still become a swipe (1), its last frame before the hit waits, `finger_wait` (6) frames at most. A swipe (2) or a long press (3) comes as a press of the heavy stick and puts the heavy in its place, up to frame `finger_turn` (18), as long as it has touched nobody (`SimActions._turn`). In the air a swipe is the air attack to its side and a long press means nothing.
+
 ## Training
 On when the configuration has `practice` (`{}` is enough), then `sim.practice` is a `SimPractice`, otherwise `null`. `stocks: 0` = no end.
 - Per fighter in `cfg.fighters[i]`: `dummy` = `stand`, `shield`, `jump`, `attack` or `""` (its controller plays), `percent`, `percent_mode` = `free` (adds up), `back` (returns 60 frames after it is free again), `held` (every hit is worked out at this value).

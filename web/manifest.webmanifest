@@ -1,6 +1,9 @@
 {
-	"name": "HYPERGIANT", "short_name": "HYPERGIANT", "start_url": "./", "scope": "./",
-	"display": "fullscreen", "display_override": ["fullscreen", "standalone"], "orientation": "landscape",
-	"background_color": "#E8392C", "theme_color": "#1A0F24",
-	"icons": [{ "src": "icon-180.png", "sizes": "180x180", "type": "image/png" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+	"id": "./", "name": "HYPERGIANT", "short_name": "HYPERGIANT", "start_url": "./", "scope": "./", "lang": "en",
+	"display": "fullscreen", "display_override": ["fullscreen", "standalone"], "orientation": "landscape", "categories": ["games"],
+	"background_color": "#0A0F2C", "theme_color": "#0A0F2C",
+	"icons": [
+		{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+		{ "src": "icon-mask-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" }, { "src": "icon-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+	]
 }

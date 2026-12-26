@@ -1,5 +1,6 @@
 /* The page around the game: loads it, gives the picture its size, draws the touch controls and wakes the sound.
- * The other half is game/src/app/web_link.gd. Page -> game: Shell.onpad(x, y, bits) and Shell.onpress(name). Game -> page: Shell.screen(name), Shell.stats(text).
+ * The other half is game/src/app/web_link.gd. Page -> game: Shell.onpad(x, y, bits, flick, way x, way y) and Shell.onpress(name, value). Game -> page: Shell.screen(name), pad(json), edit(), reset_pad(), keep_size(step), stats(text).
+ * The touch controls themselves: pad.js.
  * The two big files (program and data) come in parts, see build.py: packed with gzip for a web host, which takes at most 25 MB per file,
  * or, for a claude.ai page, which takes no data packages, the program as it is and the data as text (base64). They are put together while they load. */
 'use strict';
@@ -7,17 +8,54 @@ const Shell = (() => {
 	const $ = id => document.getElementById(id);
 	const build = window.SHELL_BUILD, body = document.body, canvas = $('canvas');
 
+	// ---------- ways around known faults of browsers and engine (docs/research/future/05-engine-and-technology.md, 2.2). All switches are here. In the address, for example #sound=stream, they are set by hand and kept on the device; #sound= takes it back
+	//   sound: sample = the browser plays the short sounds itself, at once. stream = the engine mixes them, about 0.1 s later. An iPhone page can crash after 10 to 30 minutes with samples (Godot issue 116750): there it changes to stream by itself after the first crash
+	//   skin: fresh = the programs that bend the figures are new at every start. cache = the browser may keep them. On some Android phones figures vanish from the second start on (issues 110197, 122256)
+	//   figures: live = the large figures in the menus move. still = they are drawn once. Some iPhones lose the picture with a second 3D view (issue 100272): after the first loss there they stand still
+	const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /Android/.test(navigator.userAgent);
+	const note = (k, v) => { try { if (v === undefined) return localStorage.getItem('hypergiant.' + k) || ''; v ? localStorage.setItem('hypergiant.' + k, v) : localStorage.removeItem('hypergiant.' + k); } catch (_) {} return ''; };
+	const ways = { sound: 'sample', skin: android ? 'fresh' : 'cache', figures: 'live' }; for (const k in ways) { const m = new RegExp('[#&]' + k + '=(\\w*)').exec(location.hash); if (m) note('way.' + k, m[1]); ways[k] = note('way.' + k) || ways[k]; }
+	const alive = on => { if (ios) note('alive', on ? String(Date.now()) : ''); }; // stands there while a match is on the glass. Still there at the start = the page died in the middle of it
+	if (ios && note('alive') && !note('way.sound')) { ways.sound = 'stream'; note('way.sound', 'stream'); console.warn('The last visit ended in a crash: short sounds are now mixed by the engine.'); } alive(false);
+	if (ways.skin === 'fresh' && window.WebGL2RenderingContext) { // a number of its own in the source: a kept program of an earlier start does not fit any more
+		const P = WebGL2RenderingContext.prototype, plain = P.transformFeedbackVaryings, u = 'fresh_' + Math.random().toString(36).slice(2, 10);
+		P.transformFeedbackVaryings = function (prog, ...a) {
+			for (const s of this.getAttachedShaders(prog) || []) {
+				if (this.getShaderParameter(s, this.SHADER_TYPE) !== this.VERTEX_SHADER) continue; const old = this.getShaderSource(s), now = old.includes(u) ? old : old.replace(/void\s+main\s*\(\s*\)\s*\{/, m => `uniform highp float ${u};\n${m}\nif (${u} != 0.0) gl_Position = vec4(${u});\n`);
+				if (now === old) continue; this.shaderSource(s, now); this.compileShader(s); if (!this.getShaderParameter(s, this.COMPILE_STATUS)) { this.shaderSource(s, old); this.compileShader(s); } else ways.fresh = (ways.fresh || 0) + 1;
+			}
+			return plain.call(this, prog, ...a);
+		};
+	}
+
 	// ---------- sound: browsers start it only after a touch, and phones stop it after a call or a locked screen
-	const ears = [];
+	const ears = []; let quiet = false; // quiet = the page is hidden
 	for (const n of ['AudioContext', 'webkitAudioContext']) {
 		const Real = window[n]; if (!Real) continue;
-		window[n] = class extends Real { constructor(...a) { super(...a); ears.push(this); } };
+		window[n] = class extends Real { constructor(...a) { super(...a); ears.push(this); this.addEventListener('statechange', () => { if (this.state === 'interrupted') away(); }); } }; // interrupted: Safari, a call or an alarm took the sound
 	}
-	const wake = () => { for (const c of ears) if (c.state !== 'running' && c.state !== 'closed') c.resume().catch(() => {}); };
+	const wake = () => { if (!quiet) for (const c of ears) if (c.state !== 'running' && c.state !== 'closed') c.resume().catch(() => c.suspend().then(() => c.resume()).catch(() => {})); };
+	const hush = () => { for (const c of ears) if (c.state === 'running') c.suspend().catch(() => {}); };
 	for (const e of ['pointerup', 'touchend', 'keydown', 'click']) addEventListener(e, wake, { capture: true, passive: true });
+	const press = (name, value) => { if (api.onpress) api.onpress(name, value); };
+
+	// ---------- the page is put away: a call, another app, a locked screen. The match pauses, the sound stops. Back again: silent until it may sound, at the latest with the next tap
+	const away = () => press('away');
+	const hide = () => { if (quiet) return; quiet = true; if (window.Pad) Pad.drop(); alive(false); away(); hush(); sleepy(); };
+	const back = () => { if (document.hidden) return; quiet = false; wake(); awake(); alive(wanted); };
+	document.addEventListener('visibilitychange', () => document.hidden ? hide() : back()); addEventListener('pagehide', hide); addEventListener('pageshow', back); addEventListener('focus', back); addEventListener('blur', () => { if (window.Pad) Pad.drop(); });
+
+	// the screen of the phone stays on during a match
+	let lock = null, wanted = false;
+	const awake = async () => { if (!wanted || lock || document.hidden || !navigator.wakeLock) return; try { const l = await navigator.wakeLock.request('screen'); if (!wanted) { l.release(); return; } lock = l; l.addEventListener('release', () => { if (lock === l) lock = null; }); } catch (_) {} };
+	const sleepy = () => { const l = lock; lock = null; if (l) l.release().catch(() => {}); };
 
 	// ---------- files
-	const get = window.fetch.bind(window);
+	const net = window.fetch.bind(window), shelf = build.tag && window.caches ? caches.open('game-' + build.tag).catch(() => null) : null;
+	const get = async (n, o) => { // the big files go straight onto the shelf of the service worker (sw.js), so that it does not load them a second time
+		const r = await net(n, o); if (shelf && r.ok && !(navigator.serviceWorker && navigator.serviceWorker.controller) && /\.(bin|ogg)$/.test(String(n))) { const c = r.clone(); shelf.then(s => s && s.put(String(n), c)).catch(() => {}); }
+		return r;
+	};
 	const chain = names => { // several files read as one stream
 		let i = 0, now = null;
 		return new ReadableStream({ async pull(c) {
@@ -35,7 +73,12 @@ const Shell = (() => {
 			c.enqueue(out.subarray(0, o));
 		} });
 	};
-	const unpack = f => { const s = chain(f.parts); return f.how === 'gzip' ? s.pipeThrough(new DecompressionStream('gzip')) : f.how === 'text' ? s.pipeThrough(from64()) : s; };
+	const small = (() => { try { new DecompressionStream('brotli'); return !note('nobrotli'); } catch (_) { return false; } })(); // brotli is 3 MB less for the engine, but only few browsers unpack it for a page (sw.js asks the same)
+	const brotli = names => { // if it does not come out right, once more with gzip
+		const r = chain(names).pipeThrough(new DecompressionStream('brotli')).getReader(), bad = e => { note('nobrotli', '1'); console.error('brotli', e); location.reload(); return new Promise(() => {}); };
+		return new ReadableStream({ async pull(c) { const { done, value } = await r.read().catch(bad); done ? c.close() : c.enqueue(value); } });
+	};
+	const unpack = f => { if (f.br && small) return brotli(f.br); const s = chain(f.parts); return f.how === 'gzip' ? s.pipeThrough(new DecompressionStream('gzip')) : f.how === 'text' ? s.pipeThrough(from64()) : s; };
 	window.fetch = (what, o) => {
 		const name = String(what.url || what).split('/').pop().split('?')[0], f = build.files && build.files[name];
 		if (!f) return get(what, o);
@@ -49,101 +92,109 @@ const Shell = (() => {
 	};
 
 	// ---------- picture
-	const coarse = matchMedia('(pointer: coarse)');
-	let touch = coarse.matches || /[#&]touch/.test(location.hash), wide = true, screen_ = 'loading';
+	const coarse = matchMedia('(pointer: coarse)'), root = document.documentElement, installed = () => navigator.standalone === true || ['fullscreen', 'standalone'].some(m => matchMedia(`(display-mode: ${m})`).matches);
+	let touch = coarse.matches || /[#&]touch/.test(location.hash), tall = false, upright = false, screen_ = 'loading', room = '{}';
+	/* what the phone itself needs at the edges. An iPhone says the same on both sides; only the side with the camera is really covered, half way up */
+	function insets() {
+		const p = getComputedStyle($('probe')), v = n => parseFloat(p['padding' + n]) || 0; const o = { t: v('Top'), r: v('Right'), b: v('Bottom'), l: v('Left') };
+		if (o.l > 20 && o.l === o.r) { const a = window.orientation !== undefined ? +window.orientation : screen.orientation ? screen.orientation.angle : 90; if (a === 90) o.r = 14; else o.l = 14; }
+		return o;
+	}
 	function layout() {
-		const W = innerWidth, H = innerHeight, probe = getComputedStyle($('stats'));
-		wide = !touch || W >= H; body.classList.toggle('wide', wide); body.classList.toggle('tall', !wide); body.classList.toggle('touch', touch);
-		const top = wide ? 0 : Math.max(0, parseFloat(probe.top) - 6) || 0;
-		const w = Math.min(W, (wide ? H : H * 0.5) * 16 / 9), h = w * 9 / 16, p = $('picture').style;
-		p.width = w + 'px'; p.height = h + 'px'; p.left = (W - w) / 2 + 'px'; p.top = (wide ? (H - h) / 2 : top) + 'px';
-		const dpr = Math.min(devicePixelRatio || 1, (touch ? 1080 : 1440) / h), cw = Math.max(320, Math.round(w * dpr)), ch = Math.round(cw * 9 / 16);
+		const W = innerWidth, H = innerHeight, e = insets(); tall = touch && H > W; if (!tall) upright = false;
+		body.classList.toggle('tall', tall); body.classList.toggle('touch', touch); const turn = tall && !upright && !body.classList.contains('loading'); if (turn && $('turn').hidden) away(); $('turn').hidden = !turn;
+		// wide: the picture fills the window, from 5:4 to 2.9:1. Upright: 16:9 at the top, the controls below
+		const top = tall ? e.t : 0; let w = W, h = tall ? W * 9 / 16 : H; if (!tall) { w = Math.min(W, H * 2.9); h = Math.min(H, W / 1.25); }
+		const box = { x: (W - w) / 2, y: tall ? top : (H - h) / 2, w, h }, p = $('picture').style; p.width = w + 'px'; p.height = h + 'px'; p.left = box.x + 'px'; p.top = box.y + 'px';
+		const dpr = Math.min(devicePixelRatio || 1, (touch ? weak ? 810 : 1080 : 1440) / h), cw = Math.max(320, Math.round(w * dpr)), ch = Math.max(180, Math.round(h * dpr));
 		if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
-		const room = H - h - top - 8; body.style.setProperty('--room', (wide ? H : room) + 'px');
-		const k = wide ? Math.max(0.74, Math.min(1.25, H / 390)) : Math.max(0.78, Math.min(1.4, W / 354, room / 400));
-		document.documentElement.style.setProperty('--k', k); place(k, W, H, room);
+		const rest = H - h - top - 8, k = tall ? Math.max(0.78, Math.min(1.4, W / 354, rest / 400)) : Math.max(0.8, Math.min(1.25, H / 390));
+		const cover = (side, free) => Math.max(0, side - free); // the stick stands 48 points from the edge, the buttons 9: only what is missing is added
+		if (window.Pad) Pad.layout({ w: W, h: H, k, tall, box, left: tall ? 0 : cover(e.l, 48 * k), right: tall ? 0 : cover(e.r, 9 * k), low: tall ? Math.max(e.b, (rest - 330 * k) * 0.42) : cover(e.b, 26 * k) });
+		const c = $('pause').style; c.right = 8 + Math.min(12, tall ? 0 : e.r) + 'px'; c.top = (tall ? box.y + h + 8 : 8 + e.t) + 'px'; const q = $('corner').style; q.right = 8 + (tall ? 0 : Math.min(12, e.r)) + 'px'; q.top = (tall ? box.y + h + 8 : 8 + e.t) + 'px';
+		// what the game has to know about the glass
+		const f = v => Math.round(v * 1000) / 1000; room = JSON.stringify({ safe: tall ? [0, 0, 0, 0] : [f(e.l / w), f(e.t / h), f(e.r / w), f(e.b / h)], thumbs: touch && window.Pad ? Pad.between().map(f) : [0, 1], low: touch && window.Pad ? f(Pad.low()) : 0, fighter: touch ? f(Math.max(1, Math.min(1.35, 468 / h))) : 0, places: touch && window.Pad && !tall ? Pad.places() : {} });
+		if (room !== told) { told = room; press('room', room); }
+		corner();
 	}
+	let told = '';
 
-	// ---------- touch controls. Places are measured from the lower right corner of the screen, in points at a 390 point high phone.
-	const KEYS = [
-		{ id: 'attack', bit: 1, name: 'ATTACK', size: 92, wide: [148, 70], tall: [140, 96], c: '--tomato', d: '--tomato2', icon: 34, svg: '<path d="M5 9c0-2 3-3 4-1 0-3 4-3 4 0 1-2 4-2 4 1 2-1 3 0 3 2v5c0 3-3 5-7 5s-8-2-8-6z"/><path d="M4 12h9v3H4z"/>' },
-		{ id: 'heavy', bit: 2, name: 'HEAVY', size: 74, wide: [106, 158], tall: [150, 192], c: '--yellow', d: '#E2A234', icon: 28, svg: '<path d="M12 1l3 6 7-2-3 6 5 4-7 1 1 7-6-4-6 4 1-7-7-1 5-4-3-6 7 2z"/>' },
-		{ id: 'special', bit: 4, name: 'SPECIAL', size: 74, wide: [56, 92], tall: [52, 146], c: '--blue', d: '#1C5FC0', icon: 28, svg: '<path d="M14 1L4 14h6l-1 9 11-14h-7z"/>' },
-		{ id: 'jump', bit: 8, name: 'JUMP', size: 76, wide: [236, 112], tall: [62, 52], c: '--green', d: '#177A4C', icon: 28, svg: '<path d="M12 2l10 10h-6v9H8v-9H2z"/>' },
-		{ id: 'shield', bit: 16, name: 'SHIELD', size: 66, wide: [42, 178], tall: [60, 240], c: '--mint', d: '#3FB4CC', icon: 24, svg: '<path d="M12 1l9 4v7c0 5-4 9-9 11-5-2-9-6-9-11V5z"/>' },
-		{ id: 'grab', bit: 32, name: 'GRAB', size: 62, wide: [184, 214], tall: [146, 276], c: '--violet', d: '#4A3C63', icon: 24, svg: '<path d="M4 3h4v8l4-3 4 3V3h4v10c0 5-3 8-8 8s-8-3-8-8z"/>' }];
-	const col = c => c.startsWith('--') ? `var(${c})` : c;
-	$('keys').innerHTML = KEYS.map(q => `<button type="button" class="key" id="k_${q.id}" style="--c:${col(q.c)};--d:${col(q.d)};--i:${q.icon}px"><svg viewBox="0 0 24 24" aria-hidden="true">${q.svg}</svg><span>${q.name}</span></button>`).join('');
-	let home = [0, 0], R = 52;
-	function place(k, W, H, room) {
-		const cs = getComputedStyle($('pause')), sr = parseFloat(cs.right) - 8 || 0, low = wide ? 0 : Math.max(26, (room - 330 * k) * 0.42);
-		for (const q of KEYS) { const s = $('k_' + q.id).style, [x, y] = wide ? q.wide : q.tall; s.width = s.height = q.size * k + 'px'; s.right = sr + (x - q.size / 2) * k + 'px'; s.bottom = low + (y - q.size / 2) * k + 'px'; }
-		const z = $('stickzone').getBoundingClientRect(); R = 50 * k; home = [Math.max(sr, 0) + (wide ? 112 : 92) * k, z.height - low - (wide ? 104 : 128) * k]; ring(home); knob(0, 0);
-	}
-	const ring = p => { $('ring').style.left = p[0] + 'px'; $('ring').style.top = p[1] + 'px'; };
-	const knob = (x, y) => { $('knob').style.transform = `translate(${x * R}px, ${y * R}px)`; };
-
-	// every finger holds one thing: the stick, or the keys it is on. A finger may slide from key to key.
-	const fingers = new Map(); let sx = 0, sy = 0, bits = 0, sent = '';
-	const tell = () => { const s = sx.toFixed(3) + sy.toFixed(3) + '/' + bits; if (s !== sent) { sent = s; if (api.onpad) api.onpad(sx, -sy, bits); } };
-	function keysAt(x, y) { // the nearest key within reach. Between two keys the finger presses only one
-		let best = null, d0 = 1e9;
-		for (const q of KEYS) { const r = $('k_' + q.id).getBoundingClientRect(), d = Math.hypot(x - r.left - r.width / 2, y - r.top - r.height / 2) - r.width / 2; if (d < d0) { d0 = d; best = q; } }
-		return d0 < 16 ? best.bit : 0;
-	}
-	function press() {
-		let b = 0; for (const f of fingers.values()) b |= f.bits || 0;
-		if (b === bits) return; for (const q of KEYS) $('k_' + q.id).classList.toggle('on', (b & q.bit) !== 0); bits = b;
-	}
-	function stick(f, x, y) {
-		const z = $('stickzone').getBoundingClientRect(); let dx = x - z.left - f.at[0], dy = y - z.top - f.at[1]; const l = Math.hypot(dx, dy);
-		if (l > R * 1.35) { const m = (l - R * 1.35) / l; f.at = [f.at[0] + dx * m, f.at[1] + dy * m]; ring(f.at); dx = x - z.left - f.at[0]; dy = y - z.top - f.at[1]; } // the ring follows a thumb that wanders off
-		const n = Math.hypot(dx, dy) / R, dead = 0.16, a = n < dead ? 0 : Math.min(1, (n - dead) / (0.86 - dead)); const u = n > 0 ? a / (n * R) : 0; sx = dx * u; sy = dy * u; const c = Math.min(1, n) / Math.max(n, 1e-6) / R; knob(dx * c, dy * c);
-	}
-	const pad = $('pad');
-	pad.addEventListener('pointerdown', e => {
-		if (e.target.closest('#pause')) return; e.preventDefault(); try { e.target.releasePointerCapture(e.pointerId); } catch (_) {}
-		const b = keysAt(e.clientX, e.clientY), z = $('stickzone').getBoundingClientRect();
-		if (b) fingers.set(e.pointerId, { bits: b });
-		else if (e.clientX < z.right && e.clientY > z.top && ![...fingers.values()].some(f => f.at)) {
-			const p = [e.clientX - z.left, e.clientY - z.top], near = Math.hypot(p[0] - home[0], p[1] - home[1]) < R * 1.3, f = { at: near ? home.slice() : p }; fingers.set(e.pointerId, f); ring(f.at); stick(f, e.clientX, e.clientY);
-		} else fingers.set(e.pointerId, { bits: 0, free: true });
-		press(); tell();
-	});
-	addEventListener('pointermove', e => { const f = fingers.get(e.pointerId); if (!f) return; const l = e.getCoalescedEvents ? e.getCoalescedEvents() : [], p = l.length ? l[l.length - 1] : e; if (f.at) stick(f, p.clientX, p.clientY); else { f.bits = keysAt(p.clientX, p.clientY); press(); } tell(); }, { passive: true });
-	const up = e => { const f = fingers.get(e.pointerId); if (!f) return; fingers.delete(e.pointerId); if (f.at) { sx = sy = 0; ring(home); knob(0, 0); } press(); tell(); };
-	addEventListener('pointerup', up); addEventListener('pointercancel', up);
-	const drop = () => { fingers.clear(); sx = sy = 0; ring(home); knob(0, 0); press(); tell(); };
-	addEventListener('blur', drop); document.addEventListener('visibilitychange', () => { if (document.hidden) drop(); else wake(); });
+	// ---------- touch controls
+	if (window.Pad) { Pad.tell.send = (x, y, b, flick, wx, wy) => { if (api.onpad) api.onpad(x, y, b, flick, wx, wy); }; Pad.tell.moved = layout; }
+	const show = () => { $('pad').hidden = !touch || screen_ === 'loading'; };
 	let held = 0; // a short press pauses, holding it for a second shows how fast the game runs
-	$('pause').addEventListener('pointerdown', () => { held = setTimeout(() => { held = 0; if (api.onpress) api.onpress('stats'); }, 900); });
-	$('pause').addEventListener('pointerup', () => { if (held) { clearTimeout(held); held = 0; if (api.onpress) api.onpress('pause'); } });
+	$('pause').addEventListener('pointerdown', () => { held = setTimeout(() => { held = 0; press('stats'); }, 900); });
+	$('pause').addEventListener('pointerup', () => { if (held) { clearTimeout(held); held = 0; press('pause'); } });
 	$('pause').addEventListener('pointercancel', () => { clearTimeout(held); held = 0; });
-	for (const e of ['touchstart', 'touchmove', 'gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(e, x => { if (x.cancelable && !x.target.closest('#canvas, a')) x.preventDefault(); }, { passive: false });
-
-	function setTouch(on) { if (touch === on) return; touch = on; $('pad').hidden = !on || screen_ === 'loading'; drop(); layout(); if (api.onpress) api.onpress(on ? 'touch' : 'no_touch'); }
-	addEventListener('pointerdown', e => { if (e.pointerType === 'touch') setTouch(true); }, true);
+	// no zoom, no scrolling, no menu after a long press, no swipe back in Safari
+	for (const e of ['touchstart', 'touchmove', 'gesturestart', 'gesturechange', 'contextmenu', 'dblclick', 'selectstart']) document.addEventListener(e, x => { if (x.cancelable && !(e.startsWith('touch') && x.target.closest && x.target.closest('#canvas, a, button, .sheet'))) x.preventDefault(); }, { passive: false });
+	addEventListener('wheel', e => { if (e.ctrlKey && e.cancelable) e.preventDefault(); }, { passive: false });
+	function setTouch(on) { if (touch === on) return; touch = on; if (window.Pad) Pad.drop(); show(); press(on ? 'touch' : 'no_touch'); layout(); }
+	addEventListener('pointerdown', e => { if (e.pointerType === 'touch') setTouch(true); guard(); }, true);
 	addEventListener('keydown', e => { if (e.isTrusted && !coarse.matches) setTouch(false); }, true);
-	addEventListener('gamepadconnected', () => setTouch(false));
+	addEventListener('gamepadconnected', () => setTouch(false)); addEventListener('gamepaddisconnected', () => setTouch(coarse.matches));
+
+	// ---------- the back button and the back gesture of the phone: one step back in the game. At the title they leave the page as everywhere
+	let guarded = false;
+	const guard = () => { if (guarded || !touch || screen_ === 'title' || screen_ === 'loading') return; guarded = true; history.pushState({ game: 1 }, ''); };
+	addEventListener('popstate', () => { guarded = false; if (screen_ === 'title' || screen_ === 'loading') return; if (!$('card').hidden) $('card').hidden = true; else if (window.Pad && Pad.editing) Pad.done(); else press('back'); guard(); });
+
+	// ---------- full screen (Android, tablets, computers) or the way to the home screen (iPhone, which has no full screen for pages)
+	const can = root.requestFullscreen || root.webkitRequestFullscreen, isFull = () => document.fullscreenElement || document.webkitFullscreenElement; let offer = null;
+	addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; corner(); }); addEventListener('appinstalled', () => { offer = null; corner(); });
+	async function goFull() { try { if (isFull()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; } await can.call(root, { navigationUI: 'hide' }); } catch (_) { return; } try { await screen.orientation.lock('landscape'); } catch (_) {} canvas.focus(); }
+	function corner() { // only where no plate of the game stands: always at the title, else beside the 16:9 middle
+		const free = screen_ === 'title' || !tall && (innerWidth - innerHeight * 16 / 9) / 2 > 58 || tall, menu = !['match', 'loading'].includes(screen_); $('full').hidden = !can || installed() && !isFull(); $('install').hidden = !(screen_ === 'title' && (offer || ios && !installed()));
+		$('corner').hidden = !menu || !free || !touch || ($('full').hidden && $('install').hidden); $('turnfull').hidden = !can || !!isFull() || ios;
+	}
+	const card = (head, html, word = 'OK', then = null) => { $('cardhead').textContent = head; $('cardtext').innerHTML = html; $('cardok').textContent = word; $('cardok').onclick = then || (() => { $('card').hidden = true; canvas.focus(); }); $('card').hidden = false; };
+	$('full').addEventListener('click', goFull); $('turnfull').addEventListener('click', goFull); $('upright').addEventListener('click', () => { upright = true; layout(); });
+	$('install').addEventListener('click', async () => {
+		if (offer) { const o = offer; offer = null; try { o.prompt(); await o.userChoice; } catch (_) {} corner(); return; }
+		card('PUT IT ON YOUR HOME SCREEN', '<p>Then the game fills the whole screen and starts without a network too.</p><ol><li>Tap the Share button of Safari. In newer versions it is behind the three dots.</li><li>Choose Add to Home Screen.</li><li>Start the game with its new icon.</li></ol>');
+	});
+	for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => { layout(); setTimeout(layout, 300); });
+
+	// ---------- how much this device can take: how large the 3D picture is at the start. The game lowers it when a match is slow (picture_size.gd) and says so; that is kept until the next version
+	const memory = navigator.deviceMemory || (coarse.matches ? 4 : 8), weak = coarse.matches && (memory <= 3 || (navigator.hardwareConcurrency || 8) <= 4 && !ios); let kept = null; try { kept = JSON.parse(localStorage.getItem('hypergiant.size')); } catch (_) {}
+	const first = kept && kept.version === build.version ? kept.step : weak ? 1 : 0;
+	const fast = () => { let n = 0, a = 0; const f = t => { if (!n++) a = t; if (n < 40) requestAnimationFrame(f); else if (39000 / (t - a) > 100) press('fast_screen'); }; requestAnimationFrame(f); };
+
+	// ---------- a new version waits beside the old one (sw.js) and takes over at the next start, before anything is loaded
+	async function fresh() {
+		if (!build.tag || !('serviceWorker' in navigator) || sessionStorage.getItem('fresh') === build.tag) return;
+		const reg = await Promise.race([navigator.serviceWorker.getRegistration(), new Promise(r => setTimeout(r, 700))]); if (!reg || !reg.waiting || !navigator.serviceWorker.controller) return;
+		sessionStorage.setItem('fresh', build.tag); say('Getting the new version'); await new Promise(r => { navigator.serviceWorker.addEventListener('controllerchange', () => { location.reload(); }, { once: true }); reg.waiting.postMessage('go'); setTimeout(r, 4000); });
+	}
+	// register() alone does not look for a new version once there is one, so ask
+	const later = () => { if (build.tag && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {}); if (installed() && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); };
 
 	// ---------- start
 	let t0 = performance.now(), over = false; const times = {}, mark = n => { if (!(n in times)) times[n] = Math.round(performance.now() - t0); };
 	const say = s => { $('note').textContent = s; };
-	const fail = m => { body.classList.add('failed'); say(m); console.error(m); };
+	const fail = (m, head = 'THE GAME CANNOT START') => { console.error(m); body.classList.add('failed'); if (window.Pad) Pad.drop(); card(head, `<p>${String(m).replace(/[<&]/g, '')}</p>`, 'TRY AGAIN', () => location.reload()); };
 	const api = {
-		onpad: null, onpress: null, build, music, times, // times: milliseconds since the page began: here (program and data), running (first word from the game), title, music
-		get touch() { mark('running'); return touch; },
+		onpad: null, onpress: null, ready: 0, build, music, ways, times, first_size: first, // times: milliseconds since the page began: here (program and data), running (first word from the game), title, music
+		get touch() { mark('running'); return touch; }, get room() { return room; },
 		/* the game tells which screen it shows */
-		screen(name) { screen_ = name; body.classList.toggle('menu', name !== 'match'); if (!over) { over = true; body.classList.remove('loading'); mark(name); api.ready = times[name]; console.info('start:', JSON.stringify(times)); } $('pad').hidden = !touch; drop(); layout(); },
+		screen(name) {
+			screen_ = name; body.classList.toggle('menu', name !== 'match'); wanted = name === 'match'; if (wanted) awake(); else sleepy(); alive(wanted);
+			if (!over) { over = true; body.classList.remove('loading'); mark(name); api.ready = times[name]; console.info('start:', JSON.stringify(times)); setTimeout(later, 1500); fast(); }
+			if (window.Pad) { if (Pad.editing) Pad.done(); Pad.drop(); } show(); layout();
+			if (name === 'title' && guarded) { guarded = false; history.back(); } // nothing left to go back to in the game
+		},
+		pad(json) { if (window.Pad) Pad.game(JSON.parse(json)); }, edit() { if (window.Pad && touch) Pad.edit(); }, reset_pad() { if (window.Pad) Pad.reset(); },
+		keep_size(step) { try { localStorage.setItem('hypergiant.size', JSON.stringify({ version: build.version, step })); } catch (_) {} },
 		stats(s) { const o = $('stats'); o.hidden = !s; if (s) o.textContent = s; },
-		start() {
-			layout(); addEventListener('resize', layout); addEventListener('orientationchange', () => setTimeout(layout, 250));
+		async start() {
+			layout(); addEventListener('resize', layout); addEventListener('orientationchange', () => { layout(); for (const t of [120, 400, 900]) setTimeout(layout, t); });
+			await fresh().catch(() => {});
 			const lacks = Engine.getMissingFeatures({ threads: false });
-			if (lacks.length || typeof DecompressionStream === 'undefined') { fail('This browser is too old for the game. Please update it, or try Safari 16.4 or newer, Chrome or Firefox.'); return; }
+			if (lacks.length || typeof DecompressionStream === 'undefined') { fail('This browser is too old for the game. Please update it, or use Safari 16.4 or newer, Chrome or Firefox.'); return; }
 			new Engine({ args: [], canvasResizePolicy: 0, executable: 'index', experimentalVK: false, fileSizes: build.sizes, focusCanvas: true, gdextensionLibs: [], ensureCrossOriginIsolationHeaders: false })
 				.startGame({ onProgress(now, all) { const k = all > 0 ? now / all : 0; if (k >= 1) mark('here'); $('fill').style.width = Math.round(k * 100) + '%'; say(k < 1 ? `Loading ${Math.round(k * 100)}%` : 'Starting the game'); } })
-				.catch(e => fail('The game could not start: ' + (e && e.message || e)));
-			addEventListener('webglcontextlost', () => { fail('The picture was lost. Please reload the page.'); body.classList.add('loading'); }, true);
+				.catch(e => fail('Something did not arrive: ' + (e && e.message || e) + '. Is there a network?'));
+			addEventListener('webglcontextlost', e => { e.preventDefault(); e.stopImmediatePropagation(); if (ios && screen_ !== 'match' && !note('way.figures')) note('way.figures', 'still'); alive(false); fail('The phone needed its memory for something else. Your settings are kept.', 'THE PICTURE WAS LOST'); }, true);
 		}
 	};
 	return api;

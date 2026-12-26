@@ -18,6 +18,7 @@ const DEAD := 0.24
 # What the players have set (GameSettings.apply), the same for every device.
 static var tap_jump := false             # a quick push up jumps, too
 static var dead := DEAD                  # how far a stick may lean before it counts
+static var touch_swipe := true           # touch screen: a heavy is a swipe on ATTACK or a long press. false = it has a button of its own
 static var dir_attack := 0               # attack plus direction: 0 by feel, 1 always a tilt, 2 a heavy with every full push
 
 var device := "kb1"          # "solo", "kb1", "kb2", "touch" or "pad0".."pad7"

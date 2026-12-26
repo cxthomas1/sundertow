@@ -56,6 +56,7 @@ var holding := false                   # a heavy is being held
 var charge_frames := 0
 var charge := 0.0
 var hold_frames := 0                   # extra frames of an "until_land" move
+var finger_frames := 0                 # frames this move has waited for a finger to make up its mind
 var short_hop := false                 # weaker aerials until landing or double jump
 var go_big := false
 var big := 1.0
@@ -155,4 +156,4 @@ func refresh_air() -> void:
 ## For determinism checks.
 func hash_values() -> Array:
 	return [pos.x, pos.y, vel.x, vel.y, kb_vel.x, kb_vel.y, facing, grounded, percent, stocks, meter, shield, state, state_frame, move_frame,
-		hitlag, hitstun, invuln, jumps_left, ledge, grab_target, grabbed_by, big, charge, respawn, dead, stale.hash(), vars.hash()]
+		hitlag, hitstun, invuln, jumps_left, ledge, grab_target, grabbed_by, big, charge, respawn, dead, stale.hash(), vars.hash(), finger_frames]

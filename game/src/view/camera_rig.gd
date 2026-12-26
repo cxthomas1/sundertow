@@ -24,6 +24,7 @@ var cut := {}                      # {at, height, end, left, len}: a hard cut to
 var roll := 0.0
 var _chase := 0.0                  # 0..1: somebody has just been launched, follow faster
 
+const WIDE := 16.0 / 9.0
 static func numbers() -> Dictionary:
 	if _cfg.is_empty(): _cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/camera.json"))
 	return _cfg
@@ -85,9 +86,9 @@ func _wants(sim) -> Dictionary:
 	# the floor is part of the picture as long as somebody is on it or near it
 	var ground := floor_y(sim); var hold: Array = n.hold_floor; var low := minf(lo.y, ground) if feet < hold[0] else lerpf(ground, lo.y, clampf((feet - hold[0]) / (hold[1] - hold[0]), 0.0, 1.0))
 	low = maxf(low, bounds.b + 10.0)
-	var h_y: float = (hi.y + n.head_room - low + n.foot_room) / (1.0 - hud_share); var h_x: float = (hi.x - lo.x + n.margin_x / k) / aspect
+	var h_y: float = (hi.y + n.head_room - low + n.foot_room) / (1.0 - hud_share); var h_x: float = (hi.x - lo.x + n.margin_x / k) / (minf(aspect, WIDE) if ScreenRoom.touched() else aspect)          # what a long phone shows beyond 16:9 belongs to the thumbs, not to the fighters
 	var most: float = maxf(least, n.near / k) if _close(sim) else float(n.far)
-	return {"flying": flying, "x": (lo.x + hi.x) * 0.5, "lo": low, "hi": hi.y, "h": minf(clampf(maxf(h_y, h_x), least, most), minf(bounds.t - bounds.b + n.under, (bounds.r - bounds.l) / aspect))}
+	return {"flying": flying, "x": (lo.x + hi.x) * 0.5, "lo": low, "hi": hi.y, "h": minf(clampf(maxf(h_y, h_x), least, most), minf(bounds.t - bounds.b + n.under, (bounds.r - bounds.l) / minf(aspect, WIDE)))}
 static func floor_y(sim) -> float: return float(sim.stage.ground[0].y) if sim.stage != null and not sim.stage.ground.is_empty() else 0.0
 
 ## Opens at once when somebody needs the room, closes in only after a quiet moment, and starts and stops softly.

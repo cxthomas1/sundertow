@@ -87,6 +87,7 @@ static func actions(sim: MatchSim, f: SimFighter) -> void:
 		if absf(d.x) >= absf(d.y): slot = "f_throw" if d.x * f.facing > 0.0 else "b_throw"
 		if SimMoves.start(sim, f, slot): sim.fighters[f.grab_target].set_state("thrown")
 		return
+	if i.cur.finger == 1 and i.attack_since < sim.rules.finger_wait: return       # touch screen: it may become a swipe, and that is a throw
 	if i.newest([SimInput.ATTACK, SimInput.GRAB]) >= 0: i.use(i.newest([SimInput.ATTACK, SimInput.GRAB])); SimMoves.start(sim, f, "pummel")
 
 static func pummel(sim: MatchSim, f: SimFighter) -> void:

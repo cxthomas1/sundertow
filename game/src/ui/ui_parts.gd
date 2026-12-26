@@ -177,19 +177,30 @@ static func back(ci: CanvasItem, r: Rect2, ic: Dictionary, hot := false) -> void
 	if ic.get("touch", "") != "": back_arrow(ci, c, 38.0, ink); return
 	back_arrow(ci, c + Vector2(0, -32), 24.0, ink); var h := 56.0; icon(ci, ic, Vector2(c.x - icon_width(ic, h) * 0.5, c.y + 26), h, UiKit.PAPER2 if not ic.pad else UiKit.TOMATO)
 
-## The buttons the page shows in a match (web/shell.js, KEYS): same colours, same signs.
-const TOUCH_COL := {"attack": "#E8392C", "heavy": "#FFC928", "special": "#2F8FFF", "jump": "#27B36A", "shield": "#8FE8F2", "grab": "#6B5A85"}
-const TOUCH_SIGN := {
-	"attack": [5, 9, 5.8, 7.4, 7.6, 7, 9, 8, 9.4, 6.4, 11, 5.7, 12.6, 6.4, 13, 8, 14, 7, 15.8, 7, 17, 9, 18.8, 8.8, 20, 11, 20, 16, 18.5, 19.5, 13, 21, 7.5, 20, 5, 15],
-	"heavy": [12, 1, 15, 7, 22, 5, 19, 11, 24, 15, 17, 16, 18, 23, 12, 19, 6, 23, 7, 16, 0, 15, 5, 11, 2, 5, 9, 7],
-	"special": [14, 1, 4, 14, 10, 14, 9, 23, 20, 9, 13, 9],
-	"jump": [12, 2, 22, 12, 16, 12, 16, 21, 8, 21, 8, 12, 2, 12],
-	"shield": [12, 1, 21, 5, 21, 12, 19, 18, 12, 23, 5, 18, 3, 12, 3, 5],
-	"grab": [4, 3, 8, 3, 8, 11, 12, 8, 16, 11, 16, 3, 20, 3, 20, 13, 18.5, 18, 12, 21, 5.5, 18, 4, 13]}
+## The buttons the page shows in a match. Look and standard places: data/ui/touch.json, the same file the page is built with.
+static var _touch := {}
+static func touch_keys() -> Dictionary:
+	if _touch.is_empty(): _touch = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/touch.json"))
+	return _touch
+## Where they are: where the player has put them (the page says so), else the standard places. Without a button for HEAVY when a swipe on ATTACK does it.
+static func touch_places() -> Dictionary:
+	var out := {}; var all := touch_keys(); var own := ScreenRoom.places; out["stick"] = own.get("stick", [all.stick.at[0], all.stick.at[1], all.stick.size])
+	for a: String in all.keys:
+		if a == "heavy" and DeviceInput.touch_swipe: continue
+		var q: Dictionary = all.keys[a]; var w: Array = [q.at[0], q.at[1], q.size] if DeviceInput.touch_swipe else q.get("own", [q.at[0], q.at[1], q.size]); out[a] = own.get(a, w.slice(0, 3))
+	return out
+## A swipe over ATTACK to the side d, in a box of the height h. d = zero: the finger stays down
+static func swipe(ci: CanvasItem, c: Vector2, h: float, d: Vector2, ink := UiKit.INK) -> void:
+	var gold := Color(String(touch_keys().keys.heavy.colour))
+	if d == Vector2.ZERO:
+		touch_button(ci, "attack", c, h * 0.36, ink)
+		for q: Array in [[h * 0.10, ink], [h * 0.055, gold]]: for i in 22: var a := -PI * 0.5 + TAU * 0.78 * i / 22.0; var b := a + TAU * 0.78 / 21.0; stroke(ci, c + Vector2.from_angle(a) * h * 0.44, c + Vector2.from_angle(b) * h * 0.44, q[0], q[1])
+		return
+	var side := d.x != 0.0; var o := c - d * h * (0.24 if side else 0.10); var end := c + d * h * (0.50 if side else 0.36); touch_button(ci, "attack", o, h * (0.46 if side else 0.38), ink)
+	stroke(ci, o, end, h * 0.19, ink); arrow(ci, end, h * 0.29, d.angle(), ink); stroke(ci, o + d * h * 0.04, end - d * h * 0.02, h * 0.09, gold); arrow(ci, end, h * 0.19, d.angle(), gold)
 static func touch_button(ci: CanvasItem, a: String, c: Vector2, r: float, ink := UiKit.INK) -> void:
-	var col := Color(TOUCH_COL[a]); disc(ci, c, r, ink); disc(ci, c, r * 0.88, col); var k := r * 1.18 / 24.0; var p := UiShape.poly(p2(TOUCH_SIGN[a], Transform2D(0.0, Vector2(k, k), 0.0, c - Vector2(12, 12) * k)))
-	UiKit.shape(ci, p.backing(1.5 * k), UiKit.INK); UiKit.shape(ci, p, UiKit.PAPER)
-	if a == "attack": for i in 3: stroke(ci, c + Vector2(-3.4 + i * 4.0, -4.6) * k, c + Vector2(-3.4 + i * 4.0, 0.4) * k, 1.3 * k, UiKit.INK)
+	var q: Dictionary = touch_keys().keys[a]; var col := Color(String(q.colour)); disc(ci, c, r, ink); disc(ci, c, r * 0.93, col); disc(ci, c, r * 0.80, UiKit.INK)
+	UiKit.fill(ci, p2(q.sign, Transform2D(0.0, Vector2(r, r) * 0.46, 0.0, c)), col)
 ## A stick seen from above, pushed to one side. far 1 = to the edge, 0.4 = a little.
 static func stick(ci: CanvasItem, c: Vector2, r: float, d: Vector2, far := 1.0, ink := UiKit.INK, col := UiKit.PAPER) -> void:
 	disc(ci, c, r, ink); disc(ci, c, r * 0.86, UiKit.PAPER2)

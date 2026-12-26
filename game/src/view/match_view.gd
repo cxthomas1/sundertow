@@ -33,9 +33,9 @@ func setup(s: MatchSim, stage_id: String, director: AudioDirector = null) -> voi
 ## Part of the picture height the HUD stands on, a little air included. The camera keeps the fight above it.
 func hud_share() -> float:
 	if hud == null or hud.blocks.is_empty(): return 0.07
-	var top := 1080.0
-	for b in hud.blocks: top = minf(top, Hud.BASE - HudBlock.HEIGHT * b.scale.y)
-	return clampf(1.0 - (top - 8.0) / 1080.0, 0.07, 0.34)
+	var tall := ScreenRoom.size(self).y; var top := tall
+	for b in hud.blocks: top = minf(top, hud.base - HudBlock.HEIGHT * b.scale.y)
+	return clampf(maxf(1.0 - (top - 8.0) / tall, ScreenRoom.low - 0.03), 0.07, 0.35)          # on a phone: the floor over the buttons, or as near to it as a wide view allows
 
 func _on_flash(c: Color, amount: float, _frames: int) -> void: _overlay.color = c; _ov_a = maxf(_ov_a, amount)
 

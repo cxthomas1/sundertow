@@ -17,6 +17,8 @@ class Voice:
 	var prio := 0
 	var born := 0
 
+## Web only. false: the browser plays short sounds itself, at once. true: the engine mixes them, about a tenth of a second later, for iPhones on which the page crashes with the first way. The page decides (web/shell.js, ways)
+static var mixed := false
 static var _cfg := {}
 static var _tracks := {}            # music name -> stream, loop points set
 static var _takes := {}             # sound -> Array[AudioStream]
@@ -63,7 +65,14 @@ func _init() -> void:
 	for i in 2: _music.append(_new_player("MusicDuck")); _music[i].playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 
 func _new_player(bus: String) -> AudioStreamPlayer:
-	var p := AudioStreamPlayer.new(); p.bus = bus; add_child(p); return p
+	var p := AudioStreamPlayer.new(); p.bus = bus; add_child(p)
+	if mixed: p.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
+	return p
+
+## The page says how to play (web_link.gd) after the app has made its director, but before the director is in the tree.
+func _enter_tree() -> void:
+	if mixed: for v in _voices: v.player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
+	if mixed: for p in _ui: p.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 
 ## Master <- Music (slider) <- MusicDuck (level, side-chain, low-pass); Master <- SFX (slider) <- Calls, Hits, Moves <- pan steps; Master <- UI.
 static func _build_buses() -> void:

@@ -17,7 +17,7 @@ static func start(sim: MatchSim, f: SimFighter, slot: String, side := 0) -> bool
 	if side != 0 and not m.air: f.facing = side
 	var slide := f.vel.x
 	f.set_state("attack"); f.move = m; f.move_frame = 1; f.move_open = true
-	f.hit_list = {}; f.landed_hit = false; f.staled = false; f.holding = false; f.charge = 0.0; f.charge_frames = 0; f.hold_frames = 0
+	f.hit_list = {}; f.landed_hit = false; f.staled = false; f.holding = false; f.charge = 0.0; f.charge_frames = 0; f.hold_frames = 0; f.finger_frames = 0
 	f.go_big = false; f.big_frames = 0; f.tumble = false
 	if not f.grounded and not m.air:       # specials brake the fall a little, so that they are easy to place
 		f.vel *= sim.rules.special_air_brake; f.fast_falling = false; f.rise_frames = 0
@@ -39,6 +39,7 @@ static func advance(sim: MatchSim, f: SimFighter) -> void:
 		if h and f.charge_frames < m.charge.max + m.charge.hold: return
 		f.holding = false
 	elif m.until_land and not f.grounded and f.move_frame == m.hold_at and f.hold_frames < sim.rules.until_land_max: f.hold_frames += 1; return
+	elif SimActions.finger_open(f, sim.rules): f.finger_frames += 1; return
 	f.move_frame += 1
 	if f.move_frame > m.total: finish(sim, f)
 

@@ -7,7 +7,10 @@ signal changed(screen: String)
 
 static var settings_path := GameSettings.PATH
 var auto := true                         # tick by itself
-var quick := false                       # tests: no rehearsal match on the loading screen
+var quick := false                       # tests: nothing is made ready ahead for the first match
+var warm: Warmup = null                  # makes the first match ready behind title and menus. null = all done
+var _held := false                       # the plates are shut and the match waits for it
+var _touched := 0                        # when something was last pressed
 var settings: GameSettings; var input: MenuInput
 var audio := AudioDirector.new()
 var ui := CanvasLayer.new(); var under := Node2D.new(); var hero := Showcase.new(); var over := Node2D.new()
@@ -18,6 +21,7 @@ var match_scene: MatchScene = null; var last_match := {}      # {cfg, crew}: eno
 var dev := "kb"; var half := "solo"      # the device used last, and the last way to use the keyboard: "solo", "kb1" or "kb2"
 var frame := 0; var _quit := -1; var _shown := {}
 var room := Vector2.ZERO                 # what a wide or tall window shows beyond 1920x1080, on each side. The screens stand in the middle
+var zoom := 1.0                          # under 1 where the home line of a phone would lie on the lowest buttons: then the screens are drawn a little smaller, above it
 var _grab: Variant = null                # the mouse button or a finger went down on this zone and is still down
 
 func _ready() -> void:
@@ -27,6 +31,20 @@ func _ready() -> void:
 	if DisplayServer.has_feature(DisplayServer.FEATURE_ICON): DisplayServer.set_icon((load("res://src/ui/icon.png") as Texture2D).get_image())
 
 func _physics_process(_d: float) -> void: if auto: tick()
+func _process(_d: float) -> void: if auto: _prepare()
+
+## The first match gets ready, one piece per picture: while title and menus are open, not in the first second of the title, and never close to a press.
+func get_ready() -> void:
+	if quick or warm != null: return
+	warm = Warmup.new(); add_child(warm); _touched = frame
+func _prepare() -> void:
+	if warm == null: return
+	if _held: warm.work(24.0, true); blades.part = warm.part()
+	elif top_name() != "loading" and not blades.visible and _grab == null and frame - _touched > 50: warm.work()
+	if not warm.over(): return
+	if OS.is_debug_build() or OS.has_feature("web"): print("ready for a match, slowest pieces: ", warm.slowest())
+	warm.queue_free(); warm = null
+	if _held: _held = false; _shut()
 
 func tick() -> void:
 	frame += 1
@@ -39,6 +57,7 @@ func tick() -> void:
 		for e: Dictionary in input.tick(): _give(e)
 	blades.tick()
 	if backdrop != null and backdrop.is_inside_tree() and not _covered(): backdrop.tick()
+	if _held and not auto: _prepare()
 	if hero.visible: hero.tick()
 	for s in stack.duplicate(): s.tick()
 	for s in _going.duplicate():
@@ -52,8 +71,15 @@ func _resized() -> void:
 
 func _fit() -> void:
 	if not is_inside_tree(): return
-	var s := get_viewport().get_visible_rect().size; room = ((s - Vector2(1920, 1080)) * 0.5).max(Vector2.ZERO).round(); ui.offset = room; top_layer.offset = room
-	if hero.area.size.x >= 1920.0: hero.area = Rect2(-room, Vector2(1920, 1080) + room * 2.0); hero.position = hero.area.position
+	var s := get_viewport().get_visible_rect().size; var free := ScreenRoom.hud(self).end.y; zoom = clampf(free / 1080.0, 0.9, 1.0); var place := Vector2(1920, 1080) * zoom      # free: down to the home line
+	top_layer.offset = ((s - Vector2(1920, 1080)) * 0.5).max(Vector2.ZERO).round(); room = Vector2((s.x - place.x) * 0.5, maxf(0.0, (minf(free, s.y) - place.y) * 0.5)).max(Vector2.ZERO).round(); ui.offset = room; ui.scale = Vector2(zoom, zoom)
+	if hero.area.size.x >= 1920.0: hero.area = full(); hero.position = hero.area.position
+## The whole window in the units of the screens, which have 1920 x 1080 in the middle of it.
+func full() -> Rect2: return Rect2(-room / zoom, get_viewport().get_visible_rect().size / zoom)
+## The link to the page around the game (autoload WebLink), null in tools and tests.
+func web() -> Node: return get_tree().root.get_node_or_null("WebLink")
+## The page says something new about the glass: notch, thumbs, places of the buttons.
+func room_changed() -> void: if is_inside_tree(): _resized()
 
 # ---------- from screen to screen
 func top() -> UiScreen: return stack[-1] if not stack.is_empty() else null
@@ -65,6 +91,7 @@ func go(n: String, args := {}, with_blades := true, col := UiKit.GLASS) -> void:
 	if with_blades: _next = [n, args]; audio.play_ui("slide"); blades.close(col)
 	else: _swap(n, args)
 func _shut() -> void:
+	if warm != null and not _next.is_empty() and _next[0] == "match": _held = true; blades.part = warm.part(); return          # not everything is ready yet: the plates stay shut
 	audio.play_ui("lock"); var n := _next; _next = []
 	if not n.is_empty(): _swap(n[0], n[1])
 	blades.open()
@@ -111,19 +138,21 @@ func _input(e: InputEvent) -> void:
 	for a: Dictionary in acts: _mouse_mode(false); _set_dev(a.dev); _give(a)
 
 func _give(a: Dictionary) -> void:
+	_touched = frame
 	if top() == null or blades.busy(): return
 	if a.dev in ["solo", "kb1"] or (a.dev == "kb2" and a.act in ["ok", "back"]): half = a.dev
 	top().press(a)
 ## For the page around the game: one press by a finger on a button of the page. act: up down left right ok back start prev next.
 func touch_act(act: String) -> void: _set_dev("touch"); _give({"act": act, "dev": "touch", "again": false})
 static func _finger(e: InputEvent) -> bool: return e.device == InputEvent.DEVICE_ID_EMULATION
-func _here(p: Vector2) -> Vector2: return p - room
+func _here(p: Vector2) -> Vector2: return (p - room) / zoom
 func _set_dev(d: String) -> void:
 	if d == "mouse" and dev != "mouse": dev = "kb"
 	elif d != dev:
 		dev = d
 		if top() != null: top().redraw()
 func _point(p: Vector2, clicked: bool) -> void:
+	if clicked: _touched = frame
 	var s := top(); if s == null or blades.busy() or s.out >= 0: return
 	var id: Variant = s.zone_at(p); var was: Variant = s.hovered; s.hovered = id
 	if (was is String and was == "@back") != (id is String and id == "@back"): s.redraw_back()

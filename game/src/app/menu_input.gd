@@ -32,7 +32,7 @@ func feed(e: InputEvent) -> Array:
 		if hit[0] == "" and FIXED.has(c): hit = [FIXED[c], "kb"]
 		if c == KEY_ESCAPE: hit = ["back", "kb"]
 		if hit[1] == "kb1" and not split: hit[1] = "solo"
-		if DeviceInput.touch != null: hit[1] = "touch"          # the page presses keys for the finger (web_link.gd)
+		if DeviceInput.touch != null: hit[1] = "touch"          # on a phone every key counts as the finger, for example the back button of some Android phones
 		_push(out, hit[0] if hit[0] != "" else "any", hit[1] if hit[0] != "" else "kb", c, e.pressed); return out
 	if e is InputEventJoypadButton:
 		var dev := "pad%d" % e.device; var c: int = e.button_index; var act: String = PAD.get(c, "")

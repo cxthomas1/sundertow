@@ -46,14 +46,15 @@ static func numbers(id: String, move: String) -> Array:
 
 # ---------- how it is pressed
 const DIRS := {"side": Vector2(1, 0), "forward": Vector2(1, 0), "back": Vector2(-1, 0), "up": Vector2(0, -1), "down": Vector2(0, 1)}
-## The words of `how` for one device: tilts and heavies become what has to be pressed there. Entries: ["btn", action], ["dir", vector, far], ["both"], ["then"], ["word", text].
+## The words of `how` for one device: tilts and heavies become what has to be pressed there. Entries: ["btn", action], ["dir", vector, far], ["swipe", vector] = over ATTACK, ["both"], ["then"], ["word", text].
 static func resolve(how: Array, dev: String, dir_attack := 0) -> Array:
 	var out := []; var keys := not dev.begins_with("pad") and dev != "touch"
 	for w: String in how:
 		var q := w.split(":")
 		if q.size() == 2:
 			var d: Vector2 = DIRS[q[1]]
-			if q[0] == "tilt":
+			if q[0] == "heavy" and dev == "touch" and DeviceInput.touch_swipe: out.append(["swipe", d])
+			elif q[0] == "tilt":
 				if dir_attack == 1: out.append_array([["dir", d, 1.0], ["btn", "attack"]])
 				elif keys: out.append_array([["btn", "soft"], ["dir", d, 1.0], ["btn", "attack"]])
 				else: out.append_array([["dir", d, 0.4], ["btn", "attack"]])
@@ -65,7 +66,8 @@ static func resolve(how: Array, dev: String, dir_attack := 0) -> Array:
 		elif w == "THEN": out.append(["then"])
 		elif w == w.to_upper(): out.append(["word", WORDS.get(w, w)])
 		else: out.append(["btn", w])
-	return out
+	if dev == "touch" and DeviceInput.touch_swipe and how.size() == 3 and how[0] == "AIR" and DIRS.has(how[1]) and how[2] == "attack": return [out[0], ["swipe", DIRS[how[1]]]]          # the stick stays free to steer
+	return [["btn", "ultimate"]] if dev == "touch" and out == [["btn", "attack"], ["both"], ["btn", "special"]] else out          # one thumb cannot press two buttons: the page has one for it
 
 static func how_width(list: Array, dev: String, set_: GameSettings, h: float) -> float:
 	var w := 0.0
@@ -76,6 +78,7 @@ static func _w(e: Array, dev: String, set_: GameSettings, h: float) -> float:
 		"btn": return h if dev == "touch" or dev.begins_with("pad") else minf(118.0, UiParts.key_width(_code(e[1], dev, set_), h))
 		"dir": return h if dev == "touch" or dev.begins_with("pad") else UiParts.key_width(_code(_dir(e[1]), dev, set_), h)
 		"right": return h
+		"swipe": return h * (1.45 if e[1].x != 0.0 else 1.05)
 		"both": return 26.0
 		"then": return 24.0
 	return UiKit.width(e[1], UiParts.SMALL) + 8.0
@@ -94,6 +97,7 @@ static func draw_how(ci: CanvasItem, list: Array, dev: String, set_: GameSetting
 			"dir":
 				if dev == "touch" or pad: UiParts.stick(ci, m, h * 0.5, e[1], e[2], c)
 				else: UiParts.key(ci, _code(_dir(e[1]), dev, set_), Vector2(x, at.y - h * 0.52), h, UiKit.PAPER, w)
+			"swipe": UiParts.swipe(ci, m, h, e[1], c)
 			"right": UiParts.stick(ci, m, h * 0.5, e[1], 1.0, c)
 			"both": UiParts.stroke(ci, m - Vector2(11, 0), m + Vector2(11, 0), 6.0, ink); UiParts.stroke(ci, m - Vector2(0, 11), m + Vector2(0, 11), 6.0, ink)
 			"then": UiParts.arrow(ci, m, 11.0, 0.0, ink)

@@ -1,7 +1,7 @@
 {
  "_note": "Match rules shared by every fighter. Our own values and the reason for each: docs/contracts/TUNING.md. Frames at 60 per second, distances in u. Owner: gameplay programmer.",
 
- "buffer": 10, "coyote": 4, "plat_drop_buffer": 6, "fast_fall_buffer": 6, "tech_window": 12, "tech_lockout": 34, "late_direction": 2, "limb_radius": 1.8, "practice_back": 60, "practice_beat": 30,
+ "buffer": 10, "coyote": 4, "plat_drop_buffer": 6, "fast_fall_buffer": 6, "tech_window": 12, "tech_lockout": 34, "late_direction": 2, "finger_wait": 6, "finger_turn": 18, "limb_radius": 1.8, "practice_back": 60, "practice_beat": 30,
  "stick_dead": 0.28, "walk_stick": 0.25, "dash_stick": 0.8, "run_stick": 0.55, "heavy_stick": 0.8, "crouch_stick": 0.5, "flick_frames": 3, "dash_heavy_window": 3, "special_stick": 0.5, "walk_to_dash": 8, "plat_pass_stick": 0.7,
 
  "ready_frames": 150, "over_frames": 90, "over_slow": 2, "respawn_wait": 60, "respawn_platform": 240, "respawn_invuln": 100, "respawn_invuln_min": 48, "respawn_y": 70.0, "sudden_death_percent": 200.0, "sudden_death_ready": 90,

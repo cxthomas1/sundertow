@@ -7,7 +7,7 @@ const PATH := "user://settings.json"
 const RULES := {
 	"music": [0.8, "num", 0.0, 1.0], "effects": [1.0, "num", 0.0, 1.0], "voice": [1.0, "num", 0.0, 1.0],
 	"shake": [1.0, "num", 0.0, 1.0], "fewer_flashes": [false, "flag"], "hud_size": [1.0, "step", 1.0, 1.5, [1.0, 1.25, 1.5]], "tags": [true, "flag"], "full_screen": [false, "flag"],
-	"tap_jump": [false, "flag"], "dead_zone": [0.24, "step", 0.14, 0.36, [0.14, 0.24, 0.36]], "vibration": [true, "flag"], "dir_attack": [0, "int", 0, 2],
+	"tap_jump": [false, "flag"], "dead_zone": [0.24, "step", 0.14, 0.36, [0.14, 0.24, 0.36]], "vibration": [true, "flag"], "dir_attack": [0, "int", 0, 2], "touch_heavy": [0, "int", 0, 1],
 	"stocks": [3, "int", 1, 5], "time_sec": [420, "int", 0, 420], "stage": [0, "int", 0, 99],
 	# training
 	"dummy": [0, "int", 0, 3], "dummy_damage": [0, "int", 0, 2], "dummy_percent": [0, "int", 0, 150], "frame_numbers": [false, "flag"], "full_meter": [false, "flag"] }
@@ -62,7 +62,7 @@ func apply(audio: AudioDirector) -> void:
 	audio.set_volume("Music", v.music); audio.set_volume("SFX", v.effects); audio.set_volume("UI", v.effects)
 	var i := AudioServer.get_bus_index("Calls")          # the announcer: under the effects slider, with its own on top
 	if i >= 0: AudioServer.set_bus_volume_db(i, linear_to_db(maxf(0.0001, float(v.voice) * float(v.voice)))); AudioServer.set_bus_mute(i, v.voice <= 0.001)
-	DeviceInput.tap_jump = v.tap_jump; DeviceInput.dead = v.dead_zone; DeviceInput.dir_attack = v.dir_attack; Rumble.on = v.vibration
+	DeviceInput.tap_jump = v.tap_jump; DeviceInput.dead = v.dead_zone; DeviceInput.dir_attack = v.dir_attack; Rumble.on = v.vibration; DeviceInput.touch_swipe = v.touch_heavy == 0
 	if DisplayServer.get_name() == "headless": return
 	var full := DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
 	if full != bool(v.full_screen): DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if v.full_screen else DisplayServer.WINDOW_MODE_WINDOWED)
