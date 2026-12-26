@@ -236,3 +236,6 @@ We found no record of AI agents building a full fighting game. The cost sheet at
 
 ## Order of the owner, 26 December
 First a good, complete foundation: four fighters, one arena, full match, phone. Only then engine upgrades, better art, more fighters, online play and the rest of `docs/VISION.md`. Research may run ahead, building may not. Achievements and cosmetic pieces (`docs/UNLOCKS.md`) belong to the foundation only as far as the first release needs them. No microtransactions, ever.
+
+## Future scope (owner, 26 December: "what engines we could move to and systems we could [use] to upgrade everything across the board")
+Researched now, built after the foundation. Everything about engines, art tools, animation, sound, voice, online play, services and tools for making the game is collected in `docs/UPGRADES.md` (reports: `docs/research/future/05`, `06`, `07`, `14a` to `14h`). Until then: rules stay apart from the picture, numbers stay in JSON, no feature that only one engine can carry.
