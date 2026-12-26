@@ -7,6 +7,12 @@
 
 ## Rule for every character, present and later (client, 26 December)
 On Skip's first head: "Her face has to be fixed. And the hair is too tall. Make her look more like this face wise. It's too extreme." Then: "In general going forward for all characters this rule should be applied."
+**The aim in one sentence (client, 26 December): "Characters have to look natural like real people while keeping the look of our world."** Real people underneath, our ink, flat light and star light on top.
+- **Body:** real anatomy and proportions, a head about a seventh of the height for adults, neck, shoulders, elbows, knees, wrists and hands where they belong and in their real size. Weight stands on a foot. Clothes hang, fold and pull as cloth does.
+- **Face:** real distances between eyes, nose and mouth; eyes a little larger than life at most; ears, lids, lips and nostrils exist even where only a line hints at them. People differ as real people do: age, build, nose, jaw, skin.
+- **Movement:** balance, weight and breath of a real body between the big fighting poses.
+- **Aliens and machines** (Humph, Qualm, High Five): bones, muscles or joints that could work, eyes that look at something, the same calm.
+- **Our world stays:** ink lines, three hard tones, clear colours, the star shard and its light, strong clothes and armour with a clean outline. Natural does not mean photo, grey or detailed skin.
 1. **Nothing extreme.** Faces are natural, clean and calm at rest: few planes, one clear shadow shape, no grimace, no deep lines, no hard jaw for its own sake. People look their age. Attack and hit faces stay in the same face.
 2. **Hair and headgear keep the size of a real head.** Hair lies close to the skull, nothing towers. Volume goes to the sides, to the ends or into movement, never up.
 3. **The attitude comes from pose, clothes, light and what they do,** not from a loud face.
