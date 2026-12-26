@@ -23,7 +23,7 @@ func controls(sim: MatchSim, me: int, foe: int) -> Dictionary:
 		if f.move.has("cancel") and f.landed_hit and f.move_frame >= int(f.move.cancel.from) and f.move.cancel.into[0] in pool: last = f.move.cancel.into[0]; uses += 1; return {"attack": f.move_frame % 2 == 0}
 		if not f.grounded: return {"stick": Vector2(clampf((v.pos.x - f.pos.x) * 0.15, -1, 1), -1.0 if dive and f.vel.y < 0.0 and f.move_frame > int(f.move.last_hit) and f.move_frame % 2 == 0 else 0.0)}
 		return {}
-	var s := {"pos": v.pos, "vel": v.vel, "kb": v.kb_vel, "grounded": v.grounded, "state": v.state, "lag": v.hitlag, "pending": v.launch_pending, "angle": v.launch_angle, "power": v.launch_kb, "ledge": v.ledge, "age": 0}
+	var s := CpuEye.picture(v, sim.frame)
 	var way := CpuEye.path(sim, v, s, 45); var can := []; var dir := signf(way[4].x - f.pos.x) if absf(way[4].x - f.pos.x) > 0.5 else float(f.facing); var run := f.state in ["run", "dash"]
 	for id: String in pool:
 		if not _tab.rows.has(id): continue

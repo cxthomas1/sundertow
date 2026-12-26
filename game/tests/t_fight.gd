@@ -40,19 +40,18 @@ func _track(t: TestRig, seen: Dictionary, n: int) -> void:
 		t.run(1)
 
 func test_freeze_and_hitstun_frames(t: TestRig) -> void:
-	pair(t); t.f(1).percent = 20.0; t.tap(0, {"attack": true, "stick": Vector2(0.5, 0)}, 1)
+	pair(t); t.f(1).percent = 40.0; t.tap(0, {"attack": true, "stick": Vector2(0.5, 0)}, 1)
 	t.run_until(func() -> bool: return t.f(1).hitlag > 0, 20); var h := t.last("hit"); var x := t.f(1).pos.x; var mf := t.f().move_frame
-	t.same(mf, 6, "hits on its first active frame"); t.same(h.hitlag, CombatMath.hitlag(h.damage), "hitlag"); t.near(h.damage, t.dmg("f_tilt") * 1.05, 0.001, "fresh damage")
+	t.same(mf, 6, "hits on its first active frame"); t.same(h.hitlag, CombatMath.hitlag(h.damage), "hitlag"); t.near(h.damage, t.dmg("f_tilt"), 0.001, "fresh damage")
 	t.run(h.hitlag - 1); t.same([t.f(1).pos.x, t.f().move_frame], [x, mf], "both stand still in the freeze"); t.run(1); t.check(t.f(1).pos.x > x, "then the victim flies"); t.same(t.f().move_frame, mf + 1, "and the move goes on")
 	var n := 1 + t.run_until(func() -> bool: return t.f(1).state != "hurt", 80); t.same(n, CombatMath.hitstun(h.kb) + 1, "hitstun of %.1f knockback" % h.kb)
 
 func test_ko_in_the_match(t: TestRig) -> String:     # the running match gives what the prediction says
 	var want := SimPredict.ko_percent(SimStage.load_id("test_flat"), Dummy.data(), SimRules.get_rules(), Dummy.hit("f_heavy"), 0.0); var got := -1
 	for p in range(want - 8, want + 16, 2):
-		pair(t, 11.0, {}, ["test_c", "test_c"]); t.put(0, -11, 0, 1); t.put(1, 0, 0, -1); t.f(1).percent = p; t.f().stale = ["f_heavy"]; t.f().data.moves.f_heavy.hitboxes[0].damage = 16.0 / 0.91
+		pair(t, 11.0, {}, ["test_c", "test_c"]); t.put(0, -11, 0, 1); t.put(1, 0, 0, -1); t.f(1).percent = p; t.f().stale = []
 		t.tap(0, {"cstick": R}); t.run(130)
 		if not t.events("ko").is_empty() and t.last("ko").side == "right": got = p; break
-	t.f().data.moves.f_heavy.hitboxes[0].damage = 16.0
 	t.near(got, want, 6.0, "f heavy KO percent"); return "%d (predicted %d)" % [got, want]
 
 func test_final_hit(t: TestRig) -> void:
@@ -78,7 +77,7 @@ func test_heavy_charge_and_go_big(t: TestRig) -> void:
 	pair(t, 11.0); t.hold(0, {"attack": true, "stick": R}); t.run(1); t.hold(0, {"attack": true}); t.run(30); t.check(t.f().charge > 0.3 and t.f().holding, "holding charges"); t.same(t.f().move_frame, 5, "waits on the charge frame"); t.hold(0, {}); t.run(15)
 	var d: float = t.last("hit").damage; t.check(d > 15.5 and d < 22.0, "half a charge hits harder: %.1f" % d); t.near(t.f().big, 1.0, 0.001, "nothing grows")
 	pair(t, 28.0); t.hold(0, {"cstick": R}); t.run(70); t.same(t.events("big").size(), 1, "full charge swells"); t.near(t.f().big, 2.5, 0.001, "2.5 times"); t.hold(0, {}); t.run(14); var h := t.last("hit")
-	t.check(not h.is_empty() and h.big, "reaches 28 u"); t.near(h.get("damage", 0.0), t.dmg("f_heavy") * 1.4 * 1.05, 0.01, "1.4 times the damage"); t.run(60); t.near(t.f().big, 1.0, 0.001, "small again")
+	t.check(not h.is_empty() and h.big, "reaches 28 u"); t.near(h.get("damage", 0.0), t.dmg("f_heavy") * float(t.f().data.moves.f_heavy.charge.mult), 0.01, "damage of a full charge"); t.run(60); t.near(t.f().big, 1.0, 0.001, "small again")
 	pair(t, 28.0); t.tap(0, {"cstick": R}); t.run(20); t.check(t.events("hit").is_empty(), "the normal heavy does not reach that far")
 
 func test_go_big_is_a_target(t: TestRig) -> void:
@@ -110,7 +109,7 @@ func test_grab_pummel_throws(t: TestRig) -> void:
 		t.check(t.f(1).grab_immune > 0, "cannot be grabbed again at once")
 
 func test_grab_beats_shield_and_runs_out(t: TestRig) -> void:
-	pair(t, 9.0); t.hold(1, {"shield": true}); t.run(10); t.tap(0, {"grab": true}); t.run(8); t.same(t.f(1).state, "held", "grab beats shield"); t.hold(1, {}); var n := t.run_until(func() -> bool: return t.f().state != "grab_hold", 200); t.near(n, 90, 3, "hold time at 0%"); t.same(t.f(1).state, "grab_release", "slips out")
+	pair(t, 9.0); t.hold(1, {"shield": true}); t.run(10); t.tap(0, {"grab": true}); t.run(8); t.same(t.f(1).state, "held", "grab beats shield"); t.hold(1, {}); var n := t.run_until(func() -> bool: return t.f().state != "grab_hold", 200); t.near(n, t.rule().grab_hold_base, 3, "hold time at 0%"); t.same(t.f(1).state, "grab_release", "slips out")
 	pair(t, 9.0); t.tap(0, {"grab": true}); t.run(8); var m := 0
 	while t.f().state == "grab_hold" and m < 200: t.hold(1, {"attack": m % 2 == 0, "stick": R if m % 4 < 2 else L}); t.run(1); m += 1
 	t.check(m < 30, "mashing gets out sooner: %d" % m)
@@ -130,7 +129,7 @@ func test_tech_and_floor_options(t: TestRig) -> void:
 	t.start(["skip"]); _tumble(t, 0, 12); t.run(250); t.same(t.f().state, "idle", "forced to stand after three seconds")
 	t.start(["skip"]); _tumble(t, 0, 30); t.f().launch_kb = 150.0; t.f().kb_vel = Vector2(1, -4); t.hold(0, {}); t.run_until(func() -> bool: return not t.events("bounce").is_empty(), 20); t.check(not t.events("bounce").is_empty(), "a hard hit bounces off the floor")
 func test_tech_lockout(t: TestRig) -> void:
-	t.start(["skip"]); _tumble(t, 0, 60); t.tap(0, {"shield": true}); t.run_until(func() -> bool: return t.f().pos.y < 5.0, 90); t.tap(0, {"shield": true}); t.run(10); t.same(t.f().state, "down" if t.events("land")[0].frame < 42 else "tech", "a wrong press closes the window for 40 frames (landed on frame %d)" % t.events("land")[0].frame)
+	t.start(["skip"]); _tumble(t, 0, 60); t.tap(0, {"shield": true}); t.run_until(func() -> bool: return t.f().pos.y < 5.0, 90); t.tap(0, {"shield": true}); t.run(10); t.same(t.f().state, "down" if t.events("land")[0].frame < t.rule().tech_lockout + 2 else "tech", "a wrong press closes the window for a while (landed on frame %d)" % t.events("land")[0].frame)
 static func _tumble(t: TestRig, x: float, y: float) -> void:
 	t.put(0, x, y); var f := t.f(); f.set_state("hurt"); f.tumble = true; f.hitstun = 200; f.launch_kb = 90.0; f.kb_vel = Vector2.ZERO
 
@@ -138,12 +137,12 @@ func test_di_bends_the_launch(t: TestRig) -> void:
 	var a := []
 	for s: Vector2 in [Vector2.ZERO, U, D]:
 		pair(t); t.f(1).percent = 80.0; t.tap(0, {"cstick": R}); t.hold(1, {"stick": s}); t.run_until(func() -> bool: return not t.events("launch").is_empty(), 60); a.append(t.last("launch").get("angle", 0.0))
-	t.near(a[0], 38.0, 0.01, "no DI"); t.near(a[1] - a[0], 10.0 * cos(deg_to_rad(38)), 0.01, "up"); t.near(a[0] - a[2], 10.0 * cos(deg_to_rad(38)), 0.01, "down")
+	var base: float = t.rule().auto_angle.angle; var most: float = t.rule().di_max_deg * cos(deg_to_rad(base)); t.near(a[0], base, 0.01, "no DI"); t.near(a[1] - a[0], most, 0.01, "up"); t.near(a[0] - a[2], most, 0.01, "down")
 
 func test_staling_in_the_match(t: TestRig) -> void:
 	pair(t); var d := []
 	for k in 3: t.put(0, 0, 0, 1); t.put(1, 11, 0, -1); t.f(1).percent = 0.0; t.tap(0, {"attack": true, "stick": Vector2(0.5, 0)}); t.run(60); d.append(t.last("hit").damage)
-	var x := t.dmg("f_tilt"); t.near(d[0], x * 1.05, 0.001, "fresh"); t.near(d[1], x * 0.91, 0.001, "second"); t.near(d[2], x * (1 - 0.09 - 0.08545), 0.001, "third")
+	var x := t.dmg("f_tilt"); var q: Array = t.rule().stale; t.near(d[0], x, 0.001, "fresh"); t.near(d[1], x * (1.0 - q[0]), 0.001, "second"); t.near(d[2], x * (1.0 - q[0] - q[1]), 0.001, "third")
 
 func test_meteor(t: TestRig) -> void:
 	pair(t, 0.0); t.put(1, 0, 0); t.put(0, 0, 25, 1); t.tap(0, {"cstick": D}); t.run_until(func() -> bool: return not t.events("hit").is_empty(), 20); t.run(20); t.check(t.f(1).pos.y > 0.5, "a grounded target bounces up")

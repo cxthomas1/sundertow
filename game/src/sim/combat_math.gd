@@ -1,29 +1,32 @@
 class_name CombatMath
 extends RefCounted
-## The formulas of note 03, sections 1 to 6 and 11. No state, no fighters: numbers in, numbers out.
+## The formulas of the fight. No state, no fighters: numbers in, numbers out. The constants are in data/rules.json, the reasons in docs/contracts/TUNING.md.
 
-const LAUNCH_SPEED := 0.03      # u per frame for each point of knockback
-const LAUNCH_DECAY := 0.051     # u per frame lost every frame
-const AUTO_ANGLE := 361.0          # "default" angle: flat for weak hits, 38 degrees for strong ones
+const AUTO_ANGLE := -1.0           # "auto" in the move data: along the floor when weak, SimRules.auto_angle when strong
 
-## Knockback. p = percent after the hit, d = damage, w = weight, r = product of all other multipliers.
-static func knockback(p: float, d: float, w: float, bkb: float, kbg: float, r := 1.0) -> float:
-	return (((p / 10.0 + p * d / 20.0) * 200.0 / (w + 100.0) * 1.4 + 18.0) * kbg / 100.0 + bkb) * r
-## Set knockback ignores percent and damage, not weight.
-static func set_knockback(set_kb: float, w: float, bkb: float, kbg: float, r := 1.0) -> float:
-	return knockback(10.0, set_kb, w, bkb, kbg, r)
+## Launch power. p = percent after the hit, d = damage, w = weight, r = product of all other multipliers. base and growth belong to the hit ("bkb", "kbg").
+static func knockback(p: float, d: float, w: float, base: float, growth: float, r := 1.0) -> float:
+	var s := SimRules.get_rules()
+	return (base + growth / 100.0 * (s.launch_start + p * (s.launch_percent + s.launch_damage * d) * weight_factor(w, s))) * r
+## 1 for weight 100. Lighter fighters fly further.
+static func weight_factor(w: float, s: SimRules) -> float: return 1.0 + s.launch_weight * (100.0 - w) / 100.0
+## Hits with a fixed power ("set_kb"): the same at every percent. Only weight counts.
+static func set_knockback(power: float, w: float, r := 1.0) -> float: return power * weight_factor(w, SimRules.get_rules()) * r
 
-static func launch_speed(kb: float) -> float: return kb * LAUNCH_SPEED
+static func launch_speed(kb: float) -> float: return kb * SimRules.get_rules().launch_speed
 
-## Length of the launch in "virtual" frames. Strong launches play several of them in one real frame.
-static func virtual_frames(kb: float) -> int: return maxi(0, int(floor(0.4 * kb)) - 1)
-static func launch_top(kb: float, tumble_kb := 80.0) -> float:
-	return 1.0 + 5.0 * clampf((virtual_frames(kb) - 30) / 50.0, 0.0, 1.0) if kb >= tumble_kb else 1.0
+## Length of the launch in "virtual" frames. Strong launches play several of them in one real frame: the body shoots off, then hangs.
+static func virtual_frames(kb: float) -> int: return maxi(0, int(floor(SimRules.get_rules().hitstun_per * kb)))
+static func launch_top(kb: float, tumble_kb: float) -> float:
+	var q: Dictionary = SimRules.get_rules().launch_fast
+	return 1.0 + (float(q.top) - 1.0) * clampf((virtual_frames(kb) - float(q.from)) / (float(q.full) - float(q.from)), 0.0, 1.0) if kb >= tumble_kb else 1.0
 ## Virtual frames used by the next real frame.
 static func launch_step(frame: float, last: float, top: float) -> float:
-	return maxf(1.0, top * clampf((frame - 0.3 * last) / maxf(0.7 * last, 0.001), 0.0, 1.0))
+	var slow: float = SimRules.get_rules().launch_fast.slow_from
+	return maxf(1.0, top * clampf((frame - slow * last) / maxf((1.0 - slow) * last, 0.001), 0.0, 1.0))
 ## Hitstun in real frames.
-static func hitstun(kb: float, tumble_kb := 80.0) -> int:
+static func hitstun(kb: float, tumble_kb := -1.0) -> int:
+	if tumble_kb < 0.0: tumble_kb = SimRules.get_rules().tumble_kb
 	var last := float(virtual_frames(kb))
 	if kb < tumble_kb: return int(last)
 	var top := launch_top(kb, tumble_kb); var frame := last; var real := 0
@@ -31,30 +34,30 @@ static func hitstun(kb: float, tumble_kb := 80.0) -> int:
 		frame -= launch_step(frame, last, top); real += 1
 	return real
 
-## Angle in degrees, away from the attacker. 361 depends on knockback, and on whether the target stands.
+## Angle in degrees, away from the attacker. "auto" depends on the power, and on whether the target stands.
 static func resolve_angle(angle: float, kb: float, grounded: bool) -> float:
 	if angle != AUTO_ANGLE: return angle
-	if not grounded: return 38.0
-	return 38.0 * clampf((kb - 60.0) / 28.0, 0.0, 1.0)
+	var q: Dictionary = SimRules.get_rules().auto_angle
+	return float(q.angle) * (clampf((kb - float(q.from)) / (float(q.full) - float(q.from)), 0.0, 1.0) if grounded else 1.0)
 
-static func vertical_gravity(w: float) -> float: return 0.000336 * w + 0.042
+static func vertical_gravity(w: float) -> float: var g: Array = SimRules.get_rules().vertical_gravity; return float(g[0]) + float(g[1]) * w
 
-## Freeze frames. h = multiplier of the hit, e = electric, s = shield, c = crouch, factor = more than two players.
+## Freeze frames. h = multiplier of the hit, e = electric, s = shield, c = crouch, factor = more than two players (freezes up to freeze_full stay as they are).
 static func hitlag(d: float, h := 1.0, e := 1.0, s := 1.0, c := 1.0, factor := 1.0) -> int:
-	var n := minf(floorf((d * 0.65 + 6.0) * h * e * s), 30.0)
-	if factor < 1.0 and n > 10.0: n = floorf(n * (1.0 - (n - 10.0) / 20.0 * (1.0 - factor)))
+	var r := SimRules.get_rules(); var n := minf(floorf((d * r.freeze_damage + r.freeze_base) * h * e * s), r.freeze_max)
+	if factor < 1.0 and n > r.freeze_full: n = floorf(r.freeze_full + (n - r.freeze_full) * factor)
 	return int(floorf(n * c))
 
 static func shieldstun(d: float, t := 1.0, r: SimRules = null) -> int:
 	if r == null: r = SimRules.get_rules()
 	return int(floorf(r.shield_stun_mult * d * t + r.shield_stun_add))
 
-## Damage multiplier from the last nine moves that hit, newest first.
+## Damage multiplier from the last moves that hit, newest first: 1 for a move that is not among them.
 static func stale_mult(queue: Array, id: String, r: SimRules) -> float:
 	var s := 0.0
 	for i in mini(queue.size(), r.stale.size()):
 		if queue[i] == id: s += r.stale[i]
-	return r.fresh_bonus if s == 0.0 else 1.0 - s
+	return 1.0 - s
 
 ## Launch direction after directional influence: only the part of the stick across the launch counts.
 static func di(angle_deg: float, stick: Vector2, max_deg: float) -> float:

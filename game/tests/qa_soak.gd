@@ -71,7 +71,7 @@ static func extra(sim: MatchSim) -> String:
 			if s.x <= s.y and absf(f.pos.y - s.z) > 0.01: return who + "stands beside its floor: y %.2f, floor %.2f" % [f.pos.y, s.z]
 			if s.x <= s.y and (f.pos.x < s.x - 0.6 or f.pos.x > s.y + 0.6): return who + "stands past the edge at x %.1f" % f.pos.x
 		if f.grounded and f.ledge >= 0: return who + "on the ledge and on the floor"
-		if f.shield < -40.0 or f.shield > 50.0: return who + "shield %.1f" % f.shield
+		if f.shield < -40.0 or f.shield > sim.rules.shield_max: return who + "shield %.1f" % f.shield
 		if f.meter < 0.0 or f.meter > 100.0: return who + "meter %.1f" % f.meter
 		if f.stocks < 0: return who + "stocks %d" % f.stocks
 		if f.invuln > 160: return who + "protected for %d" % f.invuln

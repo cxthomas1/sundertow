@@ -192,9 +192,18 @@ static func air_dodge(sim: MatchSim, f: SimFighter) -> void:
 	f.fall_lag = 0
 
 # ---------- in a move
+## Fingers are not exact: a direction that comes up to `late_direction` frames after the button still makes the tilt, the heavy or the aerial out of a jab.
+static func _late(sim: MatchSim, f: SimFighter) -> bool:
+	var i := f.inp; var r := sim.rules
+	if f.move_frame > r.late_direction + 1 or i.attack_since > r.late_direction or not (f.move.id in ["jab1", "n_air"]) or f.landed_hit or i.stick.length() < r.stick_dead: return false
+	i.age[A] = i.attack_since; i.dir[A] = i.stick
+	if f.grounded: return _ground_attack(sim, f)
+	air(sim, f); return true
+
 static func _in_move(sim: MatchSim, f: SimFighter) -> void:
 	var m := f.move; var i := f.inp; var r := sim.rules
 	if f.move_frame <= r.ultimate_press_window + 1 and not f.landed_hit and f.grab_target < 0 and m.id != "ultimate" and _ultimate(sim, f): return
+	if _late(sim, f): return
 	if f.move_frame >= m.cancel_frame:
 		if f.grounded: ground(sim, f)
 		else: air(sim, f)

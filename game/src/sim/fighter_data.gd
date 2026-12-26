@@ -61,6 +61,7 @@ static func make(fid: String, fighter: Dictionary, moves_json: Dictionary) -> Fi
 		o.moves[k] = _clean_move(k, moves_json[k])
 	for k in o.moves.keys():
 		if o.moves[k].has("land_hit"): o._add_land_move(k)
+	for k in o.moves: o._add_hurt(o.moves[k])
 	return o
 
 func _read_stats(d: Dictionary) -> void:
@@ -85,7 +86,7 @@ func _read_stats(d: Dictionary) -> void:
 		"full": jump_speeds(d.jump, gravity), "short": jump_speeds(d.short_hop, gravity),
 		"double": jump_speeds(d.get("double_jump", d.jump), gravity)}
 
-## First speed and rise gravity for a jump of height h: 55% of it is done after 4 frames, then normal gravity (note 03, 11.7).
+## First speed and rise gravity for a jump of height h: rules.jump_rise_share of it is done after rules.jump_rise_frames, then normal gravity.
 static func jump_speeds(h: float, g: float) -> Vector2:
 	var rules := SimRules.get_rules()
 	var n := float(rules.jump_rise_frames)
@@ -172,12 +173,29 @@ static func _clean_hitbox(h: Dictionary, i: int) -> void:
 	h.group = int(h.get("group", 0))
 	_clean_hit(h)
 
+## A number, or "auto" (361 in the paper kits means the same).
+static func angle_of(a: Variant) -> float: return CombatMath.AUTO_ANGLE if a is String or is_equal_approx(float(a), 361.0) else float(a)
+
 ## Defaults for everything that can hit: move hitboxes, articles, throws.
 static func _clean_hit(h: Dictionary) -> void:
-	h.radius = float(h.get("radius", 4.0)); h.damage = float(h.get("damage", 0.0)); h.angle = float(h.get("angle", 361))
+	h.radius = float(h.get("radius", 4.0)); h.damage = float(h.get("damage", 0.0)); h.angle = angle_of(h.get("angle", "auto"))
 	h.bkb = float(h.get("bkb", 0)); h.kbg = float(h.get("kbg", 0)); h.set_kb = float(h.get("set_kb", 0))
 	h.hitlag = float(h.get("hitlag", 1.0)); h.sdi = float(h.get("sdi", 1.0)); h.shieldstun = float(h.get("shieldstun", 1.0))
 	h.effect = h.get("effect", "normal"); h.sfx = h.get("sfx", "hit_medium")
+
+## What can be hit in each frame of a move: m.hurt[frame] = list of capsules, only for the frames that differ from the standing body.
+## "hurtboxes" replaces the whole body for some frames, "head" moves its second capsule (the head) and "limbs" adds arms and legs that reach out.
+func _add_hurt(m: Dictionary) -> void:
+	m.hurt = {}
+	for w: Dictionary in m.get("hurtboxes", []):
+		for n in range(w.frames[0], w.frames[1] + 1):
+			if not m.hurt.has(n): m.hurt[n] = w.boxes
+	for w: Dictionary in m.get("head", []):
+		var at := vec(w.at)
+		for n in range(int(w.frames[0]), int(w.frames[1]) + 1): var l: Array = (m.hurt.get(n, hurtboxes) as Array).duplicate(); l[1] = {"a": at, "b": at, "r": l[1].r}; m.hurt[n] = l
+	for w: Dictionary in m.get("limbs", []):
+		var c: Dictionary = _capsules([{"a": w.a, "b": w.b, "r": w.get("r", raw.get("limb_radius", SimRules.get_rules().limb_radius))}])[0]
+		for n in range(int(w.frames[0]), int(w.frames[1]) + 1): var l: Array = (m.hurt.get(n, hurtboxes) as Array).duplicate(); l.append(c); m.hurt[n] = l
 
 ## "land_hit" becomes its own short ground move, started by the landing: <id>_land.
 func _add_land_move(mid: String) -> void:

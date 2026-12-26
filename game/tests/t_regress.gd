@@ -10,7 +10,7 @@ func off(t: TestRig) -> void: t.tap(0, {"special": true}); t.run(70)
 func test_trade_is_even(t: TestRig) -> void:
 	pair(t); t.put(0, 0, 40, 1); t.put(1, 14, 40, -1); t.hold(0, {"cstick": R}); t.hold(1, {"cstick": L}); t.run_until(func() -> bool: return t.events("hit").size() > 0, 20); var h := t.events("hit"); t.same(h.size(), 2, "both hit")
 	if h.size() < 2: return
-	for k in 2: t.same(h[k].id, "f_air", "move of hit %d" % k); t.near(h[k].damage, t.dmg("f_air") * 1.05, 0.001, "damage of hit %d" % k); t.same(t.f(k).stale, ["f_air"], "stale queue"); t.check(t.f(k).hitlag_victim, "%d is a victim in the freeze" % k); t.same(t.f(k).anim, "hurt_air", "pain pose of %d" % k)
+	for k in 2: t.same(h[k].id, "f_air", "move of hit %d" % k); t.near(h[k].damage, t.dmg("f_air"), 0.001, "damage of hit %d" % k); t.same(t.f(k).stale, ["f_air"], "stale queue"); t.check(t.f(k).hitlag_victim, "%d is a victim in the freeze" % k); t.same(t.f(k).anim, "hurt_air", "pain pose of %d" % k)
 	t.near(h[0].kb, h[1].kb, 0.001, "same launch")
 
 ## The hold time stood still during a pummel, and so did mashing: 45 pummels from one grab at 0%.
@@ -67,7 +67,7 @@ func test_clank_winner_hits(t: TestRig) -> void:
 
 ## Hit out of a shield break: the shield stayed at zero and could not be raised for seven seconds.
 func test_shield_comes_back_after_a_punish(t: TestRig) -> void:
-	pair(t); t.hold(1, {"shield": true}); t.run(4); t.f(1).shield = 0.2; t.run(3); t.hold(1, {}); t.run(50); t.same(t.f(1).state, "shield_break", "dizzy"); t.put(0, t.f(1).pos.x - 11.0, 0, 1); t.tap(0, {"attack": true, "stick": Vector2(0.5, 0)}); t.run(8); t.check(not t.events("hit").is_empty(), "is hit"); t.near(t.f(1).shield, 37.5, 1.0, "shield")
+	pair(t); t.hold(1, {"shield": true}); t.run(4); t.f(1).shield = 0.2; t.run(3); t.hold(1, {}); t.run(50); t.same(t.f(1).state, "shield_break", "dizzy"); t.put(0, t.f(1).pos.x - 11.0, 0, 1); t.tap(0, {"attack": true, "stick": Vector2(0.5, 0)}); t.run(8); t.check(not t.events("hit").is_empty(), "is hit"); t.near(t.f(1).shield, t.rule().shield_after_break, 1.0, "shield")
 
 ## Skip stands on her boot, one kick hits both: a push of the stick in the freeze put her in the middle of the stage.
 func test_sdi_on_a_boot_that_is_gone(t: TestRig) -> void:

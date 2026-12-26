@@ -37,10 +37,11 @@ func _box(r: Dictionary, fr: Array, a: Vector2, b: Vector2, rad: float) -> void:
 
 ## First frame of the move on which it meets a body, or -1. mine, theirs: feet positions, one per frame, entry 0 = one frame after the press.
 ## side: 1 or -1, where the attacker looks. half: half width of the body, tall: its height.
-func meets(id: String, mine: PackedVector2Array, theirs: PackedVector2Array, side: float, half: float, tall: float) -> int:
+## from: the press is that many entries later.
+func meets(id: String, mine: PackedVector2Array, theirs: PackedVector2Array, side: float, half: float, tall: float, from := 0) -> int:
 	var r: Dictionary = rows[id]
-	for k in range(r.start, mini(r.end, mini(mine.size(), theirs.size())) + 1):
-		var d := theirs[k - 1] - mine[k - 1]; var x := d.x * side
+	for k in range(r.start, mini(r.end, mini(mine.size(), theirs.size()) - from) + 1):
+		var d := theirs[k - 1 + from] - mine[k - 1 + from]; var x := d.x * side
 		for b: Array in r.boxes:
 			if k >= b[0] and k <= b[1] and x + half > b[2] and x - half < b[3] and d.y + tall > b[4] and d.y < b[5]: return k
 	return -1

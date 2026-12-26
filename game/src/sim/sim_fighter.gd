@@ -29,7 +29,7 @@ var surface := NOWHERE                 # see SimStage
 var percent := 0.0
 var stocks := 3
 var meter := 0.0
-var shield := 50.0
+var shield := 60.0
 var dead := false
 var ko_frame := -1
 var respawn := 0                       # frames until the return, then frames left on the platform
@@ -61,7 +61,7 @@ var go_big := false
 var big := 1.0
 var big_frames := 0
 var boxes: Array = []                  # active hitboxes of this tick: [{h, a, b, pa, pb, r}], see SimMoves.build_boxes
-var stale: Array = []                  # last nine moves that hit, newest first
+var stale: Array = []                  # last moves that hit, newest first
 
 # hurt
 var hitlag := 0
@@ -74,7 +74,7 @@ var launch_angle := 0.0
 var launch_kb := 0.0
 var launch_pending := false            # the launch starts when the freeze ends
 var launch_vertical := false
-var virt := 0.0                        # launch frames left, their number, and the fast-forward factor (note 03, 1.7)
+var virt := 0.0                        # launch frames left, their number, and the fast-forward factor (CombatMath)
 var virt_last := 0.0
 var virt_top := 1.0
 var no_tech := false
@@ -146,10 +146,7 @@ func shield_ball(r: SimRules) -> Vector3:
 func hurtboxes() -> Array:
 	if state == "down": return data.down_hurtboxes
 	if state == "crouch": return data.crouch_hurtboxes
-	if move.has("hurtboxes"):
-		for w: Dictionary in move.hurtboxes:
-			if move_frame >= w.frames[0] and move_frame <= w.frames[1]: return w.boxes
-	return data.hurtboxes
+	return data.hurtboxes if move.is_empty() else move.hurt.get(move_frame, data.hurtboxes)
 
 ## Take back everything that comes back with solid ground, a ledge or a hit.
 func refresh_air() -> void:

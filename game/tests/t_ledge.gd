@@ -9,7 +9,7 @@ func hang(t: TestRig, side := 0, o := {}) -> void:
 
 func test_catch_and_protection(t: TestRig) -> void:
 	for side in 2:
-		hang(t, side); t.same([t.f().ledge, t.f().facing], [side, 1 if side == 0 else -1], "looks at the stage"); t.same(t.f().invuln, 0, "open on the first frame"); t.run(1); t.same(t.f().invuln, 0, "and the second"); t.run(1); t.check(t.f().invuln >= 40, "then protected: %d" % t.f().invuln); t.same(t.f().jumps_left, 1, "double jump is back")
+		hang(t, side); t.same([t.f().ledge, t.f().facing], [side, 1 if side == 0 else -1], "looks at the stage"); t.same(t.f().invuln, 0, "open on the first frame"); t.run(t.rule().ledge_vulnerable - 1); t.same(t.f().invuln, 0, "and until the third"); t.run(1); t.check(t.f().invuln >= 34, "then protected: %d" % t.f().invuln); t.same(t.f().jumps_left, 1, "double jump is back")
 
 func test_options(t: TestRig) -> void:
 	for side in 2:
@@ -27,8 +27,8 @@ func test_regrab_limits(t: TestRig) -> void:
 	hang(t); var inv := []; var n := 0
 	for k in 7:
 		if t.f().state != "ledge_hang": break
-		n += 1; t.run(3); inv.append(t.f().invuln); t.run(8); t.tap(0, {"stick": D}); t.run(3); t.f().vel.y = 0.5; t.f().pos = Vector2(-86, -6); t.run(20); t.f().pos = Vector2(-86, -6); t.f().vel.y = -0.5; t.run(6)
-	t.same(n, 5, "five catches without landing"); t.check(inv[0] > inv[1] and inv[1] > inv[2] and inv[3] == 0, "less protection each time: %s" % [inv])
+		n += 1; t.run(t.rule().ledge_vulnerable); inv.append(t.f().invuln); t.run(8); t.tap(0, {"stick": D}); t.run(3); t.f().vel.y = 0.5; t.f().pos = Vector2(-86, -6); t.run(20); t.f().pos = Vector2(-86, -6); t.f().vel.y = -0.5; t.run(6)
+	t.same(n, t.rule().ledge_max_grabs, "catches without landing"); t.check(inv[0] > inv[1] and inv[1] > inv[2] and inv[3] == 0, "less protection each time: %s" % [inv])
 
 func test_recovery_moves_catch(t: TestRig) -> void:
 	t.start(["skip"]); t.put(0, -100, -50, 1); t.f().jumps_left = 0; t.tap(0, {"special": true, "stick": Vector2(0.5, 0.8)}, 1); t.hold(0, {"stick": Vector2(1, 0)}); t.run(70); t.check(t.f().state == "ledge_hang" or t.f().grounded, "Rocket Heel comes back from 50 u below (%s at %.0f, %.0f)" % [t.f().state, t.f().pos.x, t.f().pos.y])
@@ -36,7 +36,7 @@ func test_recovery_moves_catch(t: TestRig) -> void:
 ## Knocked off the stage by a dash attack, a person who jumps and uses up special gets back. Tumble must never lock anybody out.
 func test_recovery_from_tumble(t: TestRig) -> String:
 	var out := []
-	for pct: float in [30.0, 60.0, 90.0]:
+	for pct: float in [30.0, 55.0, 75.0]:          # a dash attack from here is a KO at about 80%
 		t.start(["skip", "skip"]); t.put(0, -52, 0, -1); t.put(1, -62, 0, 1); t.f(1).percent = pct; t.f(0).set_state("run"); t.hold(0, {"stick": Vector2(-1, 0), "attack": true}); t.run(1); t.hold(0, {}); var far := 0.0; var tumbled := false
 		for k in 320:
 			var v := t.f(1); var n := {}

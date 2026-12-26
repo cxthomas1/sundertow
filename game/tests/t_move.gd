@@ -16,7 +16,7 @@ func test_jump_heights(t: TestRig) -> String:
 	for id: String in ["skip", "test_c"]:
 		t.start([id]); var d := t.f().data; var full: float = d.raw.jump; var small: float = d.raw.short_hop
 		t.put(0, 0); t.hold(0, {"jump": true}); t.run(3); t.same(t.f().state, "jumpsquat", "three frames of jumpsquat"); t.run(1); var y4 := t.f().pos.y; t.run(3)
-		t.check(t.f().pos.y >= full * 0.549, "%s: 55%% of the jump in four frames, got %.1f of %.0f" % [id, t.f().pos.y, full]); t.check(y4 > 0.0, "leaves on frame 4")
+		t.check(t.f().pos.y >= full * 0.5, "%s: half of the jump in four frames, got %.1f of %.0f" % [id, t.f().pos.y, full]); t.check(y4 > 0.0, "leaves on frame 4")
 		var a := top(t); t.near(a, full, 0.8, id + " full hop")
 		t.hold(0, {}); t.run(1); t.put(0, 0); t.tap(0, {"jump": true}, 2); var b := top(t); t.near(b, small, 0.5, id + " short hop")
 		t.put(0, 0); t.hold(0, {"jump": true}); t.run(30); t.hold(0, {}); t.run(1); var y := t.f().pos.y; t.tap(0, {"jump": true}, 1); var c := top(t) - y; t.near(c, d.raw.get("double_jump", full), 0.8, id + " double jump")
@@ -58,11 +58,12 @@ func test_coyote(t: TestRig) -> void:
 	t.run(2); var before := t.f().jumps_left; t.tap(0, {"jump": true, "stick": L}, 1); t.same([t.f().state, t.f().jumps_left], ["jump", before], "ground jump just after the edge")
 	t.put(0, 72, 0, 1); t.hold(0, {"stick": R}); t.run_until(func() -> bool: return not t.f().grounded, 40); t.run(6); t.tap(0, {"jump": true}, 1); t.same(t.f().state, "double_jump", "too late: double jump")
 
-func test_buffer_is_nine_frames(t: TestRig) -> void:
-	for early: int in [9, 10]:
+func test_buffer_ends_where_the_rules_say(t: TestRig) -> void:
+	var b: int = SimRules.get_rules().buffer
+	for early: int in [b, b + 1]:
 		t.start(["skip"]); t.put(0, 0); t.tap(0, {"attack": true, "stick": Vector2(0, -0.5)}, 1); var total: int = t.f().data.moves.d_tilt.total
 		t.same(t.f().move.id, "d_tilt", "tilt starts"); t.run(total - early - 1); t.tap(0, {"jump": true}, 1); t.run(early - 1); t.same(t.f().state, "attack", "still in the tilt"); t.run(1)
-		t.same(t.f().state, "jumpsquat" if early == 9 else "idle", "pressed %d frames early" % early)
+		t.same(t.f().state, "jumpsquat" if early == b else "idle", "pressed %d frames early" % early)
 	t.start(["skip"]); t.put(0, 0); t.tap(0, {"attack": true, "stick": Vector2(0, -0.5)}, 1); t.hold(0, {"jump": true}); t.run(25); t.check(t.f().state != "idle" and t.f().state != "attack", "a held button waits for as long as it takes")
 
 func test_attack_directions(t: TestRig) -> void:

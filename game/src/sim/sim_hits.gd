@@ -123,20 +123,20 @@ static func _land(sim: MatchSim, t: Dictionary) -> void:
 	if v.untouchable(): return
 	if t.shield: _block(sim, a, v, t.hit, t.article)
 	else: strike(sim, a, v, t.hit, t.article)
-	_stale(a, t.hit.id, t.article)
+	_stale(sim.rules, a, t.hit.id, t.article)
 
-static func _stale(a: SimFighter, id: String, art: SimArticle) -> void:
+static func _stale(r: SimRules, a: SimFighter, id: String, art: SimArticle) -> void:
 	if art != null:
 		if art.vars.get("_staled", false): return
 		art.vars["_staled"] = true
 	elif a.staled: return
 	else: a.staled = true
 	a.stale.push_front(id)
-	if a.stale.size() > 9: a.stale.pop_back()
+	if a.stale.size() > r.stale.size(): a.stale.pop_back()
 
 static func _block(sim: MatchSim, a: SimFighter, v: SimFighter, hit: Dictionary, art: SimArticle) -> void:
 	var r := sim.rules; var d: float = hit.damage * CombatMath.stale_mult(a.stale, hit.id, r); var lag := CombatMath.hitlag(d, hit.hitlag, _electric(hit, r), r.shield_hitlag)
-	var ev := {"attacker": a.index, "victim": v.index, "at": hit.at, "damage": d, "article": hit.article}
+	var ev := {"attacker": a.index, "victim": v.index, "at": hit.at, "damage": d, "article": hit.article, "id": hit.id}
 	if v.state == "shield_break": return                            # another hit of this frame has broken it
 	if v.parry_left > 0 and (v.state == "shield" or v.state == "parry"):
 		freeze(v, r.parry_defender_hitlag, false); v.set_state("parry", 1); v.last_raise = -9999
@@ -163,6 +163,7 @@ static func _electric(hit: Dictionary, r: SimRules) -> float: return r.electric_
 ## A hit on the body. Also used by throws and kits. hit: see make_hit, plus dir (1 or -1) and at.
 static func strike(sim: MatchSim, a: SimFighter, v: SimFighter, hit: Dictionary, art: SimArticle = null) -> void:
 	var r := sim.rules; var m := CombatMath.stale_mult(a.stale, hit.id, r); var d: float = hit.damage * m; var dk: float = hit.damage * (1.0 + (m - 1.0) * r.stale_kb_share)
+	if sim.practice != null: sim.practice.before_hit(v)
 	var crouch := v.crouching() and v.grounded; var before := v.percent; var mult := sim.launch_rate
 	var launch := 1.0
 	for x: float in hit.launch:                                     # one launch change per hit: the largest one
@@ -171,7 +172,7 @@ static func strike(sim: MatchSim, a: SimFighter, v: SimFighter, hit: Dictionary,
 	if crouch: mult *= r.crouch_kb
 	v.percent = minf(999.0, before + d); a.stats.dealt += d; a.stats.hits += 1; v.stats.taken += d
 	var w := v.stat("weight", v.data.weight)
-	var kb := CombatMath.knockback(v.percent, dk, w, hit.bkb, hit.kbg, mult) if hit.set_kb <= 0.0 else CombatMath.set_knockback(hit.set_kb, w, hit.bkb, hit.kbg, mult)
+	var kb := CombatMath.knockback(v.percent, dk, w, hit.bkb, hit.kbg, mult) if hit.set_kb <= 0.0 else CombatMath.set_knockback(hit.set_kb, w, mult)
 	var ang := CombatMath.resolve_angle(hit.angle, kb, v.grounded); var slam := false
 	if v.grounded and ang > 180.0 and ang < 360.0: ang = 360.0 - ang; kb *= r.meteor_ground_mult; slam = true      # a meteor on somebody who stands: off the floor
 	var lag := CombatMath.hitlag(d, hit.hitlag * (r.projectile_hitlag if art != null else 1.0), _electric(hit, r), 1.0, r.crouch_hitlag if crouch else 1.0, _crowd(sim))

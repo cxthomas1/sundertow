@@ -27,7 +27,7 @@ static func tick(sim: MatchSim, f: SimFighter) -> void:
 		var s := sim.stage.span(f.drop_through)
 		if f.grounded or f.vel.y + f.kb_vel.y > 0.0 or f.pos.y < s.z - 1.0 or f.pos.x < s.x or f.pos.x > s.y: f.drop_through = SimFighter.NOWHERE
 
-## Runs after the step, so a jump's first frame uses its full speed (note 03, 11.7).
+## Runs after the step, so a jump's first frame uses its full speed.
 static func gravity(f: SimFighter, r: SimRules) -> void:
 	if f.state in NO_BODY: return
 	if f.state == "attack" and SimMoves.floats(f): return
@@ -39,7 +39,7 @@ static func gravity(f: SimFighter, r: SimRules) -> void:
 	if f.vel.y < -top: f.vel.y = minf(f.vel.y + 0.3, -top)
 	else: f.vel.y = maxf(f.vel.y - g, -top)
 
-## One real frame of launch flight. A strong launch plays several of its frames in one (note 03, 1.7). Returns the way, slows kb_vel down.
+## One real frame of launch flight. A strong launch plays several of its frames in one. Returns the way, slows kb_vel down.
 static func flight(f: SimFighter, v: Vector2) -> Vector2:
 	var l := {"v": v, "virt": f.virt}
 	var d := fly(l, f.virt_last, f.virt_top)
@@ -47,10 +47,10 @@ static func flight(f: SimFighter, v: Vector2) -> Vector2:
 	return d
 ## The same without a fighter, for predictions. l = {v, virt}.
 static func fly(l: Dictionary, last: float, top: float) -> Vector2:
-	var m := 1.0; var speed: float = l.v.length(); var dir: Vector2 = l.v / speed if speed > 0.0 else Vector2.ZERO; var way := 0.0
+	var m := 1.0; var decay := SimRules.get_rules().launch_decay; var speed: float = l.v.length(); var dir: Vector2 = l.v / speed if speed > 0.0 else Vector2.ZERO; var way := 0.0
 	if l.virt > 0.0: m = CombatMath.launch_step(l.virt, last, top); l.virt = maxf(0.0, l.virt - m)
 	while m > 0.0 and speed > 0.0:
-		var k := minf(1.0, m); way += speed * k; speed = maxf(0.0, speed - CombatMath.LAUNCH_DECAY * k); m -= k
+		var k := minf(1.0, m); way += speed * k; speed = maxf(0.0, speed - decay * k); m -= k
 	l.v = dir * speed
 	return dir * way
 

@@ -108,7 +108,7 @@ static func throw_frame(sim: MatchSim, f: SimFighter) -> void:
 	f.grab_target = -1; v.grabbed_by = -1; v.grab_immune = sim.rules.grab_immunity; v.rot = 0.0
 	v.pos.y = maxf(v.pos.y, f.pos.y + 0.5); v.pos.x = _inside(sim, f, v.pos.x); v.prev_pos = v.pos
 	var hit := SimHits.make_hit(t, f.move.id); hit.dir = float(-f.facing if t.get("back", false) else f.facing); hit.at = v.center(); hit.lag = sim.rules.throw_hitlag
-	f.landed_hit = true; f.kit.modify_hit(sim, f, hit, v); SimHits.strike(sim, f, v, hit); SimHits._stale(f, hit.id, null)
+	f.landed_hit = true; f.kit.modify_hit(sim, f, hit, v); SimHits.strike(sim, f, v, hit); SimHits._stale(sim.rules, f, hit.id, null)
 	sim.emit("throw", {"fighter": f.index, "victim": v.index, "at": hit.at, "id": f.move.id})
 ## A victim held out over the edge is not put inside the stage block.
 static func _inside(sim: MatchSim, f: SimFighter, x: float) -> float:

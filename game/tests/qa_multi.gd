@@ -31,13 +31,13 @@ func qa_two_kos_in_one_frame(t: TestRig) -> void:
 	skips(t, 2, {"stocks": 0, "time_sec": 0}); t.toss(0, Vector2(-250, 0)); t.run(100); t.same([t.sim.phase, t.f().state], ["fight", "respawn"], "practice never ends")
 
 func qa_respawn_protection(t: TestRig) -> void:
-	for wait: int in [15, 150, 320]:
+	for wait: int in [15, 150, SimRules.get_rules().respawn_platform + 20]:
 		skips(t, 2); t.toss(0, Vector2(0, -200)); t.run(61); t.same(t.f().state, "respawn", "platform"); var hits := 0
 		for k in wait:
 			if t.f().state == "respawn": t.put(1, 0, 0); t.f(1).pos = t.f().pos + Vector2(-9, 0); SimMotion.leave_ground(t.f(1)); t.f(1).vel = Vector2.ZERO; t.hold(1, {"attack": k % 3 == 0})
 			t.run(1)
 		t.check(t.events("hit").is_empty(), "nobody is hit on the platform"); t.hold(1, {}); t.put(1, -70, 0); if t.f().state == "respawn": t.hold(0, {"stick": Vector2(0.6, 0)}); t.run(1); t.hold(0, {})
-		var want := maxi(60, 120 - mini(wait, 300) / 3); t.near(t.f().invuln, want, 22.0 if wait == 320 else 3.0, "protection after %d frames of waiting" % wait)
+		var r := t.rule(); var want := maxi(r.respawn_invuln_min, r.respawn_invuln - mini(wait, r.respawn_platform) / 3); t.near(t.f().invuln, want, 22.0 if wait > r.respawn_platform else 3.0, "protection after %d frames of waiting" % wait)
 	skips(t, 2); t.toss(0, Vector2(0, -200)); t.run(80); t.hold(0, {"jump": true}); t.run(2); t.check(t.f().state in ["jump", "double_jump"], "jumps off the platform: %s" % t.f().state); t.check(t.f().jumps_left >= 1 or t.f().state == "double_jump", "with a jump left")
 
 func qa_ultimates(t: TestRig) -> String:

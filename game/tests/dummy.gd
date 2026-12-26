@@ -4,9 +4,8 @@ extends RefCounted
 
 const HITS := {"f_heavy": [16, 361, 30, 100], "u_heavy": [14, 88, 35, 97], "d_heavy": [12, 30, 35, 90], "f_tilt": [9, 361, 35, 90], "n_air": [8, 361, 25, 90], "f_air": [11, 45, 25, 95], "b_air": [12.5, 361, 22, 100], "u_air": [8, 80, 15, 120],
 	"u_tilt": [6.5, 92, 35, 115], "dash_attack": [9, 55, 60, 70], "f_throw": [8, 45, 60, 60], "b_throw": [10, 45, 65, 70], "u_throw": [7, 90, 70, 62]}
-const KO := {"f_heavy": [95, 71], "u_heavy": [103, 103], "d_heavy": [132, 101], "f_tilt": [187, 144], "f_air": [169, 133], "b_air": [132, 103], "u_air": [164, 164], "u_tilt": [174, 174], "b_throw": [194, 141], "u_throw": [243, 243], "dash_attack": [224, 198], "n_air": [223, 177]}
 
-static func hit(k: String) -> Dictionary: var h: Array = HITS[k]; return {"damage": h[0], "angle": h[1], "bkb": h[2], "kbg": h[3]}
+static func hit(k: String) -> Dictionary: var h: Array = HITS[k]; return {"damage": h[0], "angle": FighterData.angle_of(h[1]), "bkb": h[2], "kbg": h[3]}
 
 static func data() -> FighterData:
 	if FighterData._cache.has("test_c"): return FighterData._cache["test_c"]

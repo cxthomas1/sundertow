@@ -27,7 +27,7 @@ func qa_after_go_big(t: TestRig) -> String:           # each button after the bi
 				Dummy.data(); t.start(["skip", "test_c"]); t.put(0, -40, 0, 1); t.put(1, 60 if how != "hit" else -26, 0, -1); t.run(4)
 				if how == "button": t.hold(0, {"attack": true, "stick": dir}); t.run(2); t.hold(0, {"attack": true})
 				else: t.hold(0, {"cstick": dir})
-				t.run(120 if how == "held" else 72); t.same(t.events("big").size(), 1, "%s %s swells" % [id, how]); t.hold(0, {}); t.run_until(func() -> bool: return t.f().move_frame == t.f().move.get("total", 0) - 4 and t.f().hitlag == 0, 120); t.tap(0, {b: true}); t.run(4); n += 1
+				t.run(100 if how == "held" else 72); t.same(t.events("big").size(), 1, "%s %s swells" % [id, how]); t.hold(0, {}); t.run_until(func() -> bool: return t.f().move_frame == t.f().move.get("total", 0) - 4 and t.f().hitlag == 0, 120); t.tap(0, {b: true}); t.run(4); n += 1
 				t.same([t.f().state, t.f().move.get("id", "")], ACTS[b], "%s (%s), then %s" % [id, how, b]); t.run(12); t.near(t.f().big, 1.0, 0.001, "small again")
 	return "%d cases" % n
 

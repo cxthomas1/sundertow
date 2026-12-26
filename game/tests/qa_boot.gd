@@ -66,7 +66,7 @@ func qa_zip_chain_is_finite(t: TestRig) -> String:    # off stage: kick, zip, ki
 
 func qa_boot_against_shield_and_parry(t: TestRig) -> void:
 	for parry: bool in [false, true]:
-		skips(t); t.put(0, -20, 0, 1); t.put(1, 20, 0, -1); t.tap(0, {"special": true}); t.run(12)
+		skips(t); t.put(0, -20, 0, 1); t.put(1, 20, 0, -1); t.tap(0, {"special": true}); t.run(12 if parry else 8)
 		for k in 40:
 			var b: SimArticle = t.f().kit.boot
 			if not parry or (b != null and b.pos.x + b.vel.x * 3.0 > 8.0): t.hold(1, {"shield": true})

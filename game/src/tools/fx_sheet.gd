@@ -32,7 +32,7 @@ func _effects() -> Dictionary:
 	var o := {}
 	for t: String in ["normal", "blunt", "slash", "steam", "beam", "electric", "bite"]: for l in 4: o["hit_%s_%d" % [t, l]] = [[30.0, 34.0, 44.0, 64.0][l], Vector2([0, 1, 4, 6][l], 10), [], hit.bind(t, l, 20.0 + l * 6.0)]
 	o["block"] = [34.0, Vector2(2, 9), [], func() -> void: _shield_on(1, 40.0); _ev([{"type": "block", "attacker": 0, "victim": 1, "at": Vector2(-8, 10), "damage": 8.0}])]
-	o["shield"] = [34.0, Vector2(0, 9), [1, 2, 3, 12, 40, 80, 120, 160], func() -> void: _shield_on(1, 50.0); each = func(t: int) -> void: sim.fighters[1].shield = lerpf(50.0, 5.0, t / 160.0)]
+	o["shield"] = [34.0, Vector2(0, 9), [1, 2, 3, 12, 40, 80, 120, 160], func() -> void: _shield_on(1, SimRules.get_rules().shield_max); each = func(t: int) -> void: sim.fighters[1].shield = lerpf(SimRules.get_rules().shield_max, 5.0, t / 160.0)]
 	o["shield_close"] = [34.0, Vector2(0, 9), [1, 6, 9, 10, 11, 12, 13, 14], func() -> void: _shield_on(1, 34.0); each = func(t: int) -> void: if t == 9: sim.fighters[1].state = "idle"]
 	o["shield_break"] = [64.0, Vector2(0, 12), [1, 4, 8, 13, 20, 28, 40, 60], func() -> void: _shield_on(1, 2.0); each = func(t: int) -> void: if t == 3: sim.fighters[1].state = "shield_break"; _ev([{"type": "shield_break", "fighter": 1, "at": Vector2(0, 9)}])]
 	o["parry"] = [40.0, Vector2(-2, 10), [], func() -> void: _ev([{"type": "parry", "attacker": 0, "victim": 1, "at": Vector2(-7, 10), "damage": 8.0}])]

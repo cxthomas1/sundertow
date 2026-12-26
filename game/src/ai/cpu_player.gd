@@ -7,11 +7,7 @@ extends RefCounted
 ## Each tick one of these happens: hurt, held, at the ledge, off stage, inside a move, or free. Free on the ground it follows one intention (`_mode`)
 ## for a while, looks every third frame whether something is in reach, and thinks of a new intention when the old one is over.
 
-const LV := {
-	"react": [45, 38, 32, 28, 24, 21, 18, 16, 14], "think": [46, 38, 33, 23, 15, 14, 12, 11, 10], "jitter": [12, 10, 8, 6, 5, 4, 3, 2, 1],
-	"drop": [0.34, 0.28, 0.26, 0.13, 0.08, 0.06, 0.05, 0.03, 0.02], "block": [0.05, 0.11, 0.18, 0.42, 0.60, 0.70, 0.80, 0.87, 0.93],
-	"di": [0.0, 0.0, 0.05, 0.15, 0.25, 0.42, 0.6, 0.78, 0.92], "tech": [0.0, 0.05, 0.15, 0.3, 0.4, 0.55, 0.7, 0.8, 0.9], "aggro": [0.05, 0.12, 0.20, 0.60, 0.86, 0.87, 0.88, 0.90, 0.93],
-	"guard": [0.0, 0.0, 0.05, 0.22, 0.45, 0.6, 0.75, 0.88, 1.0], "follow": [0.0, 0.03, 0.08, 0.42, 0.74, 0.79, 0.84, 0.9, 0.97]}
+static var _levels := {}                  # data/cpu_levels.json: name -> nine values, see the note there
 const FREE := ["idle", "walk", "dash", "run", "skid", "turn", "crouch", "jump", "double_jump", "fall", "fast_fall", "air", "shield", "tumble", "shield_drop"]
 const LOOK := 3
 
@@ -35,11 +31,17 @@ var _hold := 0; var _hold_dir := Vector2.ZERO
 var _was_hurt := false; var _di := Vector2.ZERO; var _scared := 0
 var _seen_move := ["", -99]; var _will_block := false; var _guess_at := -99; var _shield_time := 0
 var _chain_on := false
+var _know := {}                          # the opponent at the moment my own move hit it (or it hit my shield): that is felt at once, not seen late
+var _ahead := 0                          # frames until my own move lets me go: a follow-up is planned before that
+var _tried := -1                         # match frame of the move that was asked about already
+var _calm := 0                           # frames in which a kind opponent does not go on attacking
 var _seeded := false
 var _tab: MoveTable
 
 func _init(lv := 5) -> void: level = clampi(lv, 1, 9)
-func _l(k: String) -> Variant: return LV[k][level - 1]
+func _l(k: String) -> Variant:
+	if _levels.is_empty(): _levels = JSON.parse_string(FileAccess.get_file_as_string("res://data/cpu_levels.json"))
+	return _levels[k][level - 1]
 func _chance(p: float) -> bool: return rng.randf() < p
 func _pick(a: Array) -> Variant: return a[rng.randi() % a.size()]
 
@@ -48,13 +50,24 @@ func _begin(sim: MatchSim, f: SimFighter) -> void:
 	var p := "res://data/fighters/%s/ai.json" % f.id
 	if FileAccess.file_exists(p): persona.merge(JSON.parse_string(FileAccess.get_file_as_string(p)), true)
 
+## What a touch tells: after my own hit I know how the opponent flies, after a block I know what was swung at me. Only the way on from there is a guess.
+func _feel(sim: MatchSim, f: SimFighter, t: SimFighter, s: Dictionary) -> Dictionary:
+	for e: Dictionary in sim.events:
+		if e.type == "hit" and e.attacker == f.index and e.victim == t.index:
+			_calm = int(_l("mercy")); _know = CpuEye.picture(t, sim.frame) if _chance(minf(1.0, 1.3 * _l("follow"))) else {}
+		elif (e.type == "block" or e.type == "parry") and e.victim == f.index and e.attacker == t.index and e.article < 0: _know = CpuEye.picture(t, sim.frame) if _chance(_l("block")) else {}
+	_calm = maxi(0, _calm - 1)
+	if _know.is_empty(): return s
+	if int(_know.frame) <= int(s.frame) or _know.who != t.index: _know = {}; return s
+	_know.age = sim.frame - int(_know.frame); return _know
+
 func decide(sim: MatchSim, me: int) -> InputFrame:
 	var f: SimFighter = sim.fighters[me]; var out := InputFrame.new()
 	if not _seeded: _begin(sim, f)
 	if sim.phase != "fight" or f.dead: _stop(); eye.clear(); return out
 	var t := _target(sim, f)
 	if t == null: eye.clear(); return _alone(sim, f, out)
-	var s := eye.look(t, sim.frame); MoveTable.get_for(t.id, t.data.moves)
+	var s := _feel(sim, f, t, eye.look(t, sim.frame)); MoveTable.get_for(t.id, t.data.moves)
 	if f.hitstun > 0 or f.launch_pending or (f.hitlag > 0 and f.hitlag_victim and f.state == "hurt"): return _hurt(sim, f, out)
 	if _was_hurt: _was_hurt = false; _scared = 40
 	_scared = maxi(0, _scared - 1)
@@ -76,6 +89,7 @@ func decide(sim: MatchSim, me: int) -> InputFrame:
 	if f.state == "down": _get_up(f); return _play(out)
 	if f.state == "jumpsquat": out.jump = _full; out.stick = Vector2(_dir, 0); return out
 	if f.state == "shield_stun": out.shield = _mode == "shield" or _chance(0.9); return out
+	if f.state == "land" and f.grounded and not _know.is_empty() and _go_on(sim, f, t, s, f.state_len - f.state_frame + 1): return _play(out)
 	if _busy(f): return out
 	_think -= 1; _left -= 1
 	return _on_ground(sim, f, t, s, out) if f.grounded else _in_air(sim, f, t, s, out)
@@ -112,7 +126,7 @@ func _off_stage(sim: MatchSim, f: SimFighter) -> bool: return not f.grounded and
 func _home(sim: MatchSim, f: SimFighter) -> float:
 	var side := signf(f.pos.x); var out := absf(f.pos.x) - _edge(sim, side)
 	if f.pos.y > 1.0: return -side
-	return -side if out > 11.0 else (side if out < 5.0 else 0.0)
+	return -side if out > (8.0 if f.facing == -int(side) else 5.4) else (side if out < 3.4 else 0.0)      # with the back to the ledge the arms reach less far
 ## Room behind its back up to the end of the floor.
 func _room(sim: MatchSim, f: SimFighter, dir: float) -> float:
 	var s := sim.stage.span(f.surface) if f.grounded else sim.stage.block(0); return (s.y - f.pos.x) if dir > 0.0 else (f.pos.x - s.x)
@@ -125,28 +139,29 @@ func _note(id: String) -> void:
 
 ## Look through the moves of the pool: which would meet the opponent, how likely, what is it worth, what does it cost to miss. nerve: how good it has to be.
 func _attack(sim: MatchSim, f: SimFighter, t: SimFighter, s: Dictionary, pool: Array, nerve: float) -> bool:
-	if s.inv > int(s.age) + 8 or s.ledge >= 0 or s.state in ["respawn", "held", "thrown"]: return false
-	var way := CpuEye.path(sim, t, s, 40); var open := CpuEye.opening(s); var late := _late() if f.grounded else _late() / 2; var list := []; var drift := signf(way[0].x - f.pos.x) * 0.8; var sloppy := (9 - level) * 0.35
+	var inv: int = int(s.inv) - int(s.age); if inv > 24 or s.state in ["respawn", "held", "thrown", "ledge_hang", "ledge_jump"]: return false
+	var way := CpuEye.path(sim, t, s, 40); var open := CpuEye.opening(s); var late := _ahead + (_late() if f.grounded and _ahead == 0 else _late() / 2); var list := []; var drift := signf(way[0].x - f.pos.x) * 0.8; var sloppy := (9 - level) * 0.35
 	for id: String in pool:
 		if not _tab.rows.has(id): continue
 		var r: Dictionary = _tab.rows[id]; var to := signf(way[mini(late + r.start, way.size()) - 1].x - f.pos.x); var side := float(f.facing)
-		var wait := late
+		var wait := maxi(late, inv - int(r.start) + 1)          # protected for a moment: the hit comes right after that
 		if f.grounded and to != 0.0 and to != side and not (id in ["u_tilt", "u_heavy", "d_heavy"]): side = to; wait += 3
 		if id == "b_air" and to == side: continue
 		var mine := CpuEye.own_path(f, r, side, drift, r.end, wait); var k := _tab.meets(id, mine, way.slice(wait), side, CpuEye.HALF + sloppy, CpuEye.TALL)
 		if k < 0: continue
 		if _mode != "hunt" and not f.grounded and absf(mine[-1].x + (mine[-1].x - mine[0].x) * 0.6) > _edge(sim, mine[-1].x) - 3.0: continue      # it would carry it off the stage
-		var at := k + wait; var hope := 0.0; var sure := 1.0 if at <= open else 0.5 * exp(-(at - maxi(open, 0)) / 26.0); var worth: float = r.damage; var there := way[mini(at, way.size()) - 1]
+		var at := k + wait; var hope := 0.0; var sure := 1.0 if at <= open else 0.62 * exp(-(at - maxi(open, 0)) / _l("sight")); var worth: float = r.damage * (float(_l("heavy")) if r.heavy else 1.0); var there := way[mini(at, way.size()) - 1]
 		if r.grab:
 			if s.stun > 0 or not s.grounded or s.state == "down": continue
 			if s.shield: sure = maxf(sure, 0.8)
 			worth = 26.0 * float(persona.grab)
-		elif s.shield: sure *= 0.3
-		if not r.grab and CpuEye.kills(sim, r.best, r.damage, s.pct, t.data.weight, there, side * (-1.0 if id == "b_air" else 1.0)): worth += 3.0 + 2.2 * level; hope = 0.12
+		elif s.shield: sure *= 0.25
+		if not r.grab and CpuEye.kills(sim, r.best, r.damage, s.pct, t.data.weight, there, side * (-1.0 if id == "b_air" else 1.0), s.grounded): worth += 3.0 + 2.2 * level; hope = 0.12
 		var rest: float = float(r.lag) + 6.0 if r.air else float(r.free - k)
 		if not r.best.is_empty() and s.pct < 110.0 and level > 1:      # a hit that leaves time for the next one
-			worth += clampf((CombatMath.hitstun(CombatMath.knockback(s.pct + r.damage, r.damage, t.data.weight, r.best.bkb, r.best.kbg)) - rest - 4.0) * 0.45, 0.0, 6.0) * float(_l("follow"))
-		var score: float = (sure * worth - (1.0 - sure) * rest * (0.12 - hope * 0.5)) * _fresh(id) * (float(persona.weights.get(id, 1.0)) if at > open else maxf(1.0, persona.weights.get(id, 1.0)))
+			var gain := CombatMath.hitstun(CombatMath.knockback(s.pct + r.damage, r.damage, t.data.weight, r.best.bkb, r.best.kbg)) - rest; var up: bool = r.best.angle > 65.0 and r.best.angle < 115.0
+			worth += clampf((gain + (4.0 if up else -4.0)) * (0.9 if up else 0.45), 0.0, 10.0 if up else 5.0) * float(_l("follow"))      # straight up stays near: the best start of a string
+		var score: float = (sure * worth - (1.0 - sure) * rest * (_l("care") - hope * 0.5)) * _fresh(id) * (float(persona.weights.get(id, 1.0)) if at > open else maxf(1.0, persona.weights.get(id, 1.0)))
 		if score > nerve: list.append([score * rng.randf_range(0.65, 1.35), id, side, wait, open - at])
 	if list.is_empty(): return false
 	list.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
@@ -168,7 +183,7 @@ func _press(f: SimFighter, id: String, side: float, wait: int, spare := 0) -> vo
 		"f_heavy": cs = Vector2(side, 0)
 		"u_heavy": cs = Vector2(0, 1)
 		"d_heavy": cs = Vector2(0, -1)
-		"n_air": b = ["attack"]
+		"n_air": b = ["attack"]                               # three frames: a direction right after the button would make another aerial of it
 		"f_air": cs = Vector2(f.facing, 0); st = Vector2(_dir * 0.8, 0)
 		"b_air": cs = Vector2(-f.facing, 0); st = Vector2(_dir * 0.8, 0)
 		"u_air": cs = Vector2(0, 1); st = Vector2(_dir * 0.6, 0)
@@ -176,7 +191,19 @@ func _press(f: SimFighter, id: String, side: float, wait: int, spare := 0) -> vo
 		_: b = ["special"]; st = {"n_special": Vector2.ZERO, "s_special": Vector2(side, 0), "u_special": Vector2(0, 1), "d_special": Vector2(0, -1)}.get(id, Vector2.ZERO)
 	_hold = 0
 	if id.ends_with("_heavy"): _hold = clampi(spare - 2, 0, 70); _hold_dir = cs
-	_plan(pre + [[2, st, b, cs]])
+	_plan(pre + [[3 if id in ["n_air", "jab1"] else 2, st, b, cs]])
+
+## My move has hit and is nearly over: decide now what comes next, so that the fingers are not late. Once for each move.
+func _go_on(sim: MatchSim, f: SimFighter, t: SimFighter, s: Dictionary, rest: int) -> bool:
+	if rest > sim.rules.buffer or rest < 0 or _calm > 0: return false
+	var id := sim.frame + rest
+	if absi(id - _tried) <= 3: return false
+	_tried = id
+	var open := CpuEye.opening(s)
+	if open <= rest + 4 or s.inv > 0 or not _chance(_l("follow")): return false
+	_ahead = rest; _mode = ""; _left = 0
+	var ok := _attack(sim, f, t, s, MoveTable.GROUND, 1.0) or _jump_plan(sim, f, t, s, {"n": clampi(open + 6, 16, 46), "open": open, "kinds": ["short", "full"], "ids": MoveTable.AIR, "out": 6.0, "late": _late() / 2, "turn": true, "fade": 9.0}, 3.0)
+	_ahead = 0; return ok
 
 ## Inside a move: hold a charge while there is time, go on with a jab, steer in the air, fall fast afterwards.
 func _in_move(sim: MatchSim, f: SimFighter, t: SimFighter, s: Dictionary, o: InputFrame) -> InputFrame:
@@ -190,8 +217,12 @@ func _in_move(sim: MatchSim, f: SimFighter, t: SimFighter, s: Dictionary, o: Inp
 	if m.has("cancel"):
 		if f.move_frame >= int(m.cancel.from) and (f.landed_hit or _chain_on): o.attack = f.move_frame % 3 == 0
 		return o
-	if f.grounded: return o
-	if m.special_fall: o.stick = Vector2(_home(sim, f) if _off_stage(sim, f) else signf(gap) * 0.6, 0.0); return o
+	if f.grounded:
+		if f.landed_hit and f.hitlag == 0 and _go_on(sim, f, t, s, int(m.cancel_frame) - f.move_frame): return _play(o)
+		return o
+	if m.special_fall:
+		var side := signf(f.pos.x); var clear := f.pos.y < -14.0 and absf(f.pos.x) - _edge(sim, side) < 9.0      # below the lip: along the wall, not under the stage
+		o.stick = Vector2((side if clear else -side) if _off_stage(sim, f) else signf(gap) * 0.6, 0.0); return o
 	if not m.air: return o
 	var x := _dir * 0.8 if f.move_frame <= m.last_hit else (-signf(gap) * 0.7 if absf(gap) < 14.0 and not f.landed_hit else signf(gap) * 0.5)
 	if _off_stage(sim, f): x = _home(sim, f)
@@ -203,18 +234,19 @@ func _in_move(sim: MatchSim, f: SimFighter, t: SimFighter, s: Dictionary, o: Inp
 func _on_ground(sim: MatchSim, f: SimFighter, t: SimFighter, s: Dictionary, o: InputFrame) -> InputFrame:
 	var gap := _at - f.pos; var dx := absf(gap.x); var to := signf(gap.x) if dx > 0.5 else float(f.facing); var run := f.state in ["run", "dash"]; var look := (sim.frame + f.index) % LOOK == 0
 	if _mode == "air" or _mode == "hunt": _go("wait", rng.randi_range(0, 2 + int(_l("think")) / 4)); _think = _left      # just landed
-	if _mode == "shield": return _shielding(sim, f, s, dx, to, o)
+	if _mode == "shield": return _shielding(sim, f, t, s, dx, to, o)
 	if look and _defend(sim, f, t, s, dx, to): return _play(o) if not _q.is_empty() else o
-	if look:
+	if _calm > 0: _go("wait", 4); return o
+	if look or not _know.is_empty():
 		var open := CpuEye.opening(s); var pool: Array = MoveTable.RUNNING if run else MoveTable.GROUND
-		if open > 3 and _chance(_l("follow")): 
+		if open > 3 and _chance(_l("follow")):
 			if _attack(sim, f, t, s, pool, 0.5): return _play(o)
-			if _mode != "track" and s.pct < 400.0 and _follow(sim, f, t, s, open): return _play(o) if not _q.is_empty() else o
+			if s.pct < 400.0 and _follow(sim, f, t, s, open): return _play(o) if not _q.is_empty() else o
 		elif (_mode in ["wait", "walk", "track", "trap"] or (_mode == "rush" and _then == "any")) and _chance((0.2 + 0.8 * _l("aggro")) if level > 3 else 0.7 * _l("aggro")):
-			if _attack(sim, f, t, s, pool, 0.7): return _play(o)
+			if _attack(sim, f, t, s, pool, _l("nerve")): return _play(o)
 	if _left <= 0 or (_mode == "wait" and _think <= 0):
 		_think = int(_l("think")) + rng.randi_range(-3, 5)
-		if _mode in ["wait", "walk", "back", ""] and _chance(0.3 + 0.6 * _l("aggro")) and _attack(sim, f, t, s, MoveTable.RUNNING if run else MoveTable.GROUND, 0.5): return _play(o)
+		if _mode in ["wait", "walk", "back", ""] and _chance(0.3 + 0.6 * _l("aggro")) and _attack(sim, f, t, s, MoveTable.RUNNING if run else MoveTable.GROUND, _l("nerve")): return _play(o)
 		_choose(sim, f, t, s, gap, dx, to)
 		if not _q.is_empty(): return _play(o)
 	return _steer(sim, f, t, s, gap, dx, to, look, o)
@@ -246,7 +278,7 @@ func _steer(sim: MatchSim, f: SimFighter, t: SimFighter, s: Dictionary, gap: Vec
 							var r: Dictionary = _tab.rows[_then]; var w := CpuEye.path(sim, t, s, 30); var late := _late() / 2
 							if _tab.meets(_then, CpuEye.own_path(f, r, _dir, 0.0, r.end, late), w.slice(late), _dir, CpuEye.HALF + 1.0, CpuEye.TALL) > 0: _press(f, _then, _dir, late); _left = 0; return _play(o)
 		"back": o.stick = Vector2(_dir, 0)
-		"trap": var x := signf(_at.x) * (_edge(sim, _at.x) - 17.0) - f.pos.x; o.stick = Vector2(signf(x) * (1.0 if absf(x) > 24.0 else 0.6), 0) if absf(x) > 5.0 else Vector2.ZERO
+		"trap": var x := signf(_at.x) * (_edge(sim, _at.x) - 19.0) - f.pos.x; o.stick = Vector2(signf(x) * (1.0 if absf(x) > 24.0 else 0.6), 0) if absf(x) > 4.0 else Vector2.ZERO
 		"wait":
 			if f.facing != int(to) and dx > 4.0 and look: o.stick = Vector2(to * 0.4, 0)
 	if absf(o.stick.x) > 0.1 and _room(sim, f, o.stick.x) < (16.0 if f.state in ["run", "dash"] else 6.0) and (f.platform < 0 or _mode == "back"): o.stick = Vector2.ZERO; _left = mini(_left, 3)
@@ -260,8 +292,8 @@ func _choose(sim: MatchSim, f: SimFighter, t: SimFighter, s: Dictionary, gap: Ve
 		if dx < 44.0 and home > 24.0: _go("back", 9, -to)
 		else: _go("wait", 14)
 		return
-	if s.ledge >= 0: _go("trap", 24); return
-	if not s.grounded and (absf(_at.x) > edge + 2.0 or _at.y < -4.0): _edge_guard(sim, f, s, edge); return
+	if s.ledge >= 0: _go("trap", 14); return
+	if not s.grounded and (absf(_at.x) > edge + 2.0 or _at.y < -4.0): _edge_guard(sim, f, t, s, edge); return
 	var c := {}
 	if gap.y > 15.0:                                         # above it: on a platform or in the air
 		if not s.grounded: c = {"track": 2.0, "leap": 1.1 * ag * jumpy + (0.3 if dx < 26.0 else 0.0), "wait": 0.5, "back": 0.3}
@@ -325,12 +357,31 @@ func _climb(sim: MatchSim, f: SimFighter, gap: Vector2, to: float) -> void:
 	if way > 34.0: _go("rush", 16, to, "none"); return
 	_hop(to if way > 10.0 else 0.0, true, "up"); debug = "climb"
 
-## The opponent flies: be where it comes down, or go up after it.
+## The opponent flies: jump after it with the aerial that gets there in time, or be where it comes down.
 func _follow(sim: MatchSim, f: SimFighter, t: SimFighter, s: Dictionary, open: int) -> bool:
+	if s.inv <= 0 and _jump_plan(sim, f, t, s, {"n": clampi(open + 6, 14, 44), "open": open, "kinds": ["short", "full"], "ids": MoveTable.AIR, "out": 6.0, "late": _late() / 2, "turn": true, "fade": 9.0}, 3.0): return true
+	if _mode == "track" or _mode == "rush": return false
 	var n := clampi(open, 8, 26); var w := CpuEye.path(sim, t, s, n); var p := w[mini(14, n) - 1] - f.pos; var dir := signf(p.x)
 	if absf(p.x) > 90.0 or absf(f.pos.x + p.x) > _edge(sim, p.x) + 10.0: return false
-	if p.y > 11.0 and p.y < 52.0 and absf(p.x) < 26.0: _hop(dir if absf(p.x) > 5.0 else 0.0, p.y > 22.0, "in"); return true
-	_go("track", n, dir); return true
+	if w[-1].y - f.pos.y < 6.0 and absf(p.x) > 14.0: _go("rush", n, dir, "any")
+	else: _go("track", n, dir)
+	return true
+
+## Look for a jump with an aerial, and put it into the fingers. nerve: how good it has to be.
+func _jump_plan(sim: MatchSim, f: SimFighter, t: SimFighter, s: Dictionary, o: Dictionary, nerve: float) -> bool:
+	o.wait = _ahead; var b := CpuPlan.find(sim, f, t, s, _tab, o)
+	if b.is_empty() or b.score < nerve: return false
+	var st := Vector2(b.dir, 0); var steps := []; var used := 0; var js := f.data.jumpsquat
+	if _ahead > 0: steps.append([_ahead, Vector2.ZERO]); used = _ahead
+	if b.face != f.facing: steps.append([2, Vector2(b.face * 0.5, 0)]); used += 2
+	match b.kind:
+		"short": steps.append([2, st, ["jump"]]); used += 2
+		"full": steps.append([js + 1, st, ["jump"]]); used += js + 1
+		"double": steps.append([1, st, ["jump"]]); used += 1
+	if b.press - 1 > used: steps.append([b.press - 1 - used, st])
+	var cs: Vector2 = {"f_air": Vector2(b.face, 0), "b_air": Vector2(-b.face, 0), "u_air": Vector2(0, 1), "d_air": Vector2(0, -1)}.get(b.id, Vector2.ZERO)
+	steps.append([2, st, [], cs] if cs != Vector2.ZERO else [3, Vector2.ZERO, ["attack"]])
+	_go("air" if o.get("out", 0.0) < 8.0 else "hunt", 70, b.dir, "in"); _full = b.kind == "full"; _hold = 0; _note(b.id); _plan(steps); debug = "%s>%s" % [b.kind, b.id]; return true
 
 # ---------------------------------------------------------------- defence
 ## Attacks that can be seen coming (slow ones: the picture is late), and people who come close with something in mind. One decision for each.
@@ -347,10 +398,10 @@ func _defend(sim: MatchSim, f: SimFighter, t: SimFighter, s: Dictionary, dx: flo
 	var coming: float = -to * float(s.vel.x)
 	var sure := 0.0                                          # most attacks are faster than anybody's reaction: people guess, from the distance and from who is coming
 	if dy < 26.0 and CpuEye.opening(s) < 4 and s.inv < 40:
-		if dx < 40.0 and coming > 1.2: sure = 1.0
+		if dx < 44.0 and coming > 1.2: sure = 1.0
 		elif dx < 28.0 and not s.grounded and coming > 0.3: sure = 1.0
 		elif dx < 21.0: sure = 0.75 if _scared == 0 else 1.0
-		elif dx < 36.0: sure = 0.45
+		elif dx < 36.0: sure = 0.55
 	if sure > 0.0 and sim.frame - _guess_at > (34 if sure < 0.9 else 22):
 		_guess_at = sim.frame
 		if _chance(block * sure): _scared = 0; _answer(sim, f, t, s, dx, to, rng.randi_range(12, 26)); return true
@@ -368,9 +419,10 @@ func _answer(sim: MatchSim, f: SimFighter, t: SimFighter, s: Dictionary, dx: flo
 			if not _attack(sim, f, t, s, MoveTable.GROUND, -3.0): _go("shield", frames); _shield_time = 0
 
 ## Shield up until the danger is over, then the way out of it.
-func _shielding(sim: MatchSim, f: SimFighter, s: Dictionary, dx: float, to: float, o: InputFrame) -> InputFrame:
+func _shielding(sim: MatchSim, f: SimFighter, t: SimFighter, s: Dictionary, dx: float, to: float, o: InputFrame) -> InputFrame:
 	o.shield = true; _shield_time += 1; var near := dx < 17.0 and absf(_at.y - f.pos.y) < 20.0
 	var danger: bool = near and s.state == "attack" and not s.move.is_empty() and s.mf + s.age <= int(s.move.last_hit) + 2
+	if not _know.is_empty() and _know.age > 1 and level > 3 and near and _punish(sim, f, t, s): return _play(o)
 	if f.shield > 9.0 and _shield_time < 70 and (_left > 0 or (danger and _shield_time < 48)): return o
 	if near and f.shield > 16.0 and _shield_time < 42 and CpuEye.opening(s) <= 0 and _chance(0.9 * _l("block")): _left = 9; return o      # still somebody there who can strike
 	var home := _room(sim, f, -to); _mode = ""; _left = 0; _think = rng.randi_range(0, 4)
@@ -382,16 +434,32 @@ func _shielding(sim: MatchSim, f: SimFighter, s: Dictionary, dx: float, to: floa
 		_: o.shield = false
 	return _play(o) if not _q.is_empty() else o
 
+## Something was blocked: what comes out of the shield fast enough to hit before the attacker is free again?
+func _punish(sim: MatchSim, f: SimFighter, t: SimFighter, s: Dictionary) -> bool:
+	var open := CpuEye.opening(s); if open < 6: return false
+	var way := CpuEye.path(sim, t, s, 40); var still := PackedVector2Array(); still.resize(40); still.fill(f.pos); var late := _late() / 2; var c := {}
+	for q: Array in [["grab", sim.rules.shield_grab_delay, 14.0], ["u_heavy", 0, 13.0], ["f_tilt", sim.rules.shield_drop, 9.0], ["f_heavy", sim.rules.shield_drop, 15.0], ["d_tilt", sim.rules.shield_drop, 7.0], ["u_tilt", sim.rules.shield_drop, 7.0]]:
+		var k := _tab.meets(q[0], still, way, float(f.facing), CpuEye.HALF, CpuEye.TALL, q[1] + late) if _tab.rows.has(q[0]) else -1
+		if k > 0 and k + int(q[1]) + late <= open: c[q[0]] = float(q[2]) * _fresh(q[0]) + (12.0 if not _tab.rows[q[0]].best.is_empty() and CpuEye.kills(sim, _tab.rows[q[0]].best, _tab.rows[q[0]].damage, s.pct, t.data.weight, way[0], f.facing) else 0.0)
+	if c.is_empty(): return _jump_plan(sim, f, t, s, {"n": clampi(open + 2, 12, 36), "open": open, "kinds": ["short"], "ids": MoveTable.AIR, "late": late, "fade": 4.0}, 5.0)
+	var id := _draw(c); _know = {}; _mode = ""; _left = 0; debug = id + " out of shield"
+	match id:
+		"grab": _note(id); _plan([[late + 1, Vector2.ZERO, ["shield"]], [2, Vector2.ZERO, ["shield", "attack"]], [2, Vector2.ZERO]])
+		"u_heavy": _note(id); _plan([[late + 1, Vector2.ZERO, ["shield"]], [2, Vector2.ZERO, ["shield"], Vector2(0, 1)]])
+		_: _press(f, id, f.facing, 0); _q.push_front({"n": sim.rules.shield_drop + late, "stick": Vector2.ZERO, "cstick": Vector2.ZERO, "b": []})
+	return true
+
 # ---------------------------------------------------------------- free in the air
 func _in_air(sim: MatchSim, f: SimFighter, t: SimFighter, s: Dictionary, o: InputFrame) -> InputFrame:
 	var gap := _at - f.pos; var dx := absf(gap.x); var to := signf(gap.x) if dx > 0.5 else float(f.facing); var look := (sim.frame + f.index) % LOOK == 0; var over := sim.stage.below(f.pos.x, f.pos.y); var high := f.pos.y - over.y
 	if f.state == "special_fall": o.stick = Vector2(_home(sim, f) if _off_stage(sim, f) else -signf(f.pos.x), 0); return o
-	if _mode == "hunt" and (f.pos.y < 6.0 and f.vel.y < 0.0 or absf(f.pos.x) > _edge(sim, f.pos.x) + 46.0): _stop(); return _recover(sim, f, o)      # far enough
+	if _mode == "hunt" and (f.pos.y < 6.0 and f.vel.y < 0.0 or absf(f.pos.x) > _edge(sim, f.pos.x) + float(_l("far_out")) + 6.0): _stop(); return _recover(sim, f, o)      # far enough
 	if _mode != "air" and _mode != "hunt": _go("air", 60, _drift_home(f, gap, to), "safe" if _scared > 0 or f.state == "tumble" else "in")
 	if f.state == "tumble" and f.state_frame > 8 and look: o.stick = Vector2(_dir if _dir != 0.0 else to, 0); return o      # a push of the stick ends the tumble
 	if look and f.state_frame > 1 and s.inv < 20 and _chance(0.45 + 0.5 * _l("aggro")):
 		var pool: Array = MoveTable.AIR
-		if _attack(sim, f, t, s, pool, 0.4 if _then != "safe" else 0.9): return _play(o)
+		if _attack(sim, f, t, s, pool, float(_l("nerve")) * (0.7 if _then != "safe" else 1.0)): return _play(o)
+		if f.jumps_left > 0 and _mode == "air" and CpuEye.opening(s) > 6 and _chance(_l("follow")) and _jump_plan(sim, f, t, s, {"n": 34, "open": CpuEye.opening(s), "kinds": ["double"], "ids": MoveTable.AIR, "fade": 8.0}, 4.5): return _play(o)
 	if _think <= 0:
 		_think = maxi(6, int(_l("think")) / 2)
 		if _then == "safe" and dx < 26.0 and gap.y < 0.0:       # somebody waits below
@@ -401,7 +469,7 @@ func _in_air(sim: MatchSim, f: SimFighter, t: SimFighter, s: Dictionary, o: Inpu
 				"special": if _air_special(sim, f, s, gap, dx, to): return _play(o)
 		elif _then == "in" and _mode == "air" and _chance(0.25) and _air_special(sim, f, s, gap, dx, to): return _play(o)
 		elif _then in ["in", "up"] and gap.y > 20.0 and dx < 30.0 and f.vel.y < 0.4 and f.jumps_left > 0 and _chance(_l("aggro")): _dir = to if dx > 6.0 else 0.0; _plan([[2, Vector2(_dir, 0), ["jump"]]]); return _play(o)
-	if look and _then == "in" and high < 16.0 and high > 5.0 and f.vel.y < 0.0 and dx < 28.0 and absf(gap.y) < 18.0 and s.inv < 20 and _chance(0.5): _throw_out(f, gap); return _play(o)
+	if look and _then == "in" and high < 16.0 and high > 5.0 and f.vel.y < 0.0 and dx < 28.0 and absf(gap.y) < 18.0 and s.inv < 20 and _chance(_l("wild")): _throw_out(f, gap); return _play(o)
 	if look and _then in ["in", "up"] and _mode == "air" and dx < 8.0: _dir = 0.0
 	elif look and _then == "safe": _dir = _drift_home(f, gap, to)
 	elif look and _then == "in" and dx > 14.0: _dir = to
@@ -421,21 +489,27 @@ func _air_special(sim: MatchSim, f: SimFighter, s: Dictionary, gap: Vector2, dx:
 	var id := _draw(c); _press(f, id, to, 0); return true
 
 # ---------------------------------------------------------------- edge of the stage
-func _edge_guard(sim: MatchSim, f: SimFighter, s: Dictionary, edge: float) -> void:
-	var side := signf(_at.x); var g := float(_l("guard")); var out := absf(_at.x) - edge; var at_edge := absf(f.pos.x - side * edge) < 26.0; var c := {}
+## The opponent is outside. Go out and meet it on its way (a back air, or the down air from above), or stay and cover the place where it must come up.
+func _edge_guard(sim: MatchSim, f: SimFighter, t: SimFighter, s: Dictionary, edge: float) -> void:
+	var side := signf(_at.x); var g := float(_l("guard")); var out := absf(_at.x) - edge; var at_edge := absf(f.pos.x - side * edge) < 34.0; var c := {}
 	if not at_edge and f.platform < 0: _go("rush", 12, side, "none"); return
+	if f.jumps_left > 0 and _tab.rise.get(f.kit.can_start(sim, f, "u_special"), 0.0) > 0.0 and _chance(g):
+		if _jump_plan(sim, f, t, s, {"n": 46, "open": maxi(CpuEye.opening(s), 8), "kinds": ["short", "full", "off"], "ids": MoveTable.AIR, "out": float(_l("far_out")), "low": -34.0 - 2.0 * level, "turn": true, "fade": 40.0}, 3.0): return
 	_special_card(sim, f, s, "n_special", Vector2(_at.x - f.pos.x, 0.0), absf(_at.x - f.pos.x), side, c)
-	c.wait = 1.0; c.trap = 1.2; c.hunt = 2.2 * g if out < 58.0 and _at.y > -36.0 and _at.y < 46.0 else 0.0; c.charge = 0.5 + 0.4 * g if out < 26.0 and _at.y < 12.0 else 0.0
+	c.wait = 0.6; c.trap = 1.6; c.charge = 0.3 + 0.3 * g if out < 26.0 and _at.y < 12.0 else 0.0
 	match _draw(c):
-		"hunt": _full = _at.y > 14.0; _go("hunt", 52, side, "in"); _plan([[4, Vector2(side, 0)], [2 if not _full else 6, Vector2(side, 0), ["jump"]]], false)
-		"charge": _hold = rng.randi_range(14, 45); _hold_dir = Vector2(side, 0) if _at.y > -8.0 else Vector2(0, -1); _note("f_heavy" if _hold_dir.y == 0.0 else "d_heavy"); _plan([[2, Vector2.ZERO, [], _hold_dir]]); debug = "charge at the edge"
-		"wait": _go("wait", 12)
-		"trap": _go("trap", 18)
+		"charge": _hold = rng.randi_range(8, 34); _hold_dir = Vector2(side, 0) if _at.y > -8.0 else Vector2(0, -1); _note("f_heavy" if _hold_dir.y == 0.0 else "d_heavy"); _plan([[2, Vector2.ZERO, [], _hold_dir]]); debug = "charge at the edge"
+		"wait": _go("wait", 8)
+		"trap": _go("trap", 12)
 		_: _press(f, "n_special", side, 1); debug = "shot at the edge"
 
 func _ledge(f: SimFighter) -> void:
 	var close := absf(_at.x - f.pos.x) < 30.0; var a: Array = {"climb": [2, Vector2(0, 1)], "roll": [2, Vector2.ZERO, ["shield"]], "jump": [2, Vector2.ZERO, ["jump"]], "attack": [2, Vector2.ZERO, ["attack"]]}[_draw({"climb": 1.0, "roll": 1.0 if close else 0.4, "jump": 0.8, "attack": 1.2 if close else 0.2})]
 	_plan([[rng.randi_range(3, 40 - level * 2), Vector2.ZERO], a, [4, Vector2.ZERO]], false); _dir = float(-1 if f.ledge == 1 else 1); _full = true; debug = "ledge"
+
+## Is there a thing of mine on the stage that a "zip" can fly to?
+func _anchor(sim: MatchSim, f: SimFighter) -> bool:
+	return sim.articles.any(func(a: SimArticle) -> bool: return a.owner == f.index and absf(a.pos.x) < _edge(sim, a.pos.x) - 2.0 and a.pos.y > -2.0 and a.pos.distance_to(f.pos) < 100.0)
 
 ## Home from outside. Simple rule of good players: wait as long as it is safe, keep the second jump for low, the rising special for last.
 func _recover(sim: MatchSim, f: SimFighter, o: InputFrame) -> InputFrame:
@@ -451,8 +525,10 @@ func _recover(sim: MatchSim, f: SimFighter, o: InputFrame) -> InputFrame:
 	if f.jumps_left > 0:
 		if y < maxf(low, -26.0) or dx > glide or (y < -3.0 and dx < 12.0): o.jump = press
 		return o
-	if rise <= 0.0: o.stick = Vector2(home * 0.3, 0.9); o.special = press and y < 8.0; return o      # no lift of its own: better early
-	if (y < low or y < -climb + 16.0) and dx < 11.0 and y < -14.0: o.stick = Vector2(side * 0.25, 0.85); o.special = press      # straight up past the lip, then in
+	if rise <= 0.0:                                          # no lift of its own: it flies to a thing that lies about. Early, and only if that lies better than this
+		o.stick = Vector2(home * 0.3, 0.9) if _anchor(sim, f) else Vector2(-side, 0.0); o.special = press and y < 8.0 and _anchor(sim, f); return o
+	if y < -30.0 and dx < 5.0: o.stick = Vector2(side, 0.0)          # under the edge: out first
+	elif (y < low or y < -climb + 16.0) and dx < 11.0 and y < -14.0: o.stick = Vector2(-side * 0.25, 0.85); o.special = press      # up along the wall, looking home: the ledge is caught from the front
 	elif y < low or dx > glide - 4.0 or y < -climb + 16.0: o.stick = Vector2(-side * 0.7 if dx > 8.0 else home * 0.2, 0.8); o.special = press
 	return o
 
@@ -484,7 +560,7 @@ func _throw(sim: MatchSim, f: SimFighter, t: SimFighter) -> void:
 		if not _tab.rows.has(id): continue
 		var h: Dictionary = f.data.moves[id]["throw"]; var side := fx * (-1.0 if h.get("back", false) else 1.0); var v := 1.0
 		if CpuEye.kills(sim, h, h.damage, pct, t.data.weight, f.pos, side) and level > 2: v = 9.0
-		elif absf(h.angle - 90.0) < 20.0: v = 1.5 if pct < 70.0 else 0.6
+		elif absf(h.angle - 90.0) < 20.0: v = 1.0 + (2.5 if h.bkb < 60.0 else 0.5) * float(_l("follow")) if pct < 90.0 else 0.6      # low and up: something follows
 		elif f.pos.x * side > 20.0: v = 2.0
 		w[id] = v * _fresh(id)
 	var id := _draw(w); _note(id); debug = id

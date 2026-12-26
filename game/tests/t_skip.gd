@@ -7,13 +7,13 @@ func boot(t: TestRig) -> SimArticle: return t.sim.articles[0] if not t.sim.artic
 func off(t: TestRig) -> void: t.tap(0, {"special": true}); t.run(70)
 
 func test_kick_off_hits_once(t: TestRig) -> void:
-	pair(t, 40.0); t.tap(0, {"special": true}); t.run(50); var h := t.events("hit"); t.same(h.size(), 1, "one hit"); t.check(h[0].article >= 0, "by the boot"); t.near(h[0].damage, t.dmg("n_special") * 1.05, 0.01, "damage"); t.same(t.f().vars.boot, false, "boot is off"); t.run(60); t.check(boot(t).vars.resting, "lies on the stage at x %.0f" % boot(t).pos.x)
+	pair(t, 40.0); t.tap(0, {"special": true}); t.run(50); var h := t.events("hit"); t.same(h.size(), 1, "one hit"); t.check(h[0].article >= 0, "by the boot"); t.near(h[0].damage, t.dmg("n_special"), 0.01, "damage"); t.same(t.f().vars.boot, false, "boot is off"); t.run(60); t.check(boot(t).vars.resting, "lies on the stage at x %.0f" % boot(t).pos.x)
 	var x := t.f(1).percent; t.tap(0, {"special": true}); t.same(t.f().move.get("id"), "n_special_off", "same button calls it back"); t.run(60); t.near(t.f(1).percent, x, 0.001, "does not hit on the way home"); t.same(t.f().vars.boot, true, "boot is on"); t.check(t.sim.articles.is_empty(), "nothing left behind")
 
 func test_boot_off_stats(t: TestRig) -> void:
 	pair(t, 60.0); off(t); var f := t.f(); t.same(f.vars.boot, false, "off"); t.same(f.jumps_left, 2, "one more jump"); t.near(f.stat("run", f.data.run), 2.3 * 1.12, 0.001, "faster")
-	t.put(0, -40, 0, 1); t.put(1, -29, 0, -1); t.tap(0, {"attack": true, "stick": Vector2(0.5, 0)}); t.run(10); t.near(t.last("hit").damage, t.dmg("f_tilt") * 0.7 * 1.05, 0.02, "weaker kicks"); t.run(40)
-	t.put(0, -40, 0, 1); t.put(1, -31, 0, -1); t.f().stale.clear(); t.tap(0, {"attack": true}); t.run(6); t.near(t.last("hit").damage, t.dmg("jab1") * 1.05, 0.01, "punches stay the same"); t.run(30)
+	t.put(0, -40, 0, 1); t.put(1, -29, 0, -1); t.tap(0, {"attack": true, "stick": Vector2(0.5, 0)}); t.run(10); t.near(t.last("hit").damage, t.dmg("f_tilt") * 0.7, 0.02, "weaker kicks"); t.run(40)
+	t.put(0, -40, 0, 1); t.put(1, -31, 0, -1); t.f().stale.clear(); t.tap(0, {"attack": true}); t.run(6); t.near(t.last("hit").damage, t.dmg("jab1"), 0.01, "punches stay the same"); t.run(30)
 	t.put(1, 70, 0); t.put(0, -40, 0, 1); t.hold(0, {"cstick": R}); t.run(80); t.near(t.f().big, 1.0, 0.001, "no Go Big"); t.same(t.events("big").size(), 0, "no swelling")
 
 func test_boot_is_a_thing(t: TestRig) -> void:

@@ -12,6 +12,10 @@ var plat_drop_buffer: int
 var fast_fall_buffer: int
 var tech_window: int
 var tech_lockout: int
+var limb_radius: float
+var practice_back: int               # training: frames until damage comes back, and between two actions of a dummy
+var practice_beat: int
+var late_direction: int              # a direction that comes this many frames after the attack button still counts
 var stick_dead: float
 var walk_stick: float
 var dash_stick: float
@@ -58,9 +62,21 @@ var taunt_frames: int
 var push_speed: float
 var until_land_max: int
 var wall_slide: float
-# hits
+# hits: launch power -> speed, time, angle (docs/contracts/TUNING.md)
+var launch_start: float
+var launch_percent: float
+var launch_damage: float
+var launch_weight: float
+var launch_speed: float
+var launch_decay: float
+var launch_fast: Dictionary
+var hitstun_per: float
+var auto_angle: Dictionary
+var freeze_base: float
+var freeze_damage: float
+var freeze_max: int
+var freeze_full: int
 var stale: Array
-var fresh_bonus: float
 var stale_kb_share: float
 var repeat_from: int
 var repeat_hitstun: int
@@ -75,6 +91,7 @@ var tumble_kb: float
 var vertical_from: float
 var vertical_to: float
 var vertical_fall: float
+var vertical_gravity: Array
 var bounce_speed: float
 var bounce_keep: float
 var tech_max_speed: float

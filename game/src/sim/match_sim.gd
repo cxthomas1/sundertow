@@ -20,6 +20,7 @@ var team_attack := false
 var sudden_death := false
 var endless := false                    # stocks 0: practice, nobody is ever out
 var timed := false
+var practice: SimPractice = null          # training, null in a normal match
 var phase_left := 0
 var _next_id := 1
 var _neutral := InputFrame.new()
@@ -35,10 +36,13 @@ func setup(cfg: Dictionary) -> void:
 		f.index = i; f.id = c.id; f.data = FighterData.get_for(c.id); f.palette = int(c.get("palette", i)); f.team = int(c.get("team", i)); f.cpu_level = int(c.get("cpu_level", 0))
 		f.stocks = int(cfg.get("stocks", 3)); f.kit = Kit.make(c.id); f.vars = f.data.raw.get("vars", {}).duplicate(true); f.kit.setup(f)
 		fighters.append(f)
-	for f in fighters: _place(f, stage.spawns[f.index % stage.spawns.size()])
+	for f in fighters: place(f, stage.spawns[f.index % stage.spawns.size()])
+	practice = null
+	if cfg.has("practice"): practice = SimPractice.new(); practice.fill_meter = bool(cfg.practice.get("fill_meter", false)); practice.setup(self, list)
 	_ready_phase(int(cfg.get("ready", rules.ready_frames)))
 
-func _place(f: SimFighter, at: Vector2) -> void:
+## Stand f at a start place, fresh.
+func place(f: SimFighter, at: Vector2) -> void:
 	var s := stage.below(at.x, at.y + 1.0)
 	f.percent = f.percent if not sudden_death else rules.sudden_death_percent
 	f.pos = Vector2(at.x, s.y); f.prev_pos = f.pos; f.vel = Vector2.ZERO; f.kb_vel = Vector2.ZERO; f.dead = false; f.respawn = 0; f.shield = rules.shield_max
@@ -74,10 +78,12 @@ func tick(inputs: Array) -> void:
 		if phase_left % maxi(1, rules.over_slow) != 0: return          # the last seconds run slower
 		_step([]); return
 	_step(inputs)
+	if practice != null: practice.tick(self)
 	if cinema.is_empty(): _end_check()
 
 func _input(inputs: Array, f: SimFighter) -> InputFrame:
-	return inputs[f.index] if f.index < inputs.size() and inputs[f.index] != null else _neutral
+	var i: InputFrame = inputs[f.index] if f.index < inputs.size() and inputs[f.index] != null else _neutral
+	return i if practice == null else practice.input(f, i)
 
 func _step(inputs: Array) -> void:
 	if not cinema.is_empty():
@@ -169,6 +175,7 @@ func _return(f: SimFighter) -> void:
 	f.dead = false; f.percent = 0.0; f.shield = rules.shield_max; f.last_attacker = -1; f.stale.clear(); f.repeat_id = ""; f.dodge_count = 0; f.ledge_count = 0; f.air_dodged = false; f.short_hop = false; f.fast_falling = false; f.virt = 0.0; f.rise_frames = 0
 	f.pos = Vector2((f.index - (fighters.size() - 1) * 0.5) * 24.0, rules.respawn_y); f.prev_pos = f.pos; f.facing = 1 if f.pos.x <= 0.0 else -1; SimMotion.leave_ground(f)
 	f.kit.reset(self, f); f.refresh_air(); f.inp.clear(); f.set_state("respawn"); f.respawn = rules.respawn_platform
+	if practice != null: practice.returned(f)
 	emit("respawn", {"fighter": f.index, "at": f.pos})
 
 ## Would the match be over if v lost a stock now?
@@ -211,7 +218,7 @@ func _tie(tied: Array) -> void:
 	for a in articles: remove_article(a, "reset")
 	articles.clear()
 	for f in fighters:
-		if tied.has(f): f.stocks = 1; _place(f, stage.spawns[f.index % stage.spawns.size()])
+		if tied.has(f): f.stocks = 1; place(f, stage.spawns[f.index % stage.spawns.size()])
 		else: f.stocks = 0; f.dead = true; f.set_state("dead")
 	emit("sudden_death", {}); _ready_phase(rules.sudden_death_ready)
 

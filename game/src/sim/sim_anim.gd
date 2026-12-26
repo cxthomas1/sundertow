@@ -7,7 +7,7 @@ static func update(sim: MatchSim, f: SimFighter) -> void:
 	var n := float(f.state_frame); var a := f.anim
 	match f.state:
 		"attack":
-			f.anim = f.move.anim; f.anim_frame = float(maxi(f.move_frame, 0))
+			f.anim = f.move.anim; f.anim_frame = clip_frame(f.move, f.move_frame)
 			if f.holding: f.anim = f.move.anim + "_charge"; f.anim_frame = float(f.charge_frames)
 			elif f.hold_frames > 0 and f.move_frame == f.move.hold_at: f.anim_frame = float(f.move_frame)
 			return
@@ -34,6 +34,12 @@ static func update(sim: MatchSim, f: SimFighter) -> void:
 		"tumble": f.anim_frame = (f.anim_frame if a == "tumble" else 0.0) + 1.0; f.anim = "tumble"; return
 		_: f.anim = "idle"
 	f.anim_frame = n
+
+## Frame of the animation for frame n of a move. A move may be longer or shorter than its clip: "anim_end" in moves.json is the length of the clip,
+## and the part after the last hit is stretched over the rest of the move. Everything up to the last hit stays frame for frame.
+static func clip_frame(m: Dictionary, n: int) -> float:
+	if m.anim_end == m.total or n <= m.last_hit or m.total <= m.last_hit: return float(maxi(n, 0))
+	return m.last_hit + (n - m.last_hit) * (m.anim_end - m.last_hit) / float(m.total - m.last_hit)
 
 ## Walk and run: the picture goes on by k. A footstep is sent when it passes a frame on which a foot comes down (fighter.json "steps", made from the animation).
 ## Event footstep: fighter, at, foot (0 = near, 1 = far), run.
