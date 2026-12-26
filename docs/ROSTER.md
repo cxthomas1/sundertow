@@ -4,6 +4,8 @@
 
 **The game tells its story itself (client, 26 December): "Lay out a story board of what the actual story of the game is too. The maps and the characters and their descriptions can explain this world instead of just us saying what it is straight up. The game should tell the story itself through visuals and characters. Future of the game could maybe be a short story mode."** So no text in the game explains the world. Places, bodies, objects, entrances, last words and pictures show it. The story and who shows which part of it: `docs/STORY.md` (being written); if anything here or in `docs/UNIVERSE.md` disagrees with it, STORY.md wins.
 
+**All backstories are parts of one event (client, 26 December): "Make sure across all characters their story and backstories make sense conceptually too for the grand scheme of things."** `docs/story/CONTINUITY.md` holds the questions that every character, present and later, has to answer. Read it before you write a word about anybody.
+
 **Damage percent = how unstable your core is.** Hits shake the shard. The light flickers, leaks, then flares. Past the edge the core goes out and the beacon brings you back. Nobody is hurt. Lives are called **cores**.
 
 **Signature mechanic: GO BIG.** Hold a heavy attack to full charge and the shard flares: the limb, weapon or machine that carries it grows to 2.5x in hard light for that one hit. It reaches far and hits hard, but it is also a target: hit it and its owner flies 1.3x as far. Two that meet clash. It replaces the normal full charge. Line width stays normal. There is no shrinking afterwards.
