@@ -74,11 +74,15 @@ func tick(sim: MatchSim) -> void:
 	var on := not sim.cinema.is_empty() or ((sim.phase == "over" or sim.phase == "done") and banner.f > 12); hide_f = clampi(hide_f + (1 if on else -1), 0, UiKit.SLIDE); var aside := pow(hide_f / float(UiKit.SLIDE), 1.6) * 320.0
 	timer.position.y = -aside * 0.5
 	var rects: Array[Rect2] = []; var cam := get_viewport().get_camera_3d() if is_inside_tree() and not project.is_valid() else null
+	var early := sim.phase == "ready" and not sim.sudden_death and (_t < 24 or banner.id == "ready")      # no tags behind the word READY
+	if early:
+		for m in marks: m.hold_tag(150)
 	for i in blocks.size():
 		var f: SimFighter = sim.fighters[i]; var h: float = f.data.height if f.data != null else 16.0
 		var foot := _at(f.pos, cam); var head := _at(f.pos + Vector2(0, h + 1.5), cam); var u_px := absf(foot.y - head.y) / (h + 1.5)
-		marks[i].visible = show_tags and sim.phase != "done"; marks[i].tick(head, _at(f.pos + Vector2(0, h * 0.5), cam), scr, u_px)
+		marks[i].visible = show_tags and sim.phase != "done" and not early; marks[i].tick(head, _at(f.pos + Vector2(0, h * 0.5), cam), scr, u_px)
 		if not f.dead: rects.append(Rect2(Vector2(foot.x - h * 0.4 * u_px, head.y), Vector2(h * 0.8 * u_px, foot.y - head.y)))
+	HudMarks.spread(marks, scr.x)
 	for b in blocks:
 		b.position.y = BASE + aside; b.tick()
 		# see-through while somebody is behind it

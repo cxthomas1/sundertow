@@ -1,6 +1,6 @@
 class_name FxActor
 extends RefCounted
-## What sticks to one fighter: shield, trails, flame, charge, dodge pictures, the respawn disc, loose nuts round a dizzy head.
+## What sticks to one fighter: shield, trails, flame, charge, dodge pictures, the respawn disc, sparks of the core round a dizzy head.
 
 var fx: FxLayer; var f: SimFighter; var view: FighterView = null; var fam := "skip"; var by := -1
 var shield := FxShield.new(); var fly := FxRibbon.new(); var cord := FxRibbon.new(); var streak := FxRibbon.new(); var plume := FxRibbon.new(); var sweeps := {}; var active: FxSweep = null
@@ -38,9 +38,9 @@ func drop() -> void: _streak = 60; streak.clear(); streak.begin(FxMat.family(fam
 func landed() -> void: _streak = 0; _rock = 0
 func yank(at: Vector2) -> void: _cord = 12; _cord_at = at
 func dizzy() -> void:
-	for i in 3: var n := fx.cel("bolt:tumble", "brass", Vector2.ZERO, true, 8); n.loop = true; n.last = 1 << 20; n.s0 = 0.95; n.s1 = 0.95; n.tag = "nut"; _nuts.append(n)
+	for i in 3: var n := fx.cel("core:tumble", fx._pfam(f.index), Vector2.ZERO, true, 8); n.loop = true; n.last = 1 << 20; n.s0 = 0.95; n.s1 = 0.95; n.tag = "nut"; _nuts.append(n)
 func respawn() -> void:
-	_disc = fx.cel("disc", "brass", Vector2(0, 0.7), true, 0); _disc.follow = f; _disc.loop = true; _disc.tag = "disc"; _disc.hold = 3
+	_disc = fx.cel("disc", fx._pfam(f.index), Vector2(0, 0.7), true, 0); _disc.follow = f; _disc.loop = true; _disc.tag = "disc"; _disc.hold = 3
 func gone() -> void: fly.on = false; _end_all(); shield.close(true)
 func _end_all() -> void:
 	_rock = 0; _streak = 0; _cord = 0; _ghosts = 0
@@ -135,7 +135,7 @@ func _loops(sim: MatchSim, here: bool, t: int) -> void:
 	if _disc != null and f.state != "respawn":
 		if _disc.tag == "disc": _disc.follow = null; _disc.at = f.pos + Vector2(0, 0.7); _disc.last = _disc.age + 12; _disc.vel = Vector2(0, -0.3); _disc.grav = 0.09; _disc.tag = ""
 		_disc = null
-	# loose nuts circle a dizzy head
+	# sparks of the core circle a dizzy head
 	if _nuts.size() > 0:
 		if f.state != "shield_break": _end_all()
 		else:

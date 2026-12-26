@@ -4,6 +4,7 @@ extends Node3D
 ## and draws it with the same toon shader as the fighters. Optional thin ink. Optional haze for things that stand far away.
 ## Usage: var p := PropModel.new(); add_child(p); p.setup("open_palm/body")
 
+const MESH_BIN := preload("res://src/view/mesh_bin.gd")
 static var _cache := {}          # id -> {mesh, meta}
 static var _shaders := {}        # id -> Shader
 static var _ink: Shader = null
@@ -32,18 +33,8 @@ static func load_model(pid: String) -> Dictionary:
 	if _cache.has(pid): return _cache[pid]
 	var base := "res://data/props/%s/" % pid
 	var m: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(base + "model.json"))
-	var f := FileAccess.open(base + "model.bin", FileAccess.READ)
-	f.get_buffer(8); var nv := f.get_32(); var ni := f.get_32()
-	var v := f.get_buffer(nv * 12).to_vector3_array(); var n := f.get_buffer(nv * 12).to_vector3_array()
-	var loc := f.get_buffer(nv * 16).to_float32_array(); var col := f.get_buffer(nv * 16).to_float32_array()
-	f.seek(f.get_position() + nv * 32); var ix := f.get_buffer(ni * 4).to_int32_array()
-	var nl := PackedFloat32Array(); nl.resize(nv * 4)
-	for i in nv: var w := n[i]; nl[i*4] = w.x * col[i*4+3]; nl[i*4+1] = w.y; nl[i*4+2] = w.z
-	for i in range(0, ni, 3): var t := ix[i+1]; ix[i+1] = ix[i+2]; ix[i+2] = t # Godot front faces wind clockwise
-	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_NORMAL] = n; a[Mesh.ARRAY_CUSTOM0] = loc; a[Mesh.ARRAY_CUSTOM1] = col; a[Mesh.ARRAY_CUSTOM2] = nl; a[Mesh.ARRAY_INDEX] = ix
-	var mesh := ArrayMesh.new(); var fl := (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) | (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT)
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, fl)
-	_cache[pid] = {"mesh": mesh, "meta": m, "tris": ni / 3}
+	var d: Dictionary = MESH_BIN.load_mesh(base + "model.bin", false)     # reads the old and the compact file
+	_cache[pid] = {"mesh": d.get("mesh"), "meta": m, "tris": d.get("tris", 0)}
 	return _cache[pid]
 
 ## The painted look for scenery: broad cel tones with brushed edges, gouache patches, warm light from the clouds below, no ink and no neon rim.

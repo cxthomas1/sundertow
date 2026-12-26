@@ -9,7 +9,7 @@ void vertex(){ v_n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); v_id = U
 void fragment(){
 	vec3 n = v_n; float r = h1(v_id); float lit = dot(n, normalize(vec3(-0.50, 0.72, 0.48))); bool back = n.z < 0.0; float fz = abs(n.z);
 	vec3 c = base; float a;
-	if (back) { c = mix(deep, base, step(0.55, r) * 0.45); a = fz < 0.55 ? 0.62 : 0.40; }
+	if (back) { c = mix(deep, base, step(0.55, r) * 0.45); a = fz < 0.55 ? 0.58 : (fz < 0.93 ? 0.34 : 0.13); }      // the pane right behind the fighter is almost clear
 	else {
 		a = 0.02 + 0.05 * step(0.6, r); c = pale;
 		if (fz < 0.44) { c = lit > 0.0 ? base : deep; a = 0.34; }

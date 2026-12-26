@@ -1,0 +1,13 @@
+{
+ "_": "The light of the star shard that each fighter carries in one limb, weapon or machine. A new fighter needs only an entry here (or `aura` in its model file): what is missing comes from `default`. Read by FighterModel._make_aura. Order: default, then the model file, then the entry of the fighter.",
+ "_part": "tag = the parts of the model it burns round, without = parts of that tag that do not count, bone = the bone they hang on. Instead of a tag: box = [half length, half height, half depth] round the bone and at = its middle, in world units",
+ "_root": "where the fire starts, on the part: [along its long axis: -1 = heel, 1 = toes, up: -1 = sole, 1 = top]",
+ "_tongues": "each [place along the axis, counted from the root in half lengths, height, width, lean in degrees away from the common direction (+ = forward)]. The first one is the tallest, and pieces break off from it",
+ "_other": "tall and wide in world units (a fighter is about 1.6 high). curl = how far the tips bend back, sway = how far they swing. step = frames per drawing. piece = [drawings between two pieces that break off, drawings each one lives]. hug = how far the fire shows round the root itself, along = up to which place on the part (-1 = heel, 1 = toes). behind = how far behind the part it stands: close at rest, so that the other leg does not hide it, behind the whole body in a strike",
+ "default": {
+  "tag": "", "without": [], "bone": "foot_n", "color": "#8fd0ff", "root": [-0.86, 0.05],
+  "rest": {"tongues": [[-0.28, 1.0, 1.0, -16], [-0.58, 0.50, 0.70, -46], [0.04, 0.46, 0.60, 4]], "tall": 0.60, "wide": 0.120, "curl": 0.20, "sway": 0.09, "step": 6, "piece": [24, 6], "hug": 0.035, "along": -0.35, "behind": 0.13},
+  "strike": {"tongues": [[0.12, 1.0, 1.0, -2], [-0.28, 0.76, 0.86, -26], [0.46, 0.80, 0.84, 12], [0.72, 0.52, 0.62, 28], [-0.16, 0.46, 0.60, -52]], "tall": 0.66, "wide": 0.128, "curl": 0.30, "sway": 0.22, "step": 3, "piece": [7, 5], "hug": 0.0, "along": 0.05, "behind": 0.55}
+ },
+ "skip": {}
+}

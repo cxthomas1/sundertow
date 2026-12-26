@@ -32,7 +32,7 @@ var t := 0
 var dead := false; var gone := false
 
 func setup(fi: SimFighter) -> void:
-	f = fi; var cpu := f.cpu_level > 0; col = UiKit.player(f.index, cpu); tag = "CPU" if cpu else "P%d" % (f.index + 1)
+	f = fi; var cpu := f.cpu_level > 0; col = UiKit.player(f.index); tag = ("CPU %d" if cpu else "P%d") % (f.index + 1)      # a CPU has its place and its colour like everybody else: two of them can be told apart
 	max_stocks = maxi(1, f.stocks); stocks_seen = f.stocks; name_text = String(f.data.raw.get("name", f.id)).to_upper() if f.data != null else f.id.to_upper()
 	rail.fn = _rail; plate.fn = _plate; bust.fn = _bust; frame.fn = _frame; num.fn = _num; bolt.fn = _bolt; kit.fn = _kit; burst.fn = _burst
 	for n: HudPart in [rail, plate, bust, frame, kit, bolt, num, burst]: add_child(n)

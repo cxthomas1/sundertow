@@ -37,7 +37,7 @@ static func _recipe(a: PackedStringArray) -> Array:
 		"parry": return [8, _parry, 1]
 		"clash": return [7, _clash]
 		"shards": return [10, _shards]
-		"bolt": return [16, _bolt.bind(a[1]), 1]
+		"core": return [16, _core.bind(a[1]), 1]
 		"charge": return [8, _charge]
 		"big": return [8, _big]
 		"glint": return [7, _glint, 1]
@@ -111,7 +111,7 @@ static func _star_b(p: FxPen, k: int, n: int, L: int, type: String) -> void:
 static func _star_f(p: FxPen, k: int, n: int, L: int, type: String) -> void:
 	var R: float = HIT_R[L]; var ink := 0.13 + 0.05 * L; var O := Vector2.ZERO
 	if k <= 1 and L > 1:                                                  # the touch itself: small, white, gone after four frames
-		var s: float = R * [0.62, 0.40][k] * (1.0 if L < 2 else 0.72); var q := [[0.0, s * 1.25], [PI * 0.5, s * 0.8], [PI, s * 0.8], [PI * 1.5, s * 0.8]]; var c := p.star(O, q, s * 0.20, 0.7, 1.0, 0.45); p.grow(c, ink, I, Vector2(0.2, -0.3) * ink); p.fan(O, c, M if L > 1 else W); if L > 1: p.fan(O, p.star(O, q, s * 0.20, 0.7, 0.68, 0.45), W)
+		var s: float = R * [0.62, 0.40][k] * (1.0 if L < 2 else (0.66 if L == 2 else 0.46)); var q := [[0.0, s * 1.25], [PI * 0.5, s * 0.8], [PI, s * 0.8], [PI * 1.5, s * 0.8]]; var c := p.star(O, q, s * 0.20, 0.7, 1.0, 0.45); p.grow(c, ink, I, Vector2(0.2, -0.3) * ink); p.fan(O, c, M if L > 1 else W); if L > 1: p.fan(O, p.star(O, q, s * 0.20, 0.7, 0.68, 0.45), W)
 	var cnt: int = [3, 5, 7, 9][L]; var u := float(k) / (n - 1); var e := FxPen.out(u)
 	for i in cnt:                                                         # streaks: tapered, outside the bodies, along the launch line
 		var side := (float(i) / (cnt - 1) - 0.5) * 2.0; var a: float = side * [0.62, 0.68, 0.74, 0.82][L] + p.rng.randf_range(-0.09, 0.09); var far := p.rng.randf_range(0.75, 1.25) * (1.25 - 0.45 * absf(side)); var red := i % 3 == 1; var w := R * p.rng.randf_range(0.10, 0.17) * (1.55 if i % 2 == 0 and L > 1 else 1.0) * (1.0 - 0.75 * u)
@@ -121,7 +121,7 @@ static func _star_f(p: FxPen, k: int, n: int, L: int, type: String) -> void:
 	if type == "beam":                                                    # five-colour cut chips
 		for i in [3, 5, 7, 10][L]:
 			var a := p.rng.randf_range(-1.3, 1.3); var r := R * (0.5 + 2.0 * e * p.rng.randf_range(0.5, 1.1)); if k > 0 and u < 0.95: p.shard(FxPen.dir(a) * r, R * 0.13 * (1.0 - 0.6 * u), a + u * 3.0 * (1 if i % 2 else -1), [A, AD, Li, M, W][i % 5], 4, ink * 0.8, 1.7)
-	elif L >= 1:                                                          # chips: enamel and grit, tumbling
+	elif L >= 1:                                                          # splinters, tumbling
 		for i in [0, 3, 4, 6][L]:
 			var a := p.rng.randf_range(-1.7, 1.7); var sp := p.rng.randf_range(0.6, 1.25); var r := R * (0.55 + 1.75 * e * sp); var sz := R * p.rng.randf_range(0.075, 0.13) * (1.0 - 0.55 * u) + 0.1; var c := FxPen.dir(a) * r + Vector2(0, -0.0)
 			if k >= 1 and u < 0.95: p.shard(c, sz, a + k * 1.1 * (1 if i % 2 else -1), [M, W, A][i % 3], 3 + i % 2, ink * 0.75, 1.5)
@@ -263,20 +263,20 @@ static func _launch(p: FxPen, k: int, n: int) -> void:
 		p.ray(FxPen.dir(a) * r0, FxPen.dir(a) * (r0 + len), (0.95 if i % 2 == 0 else 0.6) * (1.0 - 0.6 * u), [W, M, Li, A][(i + (1 if k > 2 else 0)) % 4] if k > 0 else W, 0.25, ink)
 
 # ================================================================ defence
-## A guarded hit: flat plates jump off the shield toward the attacker (x+ = toward the attacker). No star, so it never reads as a clean hit.
+## A guarded hit: splinters of light jump off the shield toward the attacker (x+ = toward the attacker). No star, so it never reads as a clean hit.
 static func _block(p: FxPen, k: int, n: int) -> void:
 	var u := float(k) / (n - 1); var e := FxPen.out(u); var ink := 0.18
-	p.arc(Vector2(-4.2 + 1.2 * e, 0), 4.6 + 0.9 * e, -0.75 + 0.25 * u, 0.75 - 0.25 * u, 1.5 * (1.0 - u) + 0.05, W if k < 2 else M, Vector2.ONE, 0.0, ink, 0.5, 14)
+	p.arc(Vector2(-4.2 + 1.2 * e, 0), 4.6 + 0.9 * e, -0.75 + 0.25 * u, 0.75 - 0.25 * u, 1.05 * (1.0 - u) + 0.05, W if k < 2 else M, Vector2.ONE, 0.0, ink, 0.5, 14)
 	if k > 0 and k < 5: p.arc(Vector2(-4.2 + 2.6 * e, 0), 4.9 + 1.6 * e, -0.55, 0.55, 0.55 * (1.0 - u), Li, Vector2.ONE, 0.0, ink * 0.8, 0.5, 14)
 	for i in 5:
 		var a := (i - 2) * 0.42 + p.rng.randf_range(-0.1, 0.1); var r := 1.2 + 4.2 * e * p.rng.randf_range(0.7, 1.1); if k == 0 or k == n - 1: continue
-		var h := p.circle(FxPen.dir(a) * r, 0.62 * (1.0 - 0.65 * u) + 0.1, 6); p.grow(h, ink * 0.8, I, Vector2(0.05, -0.07)); p.fan(FxPen.dir(a) * r, h, M if i % 2 else Li)
+		p.shard(FxPen.dir(a) * r, 0.78 * (1.0 - 0.6 * u) + 0.1, a + (k * 0.5 if i % 2 else -k * 0.4), [M, Li, W][i % 3], 4, ink * 0.8, 1.9)
 
-## The perfect shield: a brass nut opens round a cross star. Crisp and very readable, the clearest mark after the KO.
+## The perfect shield: a ring of light opens round a cross star. Crisp and very readable, the clearest mark after the KO.
 static func _parry(p: FxPen, k: int, n: int) -> void:
 	var u := float(k) / (n - 1); var e := FxPen.out(u * 1.15); var ink := 0.26; var R := 3.0 + 5.6 * e; var w := [2.2, 1.9, 1.5, 1.1, 0.8, 0.55, 0.34, 0.2][k] as float; var tw := 0.12 * k; var o := PackedVector2Array(); var nn := PackedVector2Array(); var oi := PackedVector2Array(); var ni := PackedVector2Array(); var hx := PackedVector2Array()
-	for i in 48:                                                            # outside six-sided with cut corners, inside round
-		var a := TAU * i / 48.0 + tw; var m := fposmod(a - tw + PI / 6.0, PI / 3.0) - PI / 6.0; var hexr := minf(cos(PI / 6.0) / cos(m - (PI / 6.0 if m > 0.0 else -PI / 6.0)) * 1.12, 1.06); var ro := (R + w * 0.5) * hexr; var ri := R - w * 0.5
+	for i in 48:                                                            # thick and thin in turn, like a drawn stroke
+		var a := TAU * i / 48.0 + tw; var ro := R + w * (0.5 + 0.16 * cos(a * 2.0 - 1.2)); var ri := R - w * (0.5 + 0.10 * cos(a * 2.0 + 0.4))
 		o.append(FxPen.dir(a) * (ro + ink)); nn.append(FxPen.dir(a) * maxf(ri - ink, 0.0)); oi.append(FxPen.dir(a) * ro); ni.append(FxPen.dir(a) * ri); hx.append(FxPen.dir(a) * (ri + (ro - ri) * 0.42))
 	if k < 7:
 		p.band(o, nn, I); p.band(oi, ni, M if k > 0 else W); p.band(hx, ni, S if k > 0 else W)
@@ -294,7 +294,7 @@ static func _clash(p: FxPen, k: int, n: int) -> void:
 		var up := 1.0 if i % 2 else -1.0; var a := up * (PI * 0.5 + (i / 2 - 2) * 0.24); var r0 := 0.6 + 4.6 * e; var l: float = (6.5 - absf(i / 2 - 2) * 1.7) * [0.8, 1.2, 1.0, 0.75, 0.5, 0.3, 0.1][k]; p.ray(FxPen.dir(a) * r0, FxPen.dir(a) * (r0 + l), 1.15 * (1.0 - 0.7 * u), W if k < 3 else Li, 0.25, ink)
 	if k < 3: var sp := _spikes(p, 8, 4.4 - 0.8 * k, 0.0, 0.0, 0.6); var c := p.star(Vector2.ZERO, sp, 1.7, 0.5); p.grow(c, ink, I); p.fan(Vector2.ZERO, c, M); p.fan(Vector2.ZERO, p.star(Vector2.ZERO, sp, 1.5, 0.5, 0.7), W)
 
-## The shield bursts: flat glass-and-enamel facets fly off, big ones first.
+## The shield bursts: flat crystal facets fly off, big ones first.
 static func _shards(p: FxPen, k: int, n: int) -> void:
 	var u := float(k) / (n - 1); var e := FxPen.out(u); var ink := 0.2
 	if k < 6: p.ring(Vector2.ZERO, 7.0 + 8.0 * e, 1.7 * (1.0 - 1.1 * u) + 0.1, W if k < 2 else Li, 5, Vector2.ONE, 0.0, ink, 0.9 - 0.6 * u, 0.4)
@@ -304,10 +304,10 @@ static func _shards(p: FxPen, k: int, n: int) -> void:
 		var q := PackedVector2Array([c, c + Vector2(sz, 0).rotated(rot), c + Vector2(-sz * 0.4, sz * 0.5).rotated(rot)]); if sz > 0.5: p.poly(q, W if i % 5 != 4 else Li)
 
 # ================================================================ power
-## The bolt turns once in 16 drawings. "tumble" = popping out, "head" = the calm front view with a passing light.
-static func _bolt(p: FxPen, k: int, n: int, type: String) -> void:
-	if type == "head": p.hexbolt(Basis(Vector3.RIGHT, 1.12) * Basis(Vector3.UP, PI * k / n), 1.0, 0.24, Vector2.ZERO, 0.0); return
-	var a := TAU * k / n; p.hexbolt(Basis(Vector3.FORWARD, a) * Basis(Vector3.RIGHT, 0.55 + 0.5 * sin(a)) * Basis(Vector3.UP, a * 2.0), 1.0, 0.13)
+## The core turns once in 16 drawings. "tumble" = flying off, "still" = upright, the light passes over its facets.
+static func _core(p: FxPen, k: int, n: int, type: String) -> void:
+	if type == "still": p.core(Basis(Vector3.RIGHT, 0.25) * Basis(Vector3.UP, TAU / 6.0 * k / n), 1.0, 0.20); return
+	var a := TAU * k / n; p.core(Basis(Vector3.FORWARD, a) * Basis(Vector3.RIGHT, 0.55 + 0.5 * sin(a)) * Basis(Vector3.UP, a * 2.0), 1.0, 0.13)
 
 ## Gathering: strokes fall inward to the part that swells. Loops.
 static func _charge(p: FxPen, k: int, n: int) -> void:
@@ -316,7 +316,7 @@ static func _charge(p: FxPen, k: int, n: int) -> void:
 		var a := TAU * i / 12.0 + p.rng.randf_range(-0.06, 0.06) + 0.26; var r1 := lerpf(12.5, 4.6, pow(ph, 1.4)); var l := lerpf(1.2, 6.4, sin(PI * minf(ph * 1.15, 1.0)))
 		p.wedge(FxPen.dir(a) * (r1 + l), FxPen.dir(a) * r1, (1.25 if i % 4 == 0 else 0.85) * sin(PI * minf(ph + 0.12, 1.0)) + 0.12, [W, M, W, A][i % 4], 0.80, 0.0, 0.17)
 
-## GO BIG: the part pops to full size. A fat ring, short blunt rays, four brass nuts.
+## GO BIG: the part pops to full size. A fat ring, short blunt rays.
 static func _big(p: FxPen, k: int, n: int) -> void:
 	var u := float(k) / (n - 1); var e := FxPen.out(u); var ink := 0.3; var R := 5.0 + 6.5 * e
 	if k < 6: var w: float = [3.2, 2.7, 2.0, 1.4, 0.9, 0.45][k]; p.ring(Vector2.ZERO, R, w, W if k < 2 else M, 4, Vector2.ONE, 0.0, ink, 0.96 - 0.5 * u, 0.5); if k > 0 and k < 5: p.ring(Vector2.ZERO, R - w * 0.9, w * 0.35, S, 3, Vector2.ONE, 0.0, 0.0, 0.8, 1.2)
@@ -340,7 +340,7 @@ static func _oval(r: float, y: float, sq: float, m := 40) -> PackedVector2Array:
 	for i in m: o.append(Vector2(cos(TAU * i / m) * r, sin(TAU * i / m) * r * sq + y))
 	return o
 
-## The brass disc a fighter comes back on: an oval plate seen from a little above, six edge bolts, a light running round. Loops.
+## The disc of light a fighter comes back on: an oval plate seen from a little above, a light running round. Loops.
 static func _disc(p: FxPen, k: int, n: int) -> void:
 	var R := 7.6; var sq := 0.24; var e := func(r: float, y: float) -> PackedVector2Array: return _oval(r, y, sq)
 	var j: Array = [0.0, 0.5, 1.0, 0.7, 0.2, -0.3, -0.2, -0.1]; for s in [-1.0, 0.0, 1.0]: var x: float = s * 3.6; var len: float = 2.6 + float(j[(k + int(s) + 8) % 8]) * 0.8 - absf(s) * 0.7; p.fan(Vector2(x, -2.4), PackedVector2Array([Vector2(x - 0.95, -2.0), Vector2(x, -2.6 - len - 0.6), Vector2(x + 0.95, -2.0)]), I); p.fan(Vector2(x, -2.4), PackedVector2Array([Vector2(x - 0.65, -2.0), Vector2(x, -2.5 - len), Vector2(x + 0.65, -2.0)]), Li)
@@ -352,7 +352,6 @@ static func _disc(p: FxPen, k: int, n: int) -> void:
 		p.band(o, m, q[2], false)
 	p.fan(Vector2(0, -0.9), e.call(R, -0.9), I); p.fan(Vector2(0, -0.88), e.call(R - 0.12, -0.86), M); p.fan(Vector2(0, -0.86), e.call(R * 0.80, -0.86), S); p.fan(Vector2(0, -0.8), e.call(R * 0.77, -0.80), M)
 	var a0 := TAU * k / n; for w in [0.0, PI]: var o := PackedVector2Array(); var m := PackedVector2Array(); for i in 9: var a: float = a0 + w + i * 0.09; o.append(Vector2(cos(a) * R * 0.97, sin(a) * R * 0.97 * sq - 0.86)); m.append(Vector2(cos(a + 0.12) * R * 0.82, sin(a + 0.12) * R * 0.82 * sq - 0.86)); if i == 8: p.band(o, m, Li, false)
-	for i in 6: var a := TAU * (i + 0.5) / 6.0; var q := Vector2(cos(a) * R * 0.89, sin(a) * R * 0.89 * sq - 0.86); p.fan(q, PackedVector2Array([q + Vector2(-0.42, 0), q + Vector2(-0.2, 0.2), q + Vector2(0.2, 0.2), q + Vector2(0.42, 0), q + Vector2(0.2, -0.2), q + Vector2(-0.2, -0.2)]), AD)
 
 # ================================================================ KO
 ## The burst through the edge of the screen. x+ = back into the picture. Rays first, then torn pieces.
@@ -373,7 +372,7 @@ static func _kosmoke(p: FxPen, k: int, n: int) -> void:
 		var a: float = [-0.95, -0.42, 0.06, 0.50, 1.0][i]; var far: float = [17.0, 30.0, 23.0, 34.0, 15.0][i]; var big: float = [4.6, 6.6, 5.4, 6.0, 4.4][i]; var d := FxPen.dir(a); var y0: float = (i - 2) * 6.5
 		for j in 3: l.append([-3.0, y0, d.x * far * (1.0 - j * 0.24), d.y * far * (1.0 - j * 0.24) * 0.8, big * (1.0 - j * 0.24), 0.03 * ((i * 2 + j) % 4)])
 	_cloud(p, u, l, 0.5, Vector2(-0.75, -0.35))
-## Bits of the winner: enamel chips, lace ends and stars thrown into the picture.
+## Bits of light in the colours of the winner thrown into the picture.
 static func _confetti(p: FxPen, k: int, n: int) -> void:
 	var u := float(k) / (n - 1); var e := FxPen.out(u)
 	for i in 26:

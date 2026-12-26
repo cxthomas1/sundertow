@@ -1,7 +1,7 @@
 // The harbour town on the fingers: decks on the joints, houses, laundry, bridges, and what lies about at the back of the palm. Pale by design (haze is added in the game).
 import { Scene } from '../kit.mjs'; import * as C from './common.mjs'; import { FINGERS, shell } from './fingers.mjs'; import { heel, cuff } from './body.mjs';
 const { V, mix, clamp, sstep, loft, surf, box, prism, lathe, tube, sag, blob, mul, tr, rx, ry, rz, sc, rng, apply, P, plate, bolt, house, tuft, ivy, face } = C;
-export const PARTS = ['town', 'under'];
+export const PARTS = ['town', 'quay', 'under'];
 const PI = Math.PI;
 /** Wooden deck in front of a finger pad. Returns the transform of its middle (x right, y up, z to us). */
 function deck(S, name, k, t, w, d, { yaw = 0, rail = true, seed = 1, dx = 0, out = .55 } = {}) {
@@ -49,6 +49,10 @@ export function town() {
   // lines and bridges between the fingers
   laundry(S, [-8.9, 3.35, -7.0], [-4.9, 3.55, -8.6], .42, 5, 9); laundry(S, [4.1, 4.35, -9.2], [8.2, 4.05, -8.0], .40, 8, 9); laundry(S, [10.0, 3.4, -7.3], [12.2, 2.2, -4.6], .25, 12, 5);
   bridge(S, [-2.35, 1.0, -7.3], [1.25, 1.1, -7.6], .30, 18); bridge(S, [-7.0, .95, -5.9], [-4.5, 1.0, -6.9], .20, 12); bridge(S, [3.6, 1.1, -7.5], [6.2, 1.0, -6.6], .20, 12);
+  return S; }
+// What stands on the palm itself. A part of its own, because it stays when the picture behind goes dark.
+export function quay() {
+  const S = new Scene(C.MATS, C.PAINT); S.bakeOpts = { rays: 14 };
   // the back edge of the palm: low things only, nothing higher than half a fighter
   for (const x of [-6.5, -4.4, -1.9, 1.7, 4.6, 6.6]) { S.add(lathe([[.12, 0], [.12, .04], [.08, .07], [.08, .22], [.13, .27], [.13, .32], [1e-5, .34]], 10), { mat: 'brass', m: tr(x, 0, -3.35), group: 'quay' }) }
   for (const [a, b] of [[-6.5, -4.4], [-4.4, -1.9], [1.7, 4.6], [4.6, 6.6]]) S.add(tube(sag([a, .24, -3.35], [b, .24, -3.35], .13, 12), .028, 5), { mat: 'rope', group: 'quay' });

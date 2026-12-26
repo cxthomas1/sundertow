@@ -16,7 +16,7 @@ var props: Array[PropModel] = []
 var banks: Array[Dictionary] = []      # {mat, speed (picture widths per minute), off}
 var t := 0
 var gust := 0.0                        # 0..1, big hits and KOs blow through the flags and the washing
-var _sails: PropModel; var _balloon: PropModel; var _prop_b: PropModel; var _boats: Array[PropModel] = []; var _gulls: Array[Dictionary] = []; var _windy: Array[PropModel] = []
+var _sails: PropModel; var _balloon: PropModel; var _prop_b: PropModel; var _gulls: Array[Dictionary] = []; var _windy: Array[PropModel] = []
 var _front: Dictionary = {}
 
 func setup(sim_stage: SimStage) -> void:
@@ -34,6 +34,7 @@ func setup(sim_stage: SimStage) -> void:
 	var b := _prop("body"); b.set_mist(Color("#e6f3f5"), -5.2, -8.2, 0.9)
 	var u := _prop("under", {"wind": 0.07}); u.set_mist(Color("#e6f3f5"), -5.2, -8.2, 0.7); u.set_haze(HAZE, 0.0, 0.12, 0.6, -1.0); _windy.append(u)
 	_windy.append(_prop("platforms", {"wind": 0.06}))
+	_haze(_prop("quay", {"wind": 0.08})); _windy.append(props[-1])
 	for n in ["fingers", "arms", "town"]: _haze(_prop(n, {"wind": 0.08}))
 	_windy.append(props[-1]); _life()
 	_front = _bank("near", 1.7, 0.0, 9.0, -1.6, 17.0, 0.13, {"tint": Color("#fbfaf4"), "blur": 1.0})
@@ -42,7 +43,6 @@ func _life() -> void:
 	var a: Dictionary = props[-1].meta.anchors
 	_sails = _prop("sails"); _sails.position = Vector3(a.mill[0], a.mill[1], a.mill[2]); _sails.rotation_degrees.y = 14.0; _haze(_sails)
 	_balloon = _prop("balloon"); _haze(_balloon); _prop_b = PropModel.new(); _balloon.add_child(_prop_b); _prop_b.setup("open_palm/prop", {"painted": true}); _prop_b.position = Vector3(-1.24, 0.26, 0); _haze(_prop_b)
-	for i in 3: var s := _prop("boat", {"wind": 0.05}); _haze(s); _boats.append(s); _windy.append(s)
 	for i in 6: var g := _prop("gull"); g.set_haze(HAZE, 0.0, 0.5, -2.0, -24.0); _gulls.append({"m": g, "k": 1.35 + 0.15 * (i % 3), "z": -7.0 - 3.1 * i, "y": [7.6, 5.0, 9.6, 6.4, 8.4, 4.2][i], "v": [0.034, -0.027, 0.030, 0.024, -0.031, 0.028][i], "p": i * 9.7, "boost": 0.0})
 	_move()
 
@@ -72,10 +72,6 @@ func _move() -> void:
 	for w in _windy: w.set_gust(1.0 + gust * 2.6)
 	var s := t / 60.0; _sails.rotation.z = s * -0.42
 	var bx := fposmod(s * 0.42 + 17.0, 58.0) - 29.0; _balloon.position = Vector3(bx, 6.1 + 0.22 * sin(s * 0.6), -13.0); _balloon.rotation = Vector3(0.03 * sin(s * 0.7), -0.22, 0.03 * sin(s * 0.5 + 1.0)); _prop_b.rotation.x = s * 9.0
-	for i in 3:
-		var k := [[-13.5, -4.15, -5.0, 0.16], [15.0, -4.3, -6.0, 0.12], [2.9, -6.85, 0.9, 0.0]][i] as Array; var x: float = k[0]
-		if k[3] != 0.0: x = fposmod(float(k[0]) + s * float(k[3]) * (1.0 if i == 0 else -1.0) + 26.0, 52.0) - 26.0
-		_boats[i].position = Vector3(x, float(k[1]) + 0.06 * sin(s * 0.9 + i), k[2]); _boats[i].rotation = Vector3(0, 0.25 if i == 0 else PI - 0.3, 0.05 * sin(s * 0.8 + i * 2.0))
 	for g: Dictionary in _gulls:
 		var v: float = g.v; var w := 21.0 - float(g.z) * 0.55; var x := fposmod(t * v + float(g.p) + w, 2.0 * w) - w; var m: PropModel = g.m; var ph := s * 1.0 + float(g.p)
 		m.position = Vector3(x, float(g.y) + 0.5 * sin(ph * 0.31) + float(g.boost), g.z); m.basis = Basis(Vector3.RIGHT, 0.55) * Basis(Vector3.UP, (-0.6 if v > 0.0 else PI + 0.6) + 0.15 * sin(ph * 0.4)) * Basis(Vector3.RIGHT, 0.22 * sin(ph * 0.4)) * Basis.from_scale(Vector3.ONE * float(g.k)); g.boost = float(g.boost) * 0.992
@@ -94,6 +90,13 @@ func react(e: Dictionary) -> void:
 		"ko", "final_hit":
 			gust = 1.0
 			for g in _gulls: g.boost = float(g.boost) + 0.35
+
+var _dark := 0.0
+func set_dark(a: float, c: Color) -> void:
+	if a == _dark: return
+	_dark = a; var l := c.srgb_to_linear()
+	for p in props: p.set_calm(c, a * 0.62); p.visible = a < 0.99 or p.id.get_file() in ["body", "under", "platforms", "quay"]      # what the backdrop would cut in half is gone while it is closed
+	for b: Dictionary in banks: if (b.node as Node3D).position.z > -5.0: (b.mat as ShaderMaterial).set_shader_parameter("veil", Vector4(c.r, c.g, c.b, a * 0.80))
 
 func report() -> String:
 	var n := 0; for p in props: n += p.triangles()

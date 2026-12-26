@@ -2,6 +2,7 @@ class_name FighterModel
 extends Node3D
 ## Draws one fighter: loads the sculpted mesh, applies poses, simulates trailing chains, owns the materials. Reads the simulation, never writes to it.
 
+const MESH_BIN := preload("res://src/view/mesh_bin.gd")
 static var _cache := {}          # id -> {mesh, meta}
 static var _shaders := {}        # id -> Shader
 static var _ink: Shader = null
@@ -15,7 +16,8 @@ var skel: RID
 var facing := 1
 var aura: ShaderMaterial = null   # flames of the giant's power round one part, null without
 var aura_power := 0.7             # 0 = off, 0.7 = resting, 1 = attacking with it, 1.5 = Go Big
-var _aura_card: MeshInstance3D = null; var _aura_bone := 0; var _aura_mid := Vector3.ZERO; var _aura_long := Vector3.ZERO; var _aura_high := 0.1
+var aura_back := 0.0              # how much further behind the body the flames stand (world units), so that they never cover the one who is struck
+var _aura_card: MeshInstance3D = null; var _aura_bone := 0; var _aura_mid := Vector3.ZERO; var _aura_long := Vector3.ZERO; var _aura_high := Vector3.ZERO; var _aura_d := {}
 var _aura_at := Vector2.ZERO; var _aura_lean := Vector2(0, 1); var _aura_clock := 0.0
 var chains := {}                 # name -> {bones:[idx], len, pts:[Vector3], prev:[...], cfg}
 var hidden := {}                 # bone name -> true: collapsed to zero size
@@ -28,21 +30,7 @@ static func load_model(fid: String) -> Dictionary:
 	if _cache.has(fid): return _cache[fid]
 	var base := "res://data/fighters/%s/" % fid
 	var m: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(base + "model.json"))
-	var f := FileAccess.open(base + "model.bin", FileAccess.READ)
-	f.get_buffer(8); var nv := f.get_32(); var ni := f.get_32()
-	var pos := f.get_buffer(nv * 12).to_float32_array(); var nor := f.get_buffer(nv * 12).to_float32_array(); var loc := f.get_buffer(nv * 16).to_float32_array(); var col := f.get_buffer(nv * 16).to_float32_array()
-	var bi := f.get_buffer(nv * 16).to_int32_array(); var bw := f.get_buffer(nv * 16).to_float32_array(); var ix := f.get_buffer(ni * 4).to_int32_array()
-	var v := PackedVector3Array(); v.resize(nv); var n := PackedVector3Array(); n.resize(nv); var nl := PackedFloat32Array(); nl.resize(nv * 4)
-	for i in nv:
-		v[i] = Vector3(pos[i*3], pos[i*3+1], pos[i*3+2]); n[i] = Vector3(nor[i*3], nor[i*3+1], nor[i*3+2])
-		nl[i*4] = nor[i*3] * col[i*4+3]; nl[i*4+1] = nor[i*3+1]; nl[i*4+2] = nor[i*3+2]
-	var a := []; a.resize(Mesh.ARRAY_MAX)
-	a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_NORMAL] = n; a[Mesh.ARRAY_CUSTOM0] = loc; a[Mesh.ARRAY_CUSTOM1] = col; a[Mesh.ARRAY_CUSTOM2] = nl; a[Mesh.ARRAY_BONES] = bi; a[Mesh.ARRAY_WEIGHTS] = bw
-	# Godot front faces wind clockwise
-	for i in range(0, ni, 3): var t := ix[i+1]; ix[i+1] = ix[i+2]; ix[i+2] = t
-	a[Mesh.ARRAY_INDEX] = ix
-	var mesh := ArrayMesh.new(); var fl := (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) | (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT)
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, fl)
+	var mesh: ArrayMesh = MESH_BIN.load_mesh(base + "model.bin", true).get("mesh")     # reads the old and the compact file
 	_cache[fid] = {"mesh": mesh, "meta": m}
 	return _cache[fid]
 
@@ -59,7 +47,8 @@ func setup(fid: String, palette := 0) -> void:
 	mat = ShaderMaterial.new(); mat.shader = _shader(fid, meta.get("paint", ""))
 	if _ink == null: _ink = load("res://shaders/ink.gdshader")
 	ink = ShaderMaterial.new(); ink.shader = _ink; mat.next_pass = ink; mi.material_override = mat
-	if meta.has("aura") and meta.aura != null: _make_aura(meta.aura)
+	var au := aura_data(fid, meta)
+	if not au.is_empty() and solver.idx.has(au.bone): _make_aura(au)
 	set_palette(palette)
 	var l: Dictionary = meta.get("light", {})
 	if l.has("key"): mat.set_shader_parameter("key_dir", Vector3(l.key[0], l.key[1], l.key[2]))
@@ -75,11 +64,40 @@ func set_tag_visible(tag: String, on: bool) -> void:
 	if _off.is_empty(): _off.resize(96)
 	for i in meta.get("tags", {}).get(tag, []): _off[int(i)] = 0 if on else 1
 	mat.set_shader_parameter("part_off", _off); ink.set_shader_parameter("part_off", _off)
+	for m: ShaderMaterial in [_xray, _rim]: if m != null: m.set_shader_parameter("part_off", _off)
 func has_tag(tag: String) -> bool: return meta.get("tags", {}).has(tag)
 
 ## Full-body colour flash (rgb in linear light, amount 0..1).
 func set_flash(c: Color, a: float) -> void:
 	var v := Vector4(c.r, c.g, c.b, a); mat.set_shader_parameter("flash", v); ink.set_shader_parameter("flash", v)
+
+## Struck: for as long as it is set the body is drawn in three flat tones of one strong colour, the ink line stays. amount 0 = off.
+func set_pop(c: Color, a: float) -> void: var l := c.srgb_to_linear(); mat.set_shader_parameter("pop", Vector4(l.r, l.g, l.b, a))
+## Colour of the ink line for a moment (protected fighters). amount 0 = ink.
+func set_line(c: Color, a: float) -> void: var l := c.srgb_to_linear(); ink.set_shader_parameter("line", Vector4(l.r, l.g, l.b, a))
+## Draw what is hidden behind the stage in this colour. A third pass over the mesh, so only while something can be in the way.
+func set_xray(on: bool, c := Color.WHITE) -> void:
+	if on == _xray_on: return
+	if on and _xray == null: _xray = ShaderMaterial.new(); _xray.shader = load("res://shaders/xray.gdshader"); _xray.render_priority = 30
+	if on: _xray.set_shader_parameter("col", Vector3(c.r, c.g, c.b))
+	_xray_on = on; _chain_passes()
+## The thin pale line outside the ink, px wide, for a dark picture behind. 0 = none, and then it costs nothing.
+func set_rim(c: Color, px: float, ink_px: float) -> void:
+	var on := px > 0.05
+	if on and _rim == null: _rim = ShaderMaterial.new(); _rim.shader = load("res://shaders/rim.gdshader"); _rim.render_priority = 20
+	if on: var l := c.srgb_to_linear(); _rim.set_shader_parameter("col", Vector3(l.r, l.g, l.b)); _rim.set_shader_parameter("px", px); _rim.set_shader_parameter("width_px", ink_px)
+	if on != _rim_on: _rim_on = on; _chain_passes()
+var _xray: ShaderMaterial = null; var _rim: ShaderMaterial = null; var _xray_on := false; var _rim_on := false
+func _chain_passes() -> void:
+	var last := ink; ink.next_pass = null
+	for q: Array in [[_rim, _rim_on], [_xray, _xray_on]]:
+		if not q[1]: continue
+		var m: ShaderMaterial = q[0]; m.next_pass = null; m.set_shader_parameter("part_off", _off if _off.size() == 96 else PackedInt32Array(range(96).map(func(_i: int) -> int: return 0))); last.next_pass = m; last = m
+
+## The close-up of an ultimate draws only what is on its own layer: this fighter and the dark picture behind.
+func set_alone(on: bool) -> void:
+	for m: MeshInstance3D in [mi, _aura_card]: if m != null: m.layers = 1 | (CLOSE_LAYER if on else 0)
+const CLOSE_LAYER := 1 << 18
 
 func set_palette(k: int) -> void:
 	var pals: Array = meta.get("palettes", []); var ms: Array = pals[k % pals.size()].materials if pals.size() > 0 else meta.materials
@@ -90,7 +108,7 @@ func set_palette(k: int) -> void:
 		ty.append(int(m.type))
 	for key in g: mat.set_shader_parameter(key + "_c", g[key])
 	if aura != null:
-		var own = pals[k % pals.size()].get("aura") if pals.size() > 0 else null; var gl := Color(str(own) if own != null else str(meta.aura.color)).srgb_to_linear(); var gc := Vector3(gl.r, gl.g, gl.b)
+		var own = pals[k % pals.size()].get("aura") if pals.size() > 0 else null; var gl := Color(str(own) if own != null else str((_aura_d.colors as Array)[k % (_aura_d.colors as Array).size()] if _aura_d.has("colors") else _aura_d.color)).srgb_to_linear(); var gc := Vector3(gl.r, gl.g, gl.b)
 		aura.set_shader_parameter("col", gc); aura.set_shader_parameter("core", Vector3(pow(gc.x, 0.35), pow(gc.y, 0.35), pow(gc.z, 0.35)).lerp(Vector3.ONE, 0.30))
 	mat.set_shader_parameter("type_c", ty); ink.set_shader_parameter("line_c", g.line)
 
@@ -112,6 +130,8 @@ func apply(p: Dictionary, simulate := true) -> void:
 	mi.transform = Transform3D(Basis.from_scale(Vector3(facing, 1, 1)) * stretch * TURN, Vector3()) ; mi.position = piv - (Basis.from_scale(Vector3(facing, 1, 1)) * stretch * TURN) * piv
 	if turn != 0.0: var rb := Basis(Vector3.BACK, deg_to_rad(turn)); mi.transform = Transform3D(rb, piv - rb * piv) * mi.transform
 	mat.set_shader_parameter("floor_y", floor_y); ink.set_shader_parameter("floor_y", floor_y)
+	if _xray_on: _xray.set_shader_parameter("floor_y", floor_y)
+	if _rim_on: _rim.set_shader_parameter("floor_y", floor_y)
 	_chains(p, simulate); _aura(simulate)
 	mat.set_shader_parameter("u_expr", _expr(p.get("x", 0)))
 	for i in solver.out.size():
@@ -119,32 +139,55 @@ func apply(p: Dictionary, simulate := true) -> void:
 		if hidden.has(solver.names[i]): t.basis = Basis.from_scale(Vector3.ONE * 0.0001)
 		RenderingServer.skeleton_bone_set_transform(skel, i, t * solver.inv_rest[i])
 
-## The card the flames are drawn on, and the size of the part they burn round, measured in the rest pose. Model file: aura {tag, without, color, bone}.
-func _make_aura(d: Dictionary) -> void:
-	_aura_bone = solver.idx[d.get("bone", "foot_n")]; var on := {}
-	for i in meta.get("tags", {}).get(d.tag, []):
-		if not (meta.parts[int(i)] in d.get("without", [])): on[int(i)] = true
-	var ar := (mi.mesh as ArrayMesh).surface_get_arrays(0); var vs: PackedVector3Array = ar[Mesh.ARRAY_VERTEX]; var part: PackedFloat32Array = ar[Mesh.ARRAY_CUSTOM0]; var bi = ar[Mesh.ARRAY_BONES]; var box := AABB(); var first := true
-	for i in range(0, vs.size(), 7):
-		if not on.has(int(part[i * 4 + 3] + 0.5)) or int(bi[i * 4]) != _aura_bone: continue
-		var v := vs[i] - solver.rest[_aura_bone]
-		if first: box = AABB(v, Vector3.ZERO); first = false
-		box = box.expand(v)
-	_aura_mid = box.get_center(); var k := box.size.max_axis_index(); _aura_long[k] = box.size[k] * 0.5; _aura_high = (box.size.y if k != 1 else box.size.z) * 0.5
-	aura = ShaderMaterial.new(); aura.shader = load("res://shaders/aura.gdshader"); var q := QuadMesh.new(); q.size = Vector2.ONE
-	_aura_card = MeshInstance3D.new(); _aura_card.mesh = q; _aura_card.material_override = aura; _aura_card.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _aura_card.visible = false; add_child(_aura_card)
+## Everything about the fire of one fighter: data/aura.json `default`, then `aura` of the model file, then its own entry in data/aura.json. {} = none.
+static var _aura_all := {}
+static func aura_data(fid: String, m: Dictionary) -> Dictionary:
+	if _aura_all.is_empty(): _aura_all = JSON.parse_string(FileAccess.get_file_as_string("res://data/aura.json"))
+	var own: Variant = m.get("aura")
+	if own == null and not _aura_all.has(fid): return {}
+	var d: Dictionary = (_aura_all.default as Dictionary).duplicate(true)
+	for o: Variant in [own, _aura_all.get(fid)]:
+		if not o is Dictionary: continue
+		for k: String in o:
+			if d.get(k) is Dictionary: d[k].merge(o[k], true)
+			else: d[k] = o[k]
+	return d
 
-## Calm at rest: three tongues that change shape every sixth frame. Five wild ones on threes when she strikes with it.
+## The card the fire is drawn on, and the size of the part it burns round, measured in the rest pose.
+func _make_aura(d: Dictionary) -> void:
+	_aura_bone = solver.idx[d.bone]; _aura_d = d; var box := AABB()
+	if d.has("box"): var b := Vector3(d.box[0], d.box[1], d.box[2]); var c := Vector3(d.at[0], d.at[1], d.at[2]) if d.has("at") else Vector3.ZERO; box = AABB(c - b, b * 2.0)
+	else:
+		var on := {}; var first := true
+		for i in meta.get("tags", {}).get(d.tag, []):
+			if not (meta.parts[int(i)] in d.without): on[int(i)] = true
+		var ar := (mi.mesh as ArrayMesh).surface_get_arrays(0); var vs: PackedVector3Array = ar[Mesh.ARRAY_VERTEX]; var part: PackedFloat32Array = ar[Mesh.ARRAY_CUSTOM0]; var bi = ar[Mesh.ARRAY_BONES]
+		for i in range(0, vs.size(), 7):
+			if (not on.is_empty() and not on.has(int(part[i * 4 + 3] + 0.5))) or int(bi[i * 4]) != _aura_bone: continue      # no tag: the whole bone
+			var v := vs[i] - solver.rest[_aura_bone]
+			if first: box = AABB(v, Vector3.ZERO); first = false
+			box = box.expand(v)
+	_aura_mid = box.get_center(); var k := box.size.max_axis_index(); _aura_long = Vector3.ZERO; _aura_long[k] = box.size[k] * 0.5; var q := 1 if k != 1 else 2; _aura_high = Vector3.ZERO; _aura_high[q] = box.size[q] * 0.5
+	aura = ShaderMaterial.new(); aura.shader = load("res://shaders/aura.gdshader"); var qm := QuadMesh.new(); qm.size = Vector2.ONE
+	_aura_card = MeshInstance3D.new(); _aura_card.mesh = qm; _aura_card.material_override = aura; _aura_card.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _aura_card.visible = false; add_child(_aura_card)
+
+## At rest one main tongue and small ones beside it, drawn on sixes; wild on threes when she strikes with the part. In between both lists are mixed.
 func _aura(simulate: bool) -> void:
 	if aura == null: return
 	_aura_card.visible = aura_power > 0.01
 	if not _aura_card.visible: return
-	var out := global_transform if is_inside_tree() else transform; var t := mi.transform * solver.out[_aura_bone]; var m := t * _aura_mid; var w := out * m; var at := Vector2(w.x, w.y); var a := t.basis * _aura_long; var size := t.basis.y.length(); var wild := clampf((aura_power - 0.7) / 0.3, 0.0, 1.0)
-	if simulate and chain_time_scale > 0.5: # flames lean away from the motion
-		var v := (at - _aura_at).limit_length(0.5); _aura_lean = _aura_lean.lerp((Vector2(-0.30 * facing, 1.0) - v * (7.0 + 7.0 * wild)).normalized(), 0.3).normalized(); _aura_clock += 1.0
-	_aura_at = at; var step := 6.0 - 3.0 * wild; var fire := pow(size, 0.45); var tall := (0.55 + 0.02 * wild) * minf(aura_power / 0.7, 1.45) * fire; var reach := 2.0 * (a.length() + tall * 1.5)
-	var l := out.basis.inverse() * Vector3(_aura_lean.x, _aura_lean.y, 0.0); _aura_card.transform = Transform3D(Basis.from_scale(Vector3(reach, reach, 1.0)), Vector3(m.x, m.y, m.z - 0.55 * size))
-	for q: Array in [["reach", reach], ["axis", Vector2(a.x, a.y)], ["thick", _aura_high * size * (0.75 + 0.30 * wild)], ["lean", Vector2(l.x, l.y)], ["tall", tall], ["wide", (0.092 + 0.02 * wild) * pow(size, 0.75)], ["clock", floorf(_aura_clock / step) * (0.9 + 0.5 * wild)], ["count", 4 if wild < 0.5 else 5], ["wild", wild], ["floor_y", floor_y]]: aura.set_shader_parameter(q[0], q[1])
+	var out := global_transform if is_inside_tree() else transform; var t := mi.transform * solver.out[_aura_bone]; var m := t * _aura_mid; var w := out * m; var at := Vector2(w.x, w.y); var a := t.basis * _aura_long; var h := t.basis * _aura_high; var size := t.basis.y.length(); var wild := clampf((aura_power - 0.7) / 0.3, 0.0, 1.0)
+	var r: Dictionary = _aura_d.rest; var s: Dictionary = _aura_d.strike; var num := func(k: String) -> float: return lerpf(r[k], s[k], wild)
+	if simulate and chain_time_scale > 0.5: # the fire leans away from the motion
+		var v := (at - _aura_at).limit_length(0.5); _aura_lean = _aura_lean.lerp((Vector2(-0.22 * facing, 1.0) - v * (7.0 + 7.0 * wild)).normalized(), 0.3).normalized(); _aura_clock += 1.0
+	_aura_at = at; var near: Dictionary = s if wild > 0.5 else r; var pic := floorf(_aura_clock / float(near.step)); var pc: Array = near.piece; var nth := fposmod(pic, float(pc[0])); var bit := nth / maxf(1.0, float(pc[1]) - 1.0) if nth < float(pc[1]) and pic >= float(pc[0]) else -1.0
+	var fire := pow(size, 0.45) * minf(aura_power / 0.7, 1.45 if wild > 0.0 else 1.0); var tall: float = num.call("tall") * fire; var root := Vector2(a.x, a.y) * float(_aura_d.root[0]) + Vector2(h.x, h.y) * float(_aura_d.root[1]); var reach := 2.0 * (a.length() + tall * 1.75)
+	var tg := PackedVector4Array(); tg.resize(6); var n := mini(6, maxi(r.tongues.size(), s.tongues.size()))
+	for i in n: var p := _tongue(r.tongues, i).lerp(_tongue(s.tongues, i), wild); p.w = deg_to_rad(p.w); tg[i] = p
+	var l := out.basis.inverse() * Vector3(_aura_lean.x, _aura_lean.y, 0.0); _aura_card.transform = Transform3D(Basis.from_scale(Vector3(reach, reach, 1.0)), Vector3(m.x, m.y, m.z - float(num.call("behind")) * size - aura_back))
+	var th := absf(h.y) + absf(h.x)
+	for q: Array in [["reach", reach], ["root", root], ["axis", Vector2(a.x, a.y)], ["thick", th * 0.80], ["tongue", tg], ["count", n], ["lean", Vector2(l.x, l.y)], ["side", float(facing)], ["tall", tall], ["wide", num.call("wide") * pow(size, 0.75)], ["curl", num.call("curl")], ["sway", num.call("sway")], ["clock", pic * (0.9 + 0.5 * wild)], ["hug", num.call("hug") * size], ["along", num.call("along")], ["wild", wild], ["piece", bit], ["floor_y", floor_y]]: aura.set_shader_parameter(q[0], q[1])
+static func _tongue(l: Array, i: int) -> Vector4: return Vector4(l[i][0], l[i][1], l[i][2], l[i][3]) if i < l.size() else Vector4(l[0][0], 0.0, 0.4, 0.0)      # one that is not there yet grows out of the root
 
 const EXPR := {"idle": 0, "attack": 1, "hurt": 2, "ko": 3, "happy": 4, "blink": 5, "shout": 6}
 func _expr(x) -> int: return EXPR.get(x, 0) if x is String else int(x)

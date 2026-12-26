@@ -28,9 +28,10 @@ vec4 paint(int part, vec3 p, vec3 n, int expr){
   c = mix(c, vec3(0.865, 0.760, 0.560), pline(g + 0.07, 0.07) * 0.8); c = mix(c, gr, st(0.0, g)); return vec4(c, 1.0); }
  if (part == 2 || part == 10) { // enamel: chips show warm primer with a pale lip, long faded rain streaks
   float a = pn3(p * 0.7 + 11.0), b = pn3(p * 3.6), d = pn3(p * vec3(6.0, 0.5, 6.0)); float ch = a * 0.66 + b * 0.34; float lim = 0.735;
-  float chip = st(lim, ch), halo = st(lim - 0.028, ch); if (chip > 0.5) return vec4(mix(vec3(0.905, 0.690, 0.560), vec3(0.830, 0.565, 0.460), st(0.5, b)), 1.0); if (halo > 0.5) return vec4(0.93, 0.965, 0.95, 1.0);
+  if (ch > lim + 0.022) return vec4(0.835, 0.660, 0.610, 1.0); if (ch > lim) return vec4(0.655, 0.790, 0.850, 1.0);   // the edge is the paint's own shadow: a pale edge would shine like a cut-out
   if (d > 0.70 && b > 0.35) return vec4(0.800, 0.910, 0.925, 1.0); return vec4(0.0); }
- if (part == 3) { float b = pn3(p * vec3(5.0, 9.0, 5.0)), a = pn3(p * 1.4 + 5.0); float ch = a * 0.6 + b * 0.4; if (ch > 0.69) return vec4(0.90, 0.68, 0.42, 1.0); if (ch > 0.665) return vec4(1.0, 0.985, 0.94, 1.0); return vec4(0.0); }
+ if (part == 3) { // rolled cream lip: worn only towards the ends, the middle of the floor belongs to the feet
+  float b = pn3(p * vec3(5.0, 9.0, 5.0)), a = pn3(p * 1.4 + 5.0); float ch = a * 0.6 + b * 0.4 - 0.25 * (1.0 - smoothstep(4.6, 6.4, abs(p.x))); if (ch > 0.705) return vec4(0.925, 0.760, 0.580, 1.0); if (ch > 0.68) return vec4(0.960, 0.855, 0.720, 1.0); return vec4(0.0); }
  if (part == 4) { float r = p.y * 7.0; float row = floor(r), f = fract(r), k = p.x * 6.0 + mod(row, 2.0) * 0.5; float h = ph3(vec3(floor(k), row, floor(p.z * 3.0))); float sc1 = abs(fract(k) - 0.5); float ln = pline(f - 0.10 - sc1 * sc1 * 1.0, 0.10); return h > 0.80 ? vec4(1.0, 0.70, 0.55, 1.0 - 0.0) * vec4(vec3(1.0), step(0.5, 1.0 - ln)) : (ln > 0.5 ? vec4(0.86, 0.47, 0.41, 1.0) : vec4(0.0)); }
  if (part == 5) { float k = p.x * 4.5; float ln = pline(fract(k) - 0.5, 0.06); if (ln > 0.5) return vec4(0.70, 0.47, 0.40, 1.0); float h = ph3(vec3(floor(k + 0.5), 1.0, 2.0)); return h > 0.62 ? vec4(0.925, 0.745, 0.560, 1.0) : vec4(0.0); }
  if (part == 6) { float a = pn3(p * vec3(2.2, 3.5, 2.2) + 7.0), b = pn3(p * 7.0); if (a * 0.7 + b * 0.3 > 0.68) return vec4(0.960, 0.800, 0.690, 1.0); return vec4(0.0); }

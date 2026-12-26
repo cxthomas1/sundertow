@@ -1,9 +1,10 @@
 shader_type spatial;
 render_mode unshaded, cull_back;
+stencil_mode write, compare_always, 1; // marks where a body is seen, so that the outline of a hidden part (xray.gdshader) never shows through the body itself
 // Layered cel shading. One surface per fighter; colours come from a per-material table so palettes are data.
 uniform vec3 base_c[24]; uniform vec3 s1_c[24]; uniform vec3 s2_c[24]; uniform vec3 hi_c[24]; uniform vec3 line_c[24]; uniform int type_c[24];
 uniform vec3 key_dir = vec3(-0.45, 0.75, 0.62); uniform vec3 rim_dir = vec3(0.78, 0.42, -0.42); uniform vec3 rim_col = vec3(0.56, 0.88, 1.0);
-uniform vec3 ambient_tint = vec3(1.0); uniform vec4 flash = vec4(1.0, 1.0, 1.0, 0.0); uniform int u_expr = 0; uniform float gray = 0.0; uniform float heat = 0.0;
+uniform vec3 ambient_tint = vec3(1.0); uniform vec4 flash = vec4(1.0, 1.0, 1.0, 0.0); uniform vec4 pop = vec4(0.0); uniform int u_expr = 0; uniform float gray = 0.0; uniform float heat = 0.0;
 uniform bool part_off[96]; varying vec3 v_loc; varying vec3 v_nl; varying flat ivec2 v_id; varying float v_ao; varying float v_fx;
 uniform float floor_y = -1000.0; // a standing body is never drawn below its ground
 void vertex(){ v_loc = CUSTOM0.xyz; v_id = ivec2(int(CUSTOM0.w + 0.5), int(CUSTOM1.z + 0.5)); v_ao = CUSTOM1.x; v_fx = CUSTOM1.w; v_nl = CUSTOM2.xyz; if (part_off[v_id.x]) VERTEX = vec3(0.0); else { float dy = floor_y - (MODEL_MATRIX * vec4(VERTEX, 1.0)).y; if (dy > 0.0) VERTEX += inverse(mat3(MODEL_MATRIX)) * vec3(0.0, dy, 0.0); } }
@@ -31,5 +32,6 @@ void fragment(){
 	if (ty != 3) c = mix(c, rim_col, (1.0 - st(edge, fz)) * st(ty == 1 ? 0.45 : 0.34, rim) * step(0.45, v_ao) * (ty == 1 ? 0.6 : 0.78));
 	c = mix(c, vec3(1.0, 0.86, 0.45), heat * 0.35 * (1.0 - st(0.55, fz)) );
 	c *= ambient_tint; c = mix(c, vec3(dot(c, vec3(0.3, 0.6, 0.1))), gray); c = mix(c, flash.rgb, flash.a);
+	if (pop.a > 0.0) { float y = dot(c, vec3(0.3, 0.6, 0.1)); vec3 dark = vec3(0.012, 0.005, 0.026); vec3 k = mix(dark, mix(pop.rgb * 0.30 + dark * 0.4, pop.rgb, st(0.30, y)), st(0.075, y)); k = mix(k, pop.rgb * 0.62 + vec3(0.30, 0.27, 0.34), st(0.66, y)); c = mix(c, k, pop.a); }   // struck: four flat tones of one dark, full colour. The pose stays readable, light stays off the body
 	ALBEDO = enc(clamp(c, 0.0, 1.0)); // the Compatibility renderer writes unshaded colour straight to the screen: encode here (measured)
 }

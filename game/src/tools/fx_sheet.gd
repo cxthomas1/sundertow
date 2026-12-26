@@ -149,7 +149,7 @@ func _play(a: PackedStringArray) -> void:
 		for e in sim.events:
 			if not e.type in ["move", "whiff", "charge"]: log.append("%d:%s%s" % [fr, e.type, (":" + str(e.get("name", e.get("id", e.get("level", ""))))) if e.type in ["fx", "swing", "hit"] else ""])
 			match e.type:
-				"hit": views[e.victim].flash(Color.WHITE, [0.35, 0.55, 0.8, 1.0][int(e.level)])
+				"hit": views[e.victim].glow(Color(FxMat.config().hit.struck as String), 2)
 				"final_hit": rig.set_focus(e.at, 62.0, 34)
 				"ult_start": rig.set_focus(sim.fighters[e.fighter].pos + Vector2(0, 9), 58.0, 40)
 		for ar: SimArticle in sim.articles:

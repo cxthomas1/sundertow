@@ -2,16 +2,18 @@ class_name FxScreen
 extends Node3D
 ## The two whole-picture effects: another background for an ultimate or the last hit, and the two-tone impact frame.
 
-const Z := -2.6                # just behind the deck and the platforms: houses, fingers and sky all give way
+const Z := -4.3                # behind the whole deck and the platforms: grass, posts and boxes keep their place on it, houses, fingers and sky give way
 var back := MeshInstance3D.new(); var ink := MeshInstance3D.new(); var bm: ShaderMaterial; var im: ShaderMaterial
 var mode := -1; var age := 0; var len := 0; var at := Vector2.ZERO; var ink_left := 0; var ink_age := 0; var ink_at := Vector2.ZERO; var ink_flip := 1.0
 
 func _init() -> void:
 	var q := QuadMesh.new(); q.size = Vector2.ONE; back.mesh = q; ink.mesh = q; bm = FxMat.plain("backdrop", -9); im = FxMat.plain("inkframe", 120); back.material_override = bm; ink.material_override = im; ink.custom_aabb = AABB(Vector3(-900, -900, -900), Vector3(1800, 1800, 1800)); ink.extra_cull_margin = 9000.0
-	back.visible = false; ink.visible = false; add_child(back); add_child(ink)
+	back.layers = 1 | FighterModel.CLOSE_LAYER; back.visible = false; ink.visible = false; add_child(back); add_child(ink)
 
 ## kind: "ult" or "final". frames = until it is gone.
 func backdrop(kind: String, p: Vector2, frames: int) -> void: mode = 0 if kind == "ult" else 1; at = p; age = -1; len = frames; bm.set_shader_parameter("mode", mode)
+## 0..1: how far the world has gone dark. The stage in front of the backdrop follows it.
+func dark() -> float: return 0.0 if mode < 0 or age < 0 else minf(clampf((age + 1) / 7.0, 0.0, 1.0), clampf((len - age - 1) / 10.0, 0.0, 1.0))
 func hold(frames: int) -> void: if mode >= 0 and len - age < frames: len = age + frames
 func impact(p: Vector2, frames: int, dark_first := true) -> void: ink_left = frames; ink_age = -1; ink_at = p; ink_flip = 1.0 if dark_first else 0.0
 

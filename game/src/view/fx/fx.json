@@ -2,7 +2,7 @@
  "_": "Tones of every effect family in final sRGB: ink, deep, mid, light, white, accent, shade, accent_dark. An eighth pair of digits is cover.",
  "families": {
   "skip":     ["1a0f24", "c8451a", "ffc21c", "fff0a6", "ffffff", "e8392c", "f28a1e", "7e1730"],
-  "brass":    ["1a0f24", "6b3312", "dd982a", "ffdb72", "fffbe4", "ffb01f", "a9651d", "4a2410"],
+  "star":     ["1a0f24", "7a3f9a", "ffc93f", "ffeb9c", "ffffff", "ff8a3c", "f0953a", "4a2360"],
   "dust":     ["4a2d52", "8d6a94", "f2dcc4", "fff8e8", "ffffff", "e8392c", "c39bae", "6d4a78"],
   "smoke":    ["1a0f24", "3a2a55", "8e7cab", "e2d6ec", "ffffff", "ffc21c", "5a4678", "2a1b3d"],
   "steam":    ["2b2145", "7f93c4", "e3f0fb", "ffffff", "ffffff", "d8283c", "a9bfe2", "7e1730"],
@@ -18,6 +18,8 @@
  "fighter_family": {"skip": "skip", "humph": "steam", "high_five": "beam", "morsel": "bite"},
  "effect_family": {"steam": "steam", "beam": "beam", "electric": "electric", "bite": "bite"},
  "no_sweep": ["n_special", "s_special", "u_special", "d_special", "n_special_off", "u_special_off", "d_special_off", "ultimate", "grab", "dash_grab", "pummel", "f_throw", "b_throw", "u_throw", "d_throw"],
+ "_hit": "size of a hit by the kind of move: 0 light, 1 middle, 2 strong, 3 heavy. Damage from which a hit is middle and strong. 3 only for heavies, Go Big and hits that surely end in a KO. ko_kb: from this knockback on the KO is looked up. grow: extra size of Go Big and KO hits. push = how far the struck fighter is drawn out along the launch during the freeze, in u. struck = colour of the struck body, frames long. depth = how far the striker stands in front, in u",
+ "hit": {"middle": 5.0, "strong": 11.0, "ko_kb": 110.0, "grow": 1.22, "push": [3.0, 3.3, 3.6, 4.0], "struck": "6b2fd6", "struck_frames": 2, "parry": "e08a00", "safe": "2f6fff", "rim": "dfe8ff", "rim_px": 2.0, "depth": 4.5},
  "_shake": "amount in u at the default zoom, length in frames",
  "shake": {"hit": [[0, 0], [0.7, 8], [1.6, 14], [2.8, 22]], "ko": [4.0, 30], "land_heavy": [0.8, 10], "shield_break": [1.8, 16], "stomp": [4.5, 30], "parry": [0.6, 6], "clash": [0.8, 8], "big": [0.6, 8]},
  "flash": {"ko": ["fff6dc", 0.55, 8], "stomp": ["fff0a6", 0.5, 8], "gap_frames": 20, "per_second": 2}

@@ -7,9 +7,9 @@ signal shake(direction: Vector2, amount: float, frames: int)       # direction =
 signal screen_flash(color: Color, amount: float, frames: int)
 signal impact_frame(kind: String, frames: int)                     # "final", "ult", "ult_hit". The two-tone picture itself is drawn here
 
-const POOL_F := 80; const POOL_B := 60; const Z_F := 1.0; const Z_B := -0.85
-var front: Node3D; var back: Node3D; var screen: FxScreen          # made in setup()
-var cels_f: Array[FxCel] = []; var cels_b: Array[FxCel] = []; var actors: Array[FxActor] = []; var ghosts: Array[FxGhost] = []
+const POOL_F := 80; const POOL_B := 60; const POOL_M := 12; const Z_F := 1.0; const Z_B := -0.85
+var front: Node3D; var back: Node3D; var middle: Node3D; var screen: FxScreen          # made in setup()
+var cels_f: Array[FxCel] = []; var cels_b: Array[FxCel] = []; var cels_m: Array[FxCel] = []; var actors: Array[FxActor] = []; var ghosts: Array[FxGhost] = []
 var rng := RandomNumberGenerator.new(); var cfg := {}; var frame := 0
 var view_c := Vector2(0, 28); var view_h := 108.0; var view_w := 192.0; var _cam_z := 30.0; var _ortho := false; var _roll := 0.0
 var reduce_flashes := false          # option: no impact frames, no screen flash
@@ -18,10 +18,11 @@ var _flash_at := -999; var _flashes: Array[int] = []; var _halo_book: Array = []
 
 func setup(sim: MatchSim) -> void:
 	for c in get_children(): remove_child(c); c.queue_free()
-	front = Node3D.new(); back = Node3D.new(); screen = FxScreen.new(); cels_f.clear(); cels_b.clear(); actors.clear(); ghosts.clear(); _boots.clear(); _marks.clear(); frame = 0
-	cfg = FxMat.config(); rng.seed = 90210; add_child(back); add_child(front); add_child(screen)
+	front = Node3D.new(); back = Node3D.new(); middle = Node3D.new(); screen = FxScreen.new(); cels_f.clear(); cels_b.clear(); cels_m.clear(); actors.clear(); ghosts.clear(); _boots.clear(); _marks.clear(); frame = 0
+	cfg = FxMat.config(); rng.seed = 90210; add_child(back); add_child(middle); add_child(front); add_child(screen)
 	for i in POOL_B: var c := FxCel.new(); back.add_child(c); c.stop(); cels_b.append(c)
 	for i in POOL_F: var c := FxCel.new(); front.add_child(c); c.stop(); cels_f.append(c)
+	for i in POOL_M: var c := FxCel.new(); middle.add_child(c); c.stop(); cels_m.append(c)
 	for i in 6: var g := FxGhost.new(); add_child(g); ghosts.append(g)
 	_shoe = null; _fall = FxRibbon.new(); back.add_child(_fall); _fall.begin(FxMat.family("skip"), 0); _fall.clear(); _shadow = FxRibbon.new(); front.add_child(_shadow); _shadow.begin(FxMat.family("shadow"), 0)
 	var q := QuadMesh.new(); q.size = Vector2.ONE * 20.0; _halo_book = [[q, q, q, q, q]]
@@ -42,6 +43,9 @@ func _pfam(i: int) -> String: return "p%d" % clampi(i, 0, 4)
 ## Put a drawn cel into the world. Change the returned cel before the tick ends.
 func cel(book: String, fam: String, at: Vector2, in_front := true, order := 5) -> FxCel:
 	var b := FxArt.book(book); var c := _free(cels_f if in_front else cels_b); c.start(b[rng.randi() % b.size()], FxMat.family(fam), order); c.at = at; return c
+## Between the one who strikes and the one who is struck: they stand apart in depth while the picture stands still.
+func cel_between(book: String, fam: String, at: Vector2, order := 5) -> FxCel:
+	var b := FxArt.book(book); var c := _free(cels_m); c.start(b[rng.randi() % b.size()], FxMat.family(fam), order); c.at = at; return c
 func aim(c: FxCel, a: float) -> FxCel: c.rot = a; c.flip = -1.0 if cos(a) < -0.001 else 1.0; return c
 func halo(fam: String, at: Vector2, size: float, order := 0) -> FxCel:
 	var c := _free(cels_b); c.start(_halo_book[0], FxMat.halo(fam), order); c.at = at; c.s0 = size * 0.1; c.s1 = size * 0.06; return c
@@ -61,7 +65,7 @@ func _measure() -> void:
 	if c == null: return
 	var g := c.global_transform; var sz := get_viewport().get_visible_rect().size; var asp := sz.x / maxf(1.0, sz.y); _cam_z = g.origin.z; _ortho = c.projection == Camera3D.PROJECTION_ORTHOGONAL; view_c = Vector2(g.origin.x, g.origin.y) * 10.0; _roll = c.rotation.z
 	view_h = (c.size if _ortho else 2.0 * _cam_z * tan(deg_to_rad(c.fov * 0.5))) * 10.0; view_w = view_h * asp
-	for q: Array in [[front, Z_F], [back, Z_B]]:
+	for q: Array in [[front, Z_F], [back, Z_B], [middle, 0.0]]:
 		var k: float = 1.0 if _ortho else (_cam_z - float(q[1])) / _cam_z; (q[0] as Node3D).transform = Transform3D(Basis.from_scale(Vector3(k, k, 1.0)), Vector3(g.origin.x * (1.0 - k), g.origin.y * (1.0 - k), q[1]))
 ## Effects of the whole picture grow with the view, so they look the same from near and far.
 func zoom() -> float: return clampf(view_h / 108.0, 0.8, 1.8)
@@ -102,7 +106,7 @@ func on_events(sim: MatchSim, events: Array) -> void:
 			"dash": _side("dust:dash", at, -fw); act.lines(8)
 			"skid": _side("dust:skid", at + Vector2(fw * 4.5, 0), -signf(act.f.vel.x) if absf(act.f.vel.x) > 0.3 else -fw)
 			"turn": if absf(act.f.vel.x) > 1.0: _side("dust:step", at, -signf(act.f.vel.x))
-			"footstep": step_events = true; _side("dust:step", at - Vector2(fw * 2.0, 0), -fw)
+			"footstep": step_events = true; if e.get("run", true): _side("dust:step", at - Vector2(fw * 2.0, 0), -fw)      # walking raises no dust
 			"fast_fall": cel("glint", "hero", act.f.center(), true, 7).s0 = 0.8
 			"tech": cel("dust:land", "dust", at, false, 3); cel("glint", "hero", at + Vector2(0, 5), true, 7).s0 = 1.6
 			"knockdown", "bounce": var hard := float(e.get("speed", 2.0)) > 2.4; cel("dust:heavy" if hard else "dust:land", "dust", at, false, 3); if hard: _shake("land_heavy", Vector2(0, -1))
@@ -124,12 +128,19 @@ func on_events(sim: MatchSim, events: Array) -> void:
 
 func _side(book: String, at: Vector2, dir: float) -> FxCel: return cel(book + (":l" if dir > 0.0 else ""), "dust", at, true, 3)      # the books are drawn with the cloud going to -x
 
-func _hit(_sim: MatchSim, e: Dictionary) -> void:
-	var lv := clampi(int(e.get("level", 0)), 0, 3); var type := String(e.get("effect", "normal")); var a := deg_to_rad(float(e.get("angle", 0.0))); var at: Vector2 = e.at; var fam: String = cfg.effect_family.get(type, _fam(e.attacker)); var vic: SimFighter = actors[e.victim].f
+## How large a hit looks: by the kind of move and its damage, not by how far it sends. 3 belongs to heavies, Go Big and hits that end in a KO.
+func hit_size(sim: MatchSim, e: Dictionary) -> int:
+	var h: Dictionary = cfg.hit; var d := float(e.get("damage", 0.0)); var m: Dictionary = (actors[e.attacker].f as SimFighter).data.moves.get(String(e.get("id", "")), {})
+	if e.get("big", false) or m.get("heavy", false) or String(e.get("id", "")).begins_with("ultimate") or ko_hit(sim, e): return 3
+	return 2 if d >= float(h.strong) else (1 if d >= float(h.middle) else 0)
+func ko_hit(sim: MatchSim, e: Dictionary) -> bool: return sim != null and float(e.get("kb", 0.0)) >= float(cfg.hit.ko_kb) and SimPredict.is_final(sim, sim.fighters[e.victim])
+
+func _hit(sim: MatchSim, e: Dictionary) -> void:
+	var lv := hit_size(sim, e); var type := String(e.get("effect", "normal")); var a := deg_to_rad(float(e.get("angle", 0.0))); var at: Vector2 = e.at; var fam: String = cfg.effect_family.get(type, _fam(e.attacker)); var vic: SimFighter = actors[e.victim].f
 	if not type in ["normal", "blunt", "slash", "steam", "beam", "electric", "bite"]: type = "normal"
 	if float(e.get("kb", 0.0)) <= 0.0: a = 0.0 if vic.pos.x >= (actors[e.attacker].f as SimFighter).pos.x else PI
-	var k := 1.22 if e.get("big", false) else 1.0; var h := 3 if lv == 3 else 2; var b := aim(cel("hit:%s:%d:b" % [type, lv], fam, at, lv < 2, 5), a); var f := aim(cel("hit:%s:%d:f" % [type, lv], fam, at, true, 6), a)
-	b.s0 = k; b.s1 = k; b.hold = h; f.s0 = k; f.s1 = k; f.hold = h
+	var k := float(cfg.hit.grow) if lv == 3 and (e.get("big", false) or ko_hit(sim, e)) else 1.0; var h := 3 if lv == 3 else 2; var bn := "hit:%s:%d:b" % [type, lv]; var b := aim(cel_between(bn, fam, at) if lv < 2 else cel(bn, fam, at, false, 5), a); var f := aim(cel("hit:%s:%d:f" % [type, lv], fam, at, true, 6), a)
+	b.s0 = k; b.s1 = k; b.hold = h; f.s0 = k; f.s1 = k; f.hold = h; var back_off: Vector2 = Vector2(cos(a), sin(a)) * [0.0, 0.6, 1.2, 1.8][lv]; b.at -= back_off; f.at -= back_off      # between the two bodies, not on the face
 	if type in ["beam", "electric"] or lv == 3: halo(fam, at, 8.0 + 3.0 * lv, 1).hold = 2
 	if lv >= 2 and vic.grounded: var d := cel("dust:land", "dust", vic.pos, false, 2); d.delay = 2
 	if lv > 0: _shake("hit", Vector2(cos(a), sin(a)), lv)
@@ -141,7 +152,7 @@ func _block(e: Dictionary) -> void:
 
 func _parry(e: Dictionary) -> void:
 	var v: FxActor = actors[e.victim]; v.shield.close(true); var at := (v.f.center() + (e.at as Vector2)) * 0.5
-	var c := cel("parry", "brass", at, true, 9); c.hold = 3; c.s1 = 1.05; halo("brass", at, 15.0, 1); _shake("parry", Vector2(-v.f.facing, 0)); aim(cel("hit:normal:1:f", "brass", e.at, true, 8), 0.0 if v.f.facing > 0 else PI)
+	var c := cel("parry", "star", at, true, 9); c.hold = 3; c.s1 = 1.05; halo("star", at, 15.0, 1); _shake("parry", Vector2(-v.f.facing, 0)); aim(cel("hit:normal:1:f", "star", e.at, true, 8), 0.0 if v.f.facing > 0 else PI)
 
 func _clash(e: Dictionary) -> void:
 	var a: SimFighter = actors[e.a].f; var b: SimFighter = actors[e.b].f; var c := cel("clash", _fam(e.a), e.at, true, 8); c.rot = atan2(b.pos.y - a.pos.y, absf(b.pos.x - a.pos.x) + 0.01) * 0.5; c.s0 = 1.25; c.s1 = 1.35; halo(_fam(e.a), e.at, 12.0, 1)
@@ -163,7 +174,7 @@ func _land(e: Dictionary, act: FxActor) -> void:
 
 func _break(act: FxActor, at: Vector2) -> void:
 	act.shield.close(true); var c := cel("shards", _pfam(act.f.index), at, true, 8); c.hold = 3; cel("shards", _pfam(act.f.index), at, false, 4).hold = 2; halo(_pfam(act.f.index), at, 24.0, 1); _shake("shield_break", Vector2(0, 1)); act.dizzy()
-	var b := cel("bolt:tumble", "brass", at + Vector2(0, 10), true, 9); b.loop = true; b.last = 46; b.s0 = 1.9; b.s1 = 1.2; b.vel = Vector2(-0.5 * act.f.facing, 1.9); b.grav = 0.10
+	var b := cel("core:tumble", _pfam(act.f.index), at + Vector2(0, 10), true, 9); b.loop = true; b.last = 46; b.s0 = 1.9; b.s1 = 1.2; b.vel = Vector2(-0.5 * act.f.facing, 1.9); b.grav = 0.10
 
 func _big(act: FxActor) -> void:
 	var at := act.big_middle(); var fam := _fam(act.f.index); var b := cel("big", fam, at, false, 4); b.s0 = 1.75; b.s1 = 2.0; b.hold = 3; halo(fam, at, 26.0, 1); var r := cel("launch", fam, act.big_point(), false, 3); aim(r, PI * 0.5); r.s0 = 1.2; cel("glint", "hero", at + Vector2(0, 2), true, 8).s0 = 1.6; _shake("big", Vector2(0, 1))
@@ -175,9 +186,9 @@ func _meter(who: int, at: Vector2) -> void:
 
 ## The ultimate starts: ink frame, then the world behind goes dark and light runs past.
 func _ult(sim: MatchSim, who: int, at: Vector2) -> void:
-	var n := int(sim.cinema.get("length", 40)) if not sim.cinema.is_empty() else 40; _impact("ult", at, 3, false); screen.backdrop("ult", at, maxi(24, n + 10)); cel("big", _fam(who), at, false, 5).s0 = 1.5; var g := cel("glint", "hero", at + Vector2(3.0 * actors[who].f.facing, 6), true, 9); g.s0 = 3.0; g.delay = 3; halo("hero", at, 30.0, 1)
+	var n := int(sim.cinema.get("length", 40)) if not sim.cinema.is_empty() else 40; _impact("ult", at, 3, false); screen.backdrop("ult", at, maxi(24, n + 10)); cel("big", _fam(who), at, false, 5).s0 = 1.5
 
-## The bolt pops: a burst through the nearest edge of the picture, bits of the winner, and one brass bolt that flies back in. PING.
+## A core is lost: a burst through the nearest edge of the picture, bits of the winner, and the core that flies back in. PING.
 func _ko(e: Dictionary) -> void:
 	var side := String(e.get("side", "right")); var by := int(e.get("attacker", -1)); var fam := _fam(by if by >= 0 else int(e.victim)); var at: Vector2 = e.at; var z := zoom(); actors[e.victim].gone()
 	var edge := func() -> Vector2:
@@ -192,8 +203,8 @@ func _ko(e: Dictionary) -> void:
 	for q: Array in [["kosmoke", "smoke", 6, 1.5, 3, 0], ["kofan", fam, 8, 1.35, 3, 0], ["confetti", fam, 9, 1.35, 4, 4]]:
 		var c := aim(cel(q[0], q[1], Vector2.ZERO, true, q[2]), a); c.pin = edge; c.s0 = float(q[3]) * z; c.s1 = c.s0 * 1.06; c.hold = q[4]; c.delay = q[5]
 	halo(fam, p0, 84.0 * z, 1).hold = 3; _flash("ko"); _shake("ko", -inward)
-	var b := cel("bolt:tumble", "brass", p0 + d * 6.0, true, 10); b.loop = true; b.delay = 5; b.last = 74; b.s0 = 4.6 * z; b.s1 = 2.4 * z; b.vel = d * 3.1 * z + Vector2(0, 1.1 * z if side != "top" else 0.0); b.drag = 0.965; b.grav = 0.075 * z; b.floor_y = 2.4 * z if absf(p0.x + d.x * 60.0) < 80.0 and p0.y > 0.0 else -1e9; b.tag = "ping"
-	var g := cel("glint", "brass", Vector2.ZERO, true, 11); g.delay = 7; g.hold = 3; g.s0 = 4.2 * z; g.s1 = 3.4 * z; g.pin = func() -> Vector2: return b.at + Vector2(1.6, 2.0) * z
+	var b := cel("core:tumble", _pfam(int(e.victim)), p0 + d * 6.0, true, 10); b.loop = true; b.delay = 5; b.last = 74; b.s0 = 4.6 * z; b.s1 = 2.4 * z; b.vel = d * 3.1 * z + Vector2(0, 1.1 * z if side != "top" else 0.0); b.drag = 0.965; b.grav = 0.075 * z; b.floor_y = 2.4 * z if absf(p0.x + d.x * 60.0) < 80.0 and p0.y > 0.0 else -1e9; b.tag = "ping"
+	var g := cel("glint", "star", Vector2.ZERO, true, 11); g.delay = 7; g.hold = 3; g.s0 = 4.2 * z; g.s1 = 3.4 * z; g.pin = func() -> Vector2: return b.at + Vector2(1.6, 2.0) * z
 
 # ---------------------------------------------------------------- cues from the kits
 func _named(_sim: MatchSim, n: String, who: int, at: Vector2) -> void:
@@ -222,9 +233,10 @@ func tick(sim: MatchSim) -> void:
 	for a in actors: a.tick(sim)
 	_articles(sim)
 	for c in cels_b: c.step()
+	for c in cels_m: c.step()
 	for c in cels_f:
 		var vy := c.vel.y; c.step()
-		if c.busy and c.tag == "ping" and vy < -0.4 and c.vel.y > 0.0: cel("glint", "brass", c.at + Vector2(0, 1), true, 11).s0 = 2.0
+		if c.busy and c.tag == "ping" and vy < -0.4 and c.vel.y > 0.0: cel("glint", "star", c.at + Vector2(0, 1), true, 11).s0 = 2.0
 	for g in ghosts: g.step()
 	screen.tick(view_c, view_h, view_w / view_h, _cam_z, _ortho, _roll)
 
@@ -267,7 +279,8 @@ func _giant(sim: MatchSim, a: SimArticle) -> void:
 
 ## Where the shoe will land: a sole-shaped shadow that grows and darkens, with a hard ring of marks in the owner's colour that closes in.
 func _aim(sim: MatchSim, x: float, shoe: SimArticle, own: int) -> void:
-	if sim.cinema.is_empty(): _hush += 1
+	if not sim.cinema.is_empty(): _shadow.visible = false; return      # first the close-up, then the aiming
+	_hush += 1
 	var y: float = sim.stage.ground[0].y; var fall := 0.0 if shoe == null else clampf(1.0 - (shoe.pos.y - y) / 260.0, 0.0, 1.0); var up := shoe != null and shoe.age > 36
 	if up: _shadow.visible = false; return
 	var pen := FxRibbon.pen; pen.wipe(); var R := lerpf(9.0, 16.0, minf(1.0, _hush / 60.0)) if shoe == null else lerpf(16.0, 31.0, fall); var sq := 0.15; var c := Vector2(x, y + 0.1); var o := PackedVector2Array(); var q := PackedVector2Array(); var ph := (frame / 2) * 0.05
@@ -289,7 +302,7 @@ func warm() -> void:
 	if _warmed: return
 	_warmed = true
 	for b in books(): FxArt.book(b)
-	var i := 0; var fams := ["skip", "brass", "dust", "smoke", "steam", "beam", "electric", "bite", "flame", "hero", "ground", "shadow", "p0", "p1", "p2", "p3", "p4"]
+	var i := 0; var fams := ["skip", "star", "dust", "smoke", "steam", "beam", "electric", "bite", "flame", "hero", "ground", "shadow", "p0", "p1", "p2", "p3", "p4"]
 	for f: String in fams:
 		for s in 2:
 			var m := MeshInstance3D.new(); m.mesh = FxArt.book("glint")[0][2] if s == 0 else _halo_book[0][0]; m.material_override = FxMat.family(f) if s == 0 else FxMat.halo(f); _warm(m, i); i += 1
@@ -313,7 +326,7 @@ func _process(_d: float) -> void:
 			_warm_nodes.clear(); screen.im.set_shader_parameter("show", 1.0)
 
 func books() -> Array:
-	var o := ["dust:dash", "dust:dash:l", "dust:skid", "dust:skid:l", "dust:land", "dust:heavy", "dust:jump", "dust:step", "dust:step:l", "dust:puff", "smokering", "djump", "launch", "block", "parry", "clash", "shards", "bolt:head", "bolt:tumble", "charge", "big", "glint", "ledge", "disc", "kofan", "kosmoke", "confetti", "flame", "flamebit", "ripple", "stompwave", "crater", "slab", "whistle", "lines", "thrust"]; var types := {"normal": true, "blunt": true}
+	var o := ["dust:dash", "dust:dash:l", "dust:skid", "dust:skid:l", "dust:land", "dust:heavy", "dust:jump", "dust:step", "dust:step:l", "dust:puff", "smokering", "djump", "launch", "block", "parry", "clash", "shards", "core:still", "core:tumble", "charge", "big", "glint", "ledge", "disc", "kofan", "kosmoke", "confetti", "flame", "flamebit", "ripple", "stompwave", "crater", "slab", "whistle", "lines", "thrust"]; var types := {"normal": true, "blunt": true}
 	for a in actors:
 		for m: Dictionary in a.f.data.moves.values():
 			for h: Dictionary in m.get("hitboxes", []): types[String(h.get("effect", "normal"))] = true

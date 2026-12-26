@@ -214,39 +214,20 @@ func smoke(body: Array, ink: float, size: float, light := Vector2(-0.45, 0.75), 
 			left = nx
 		for m in left: poly(m, tones[2])
 
-# ---------------------------------------------------------------- the brass bolt
-## A hexagon bolt seen from any side: head, slot, short thread. b = its rotation, s = head radius in u.
-func hexbolt(b: Basis, s: float, ink := 0.35, at := Vector2.ZERO, shaft := 1.5) -> void:
-	var L := Vector3(-0.45, 0.75, 0.62).normalized(); var faces := []; var top := []; var bot := []
-	for i in 6: var a := TAU * i / 6.0; top.append(b * Vector3(cos(a), 0.34, sin(a)) * s); bot.append(b * Vector3(cos(a), -0.30, sin(a)) * s)
-	var f2 := func(ps: Array) -> PackedVector2Array: 
-		var o := PackedVector2Array(); 
-		for p in ps: o.append(at + Vector2(p.x, p.y))
-		return o
-	var sh0 := []; var sh1 := []
-	for i in 10: var a := TAU * i / 10.0; sh0.append(b * Vector3(cos(a) * 0.5, -0.30, sin(a) * 0.5) * s); sh1.append(b * Vector3(cos(a) * 0.46, -0.30 - shaft, sin(a) * 0.46) * s)
-	var head_hull := Geometry2D.convex_hull(f2.call(top + bot)); head_hull.remove_at(head_hull.size() - 1); var sh_hull := Geometry2D.convex_hull(f2.call(sh0 + sh1)); sh_hull.remove_at(sh_hull.size() - 1)
-	if ink > 0.0:
-		if shaft > 0.0: _hull(sh_hull, ink)
-		_hull(head_hull, ink)
-	var add := func(ps: Array, n: Vector3, kind: int): if n.z > 0.0: faces.append([(ps[0].z + ps[2].z) * 0.5, f2.call(ps), n.dot(L), kind])
-	if shaft > 0.0:
-		for i in 10: var j := (i + 1) % 10; add.call([sh0[i], sh0[j], sh1[j], sh1[i]], (b * PenMath.radial(i + 0.5, 10)).normalized(), 1)
-		add.call(sh1, -b.y, 1)
-	for i in 6: var j := (i + 1) % 6; add.call([top[i], top[j], bot[j], bot[i]], (b * PenMath.radial(i + 0.5, 6)).normalized(), 0)
-	add.call(top, b.y, 2)
-	faces.sort_custom(func(x, y): return x[0] < y[0] if x[3] == y[3] else (x[3] == 1) == (b.y.z > -0.05) if (x[3] == 1) != (y[3] == 1) else x[3] < y[3])
-	for f in faces:
-		var t: float = f[2]; var slot := SHADE if t < 0.05 else (MID if t < 0.62 else LIGHT)
-		if f[3] == 1: slot = DEEP if t < 0.1 else (SHADE if t < 0.5 else MID)
-		var c := Vector2.ZERO; for p in f[1]: c += p / f[1].size()
-		fan(c, f[1], slot)
-	if shaft > 0.0:                                          # thread: three slanted ink cuts
-		var ax := Vector2(b.y.x, b.y.y); var sd := ax.orthogonal().normalized() if ax.length() > 0.05 else Vector2.RIGHT
-		if ax.length() > 0.35 : for i in 3: var q := at - ax * s * (0.30 + shaft * (0.34 + 0.24 * i)); wedge(q - sd * s * 0.42 + ax * 0.1 * s, q + sd * s * 0.42 - ax * 0.06 * s, s * 0.13, DEEP, 0.5)
-	if b.y.z > 0.12:                                         # the screwdriver slot on top
-		var w := 0.13; var o := []; for q in [[-0.72, -w], [0.72, -w], [0.72, w], [-0.72, w]]: o.append(b * Vector3(q[0], 0.345, q[1]) * s)
-		fan(at + Vector2((b * Vector3(0, 0.345, 0) * s).x, (b * Vector3(0, 0.345, 0) * s).y), f2.call(o), INK)
+# ---------------------------------------------------------------- the star core
+## A cut crystal with two points, seen from any side: every facet one flat tone, a star of light inside. b = its rotation, s = half its width in u.
+func core(b: Basis, s: float, ink := 0.13, at := Vector2.ZERO) -> void:
+	var L := Vector3(-0.45, 0.75, 0.62).normalized(); var top := b * Vector3(0, 1.45, 0) * s; var low := b * Vector3(0, -1.45, 0) * s; var g := []; var all := PackedVector2Array([at + Vector2(top.x, top.y), at + Vector2(low.x, low.y)])
+	for i in 6: var a := TAU * i / 6.0; var q := b * Vector3(cos(a) * 0.86, 0.18 if i % 2 else -0.18, sin(a) * 0.86) * s; g.append(q); all.append(at + Vector2(q.x, q.y))
+	var hull := Geometry2D.convex_hull(all); hull.remove_at(hull.size() - 1)
+	if ink > 0.0: _hull(hull, ink)
+	poly(hull, SHADE)
+	for i in 6:
+		for e: Vector3 in [top, low]:
+			var p: Vector3 = g[i]; var q: Vector3 = g[(i + 1) % 6]; var n := (q - p).cross(e - p).normalized(); if n.dot(p + q + e) < 0.0: n = -n
+			if n.z <= 0.02: continue
+			var t := n.dot(L); poly(PackedVector2Array([at + Vector2(p.x, p.y), at + Vector2(q.x, q.y), at + Vector2(e.x, e.y)]), WHITE if t > 0.90 else (LIGHT if t > 0.60 else (MID if t > 0.10 else SHADE)))
+	var r := s * 0.62; fan(at, star(at, [[0.0, r * 0.7], [PI * 0.5, r], [PI, r * 0.7], [PI * 1.5, r]], r * 0.16, 0.8, 1.0, 0.0), WHITE)
 
 func _hull(h: PackedVector2Array, ink: float) -> void: grow(h, ink, INK, Vector2(0.25, -0.35) * ink)
 
