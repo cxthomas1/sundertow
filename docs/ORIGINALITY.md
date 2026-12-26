@@ -17,7 +17,7 @@ Rules of play are free to use. Pictures, sounds, characters, names and the way t
 
 **Screen.** Our plates, bolts, lettering, shield and hit marks are drawn by us and have to look like ours in a small picture. A three-platform stage is a common layout; every painted thing on it must be our own.
 
-**Licences.** Godot Engine (MIT) and its parts: the credits screen shows `Engine.get_license_text()` and `Engine.get_copyright_info()`. Inter (SIL Open Font License): its licence file ships with the game. Nothing else from outside. New outside material needs a line here first.
+**Licences.** Godot Engine (MIT) and its parts: the credits screen shows `Engine.get_license_text()` and `Engine.get_copyright_info()`. Inter (SIL Open Font License): its licence file ships with the game. MakeHuman base body (CC0, `art/base/human/`, client's yes on 26 December): the starting shape for human heads, hands and bodies, first for Skip, then for Qualm. Its shapes only: face, hair, clothes and paint are ours, and no person of ours leaves with the plain base face. Nothing else from outside. New outside material needs a line here first.
 
 **Not settled by this page:** a trademark search for the name and a lawyer's look before the game is sold.
 
