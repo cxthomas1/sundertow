@@ -239,3 +239,5 @@ First a good, complete foundation: four fighters, one arena, full match, phone. 
 
 ## Future scope (owner, 26 December: "what engines we could move to and systems we could [use] to upgrade everything across the board")
 Researched now, built after the foundation. Everything about engines, art tools, animation, sound, voice, online play, services and tools for making the game is collected in `docs/UPGRADES.md` (reports: `docs/research/future/05`, `06`, `07`, `14a` to `14h`). Until then: rules stay apart from the picture, numbers stay in JSON, no feature that only one engine can carry.
+
+**Decided on 26 December:** Godot and the browser version stay for now. Blender makes the models. A strong computer with a graphics card becomes available later. Only then: real-time tests, heavy rendering and baking, Godot's stronger renderer, and a fair trial of Unreal Engine 5 for a computer-first version. So models stay in open formats (.blend, .glb) with their scripts, and moves, story and designs stay in data files that any engine can read.
