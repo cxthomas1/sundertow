@@ -1,0 +1,34 @@
+"""Ice pieces for close by and plain grey figures of the right size. props.py <out folder>   -> ice.glb (3 stones), figures.glb
+Figures: names tell who will stand there and how tall (u): skip 16, high_five 20, qualm 19, humph 14, hit_a, hit_b."""
+import bpy, bmesh, sys, os, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from common import *
+OUT = sys.argv[1]; bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
+def export(names, f): bpy.ops.object.select_all(action='DESELECT'); [bpy.data.objects[n].select_set(True) for n in names]; bpy.ops.export_scene.gltf(filepath=OUT + '/' + f, use_selection=True, export_materials='NONE', export_tangents=False); print(f, sum(len(p.vertices) - 2 for n in names for p in bpy.data.objects[n].data.polygons), 'triangles')
+# ---- ice: a ball broken by planes, the breaks a little hollow, edges chipped
+for i in range(3):
+    r = np.random.default_rng(60 + i); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=6, radius=1); o = bpy.context.object; o.name = 'ice%d' % i; v = np.array([p.co for p in o.data.vertices]); d = v / np.linalg.norm(v, axis=1, keepdims=True); R = np.full(len(d), 1.3); P = [(unit(r.normal(size=3)), r.uniform(.55, .95), r.uniform(.0, .05)) for _ in range(17)]
+    for n, h, q in P: c = d @ n; e = h / np.maximum(c, .05); hollow = q * np.clip(1 - np.linalg.norm(d * e[:, None] - n * h, axis=1) / .5, 0, 1); R = np.where(c > .05, np.minimum(R, e - hollow), R)
+    rough = sum(np.sin(d @ (r.normal(size=3) * f) + r.uniform(0, 6)) * a for f, a in [(6, .010)] * 4 + [(17, .006)] * 5 + [(40, .0028)] * 6); v = d * (R + rough)[:, None] * r.uniform(.72, 1.1, 3); o.data.vertices.foreach_set('co', v.ravel()); m = o.modifiers.new('d', 'DECIMATE'); m.ratio = .022; bpy.ops.object.modifier_apply(modifier='d'); bpy.ops.object.shade_smooth_by_angle(angle=26 * D)
+export(['ice0', 'ice1', 'ice2'], 'ice.glb')
+for i in range(3): o = bpy.data.objects['ice%d' % i]; bpy.context.view_layer.objects.active = o; m = o.modifiers.new('d', 'DECIMATE'); m.ratio = .2; bpy.ops.object.modifier_apply(modifier='d'); bpy.ops.object.shade_smooth_by_angle(angle=26 * D)
+export(['ice0', 'ice1', 'ice2'], 'ice_far.glb')      # the same three with a fifth of the triangles, for the lane behind the arena
+# ---- figures: a line figure in shares of the body height, x ahead, y up, z to the eye; every joint has a thickness
+BASE = {'pel': (0, .52, 0, .074), 'wai': (.005, .60, 0, .062), 'che': (0, .71, 0, .086), 'nec': (.004, .825, 0, .034), 'hea': (.016, .88, 0, .046), 'top': (.016, .945, 0, .050),
+        'shl': (-.015, .775, -.105, .042), 'shr': (.0, .775, .105, .042), 'ell': (-.04, .63, -.135, .031), 'elr': (-.02, .63, .14, .031), 'hal': (.03, .52, -.13, .024), 'har': (.05, .52, .135, .024), 'fil': (.06, .47, -.125, .026), 'fir': (.08, .47, .13, .026),
+        'hil': (-.01, .49, -.055, .060), 'hir': (.01, .49, .055, .060), 'knl': (-.02, .27, -.07, .043), 'knr': (.05, .27, .075, .043), 'anl': (-.06, .055, -.075, .028), 'anr': (.02, .055, .085, .028), 'tol': (.03, .022, -.085, .024), 'tor': (.115, .022, .10, .024)}
+LINK = 'pel-wai wai-che che-nec nec-hea hea-top che-shl che-shr shl-ell shr-elr ell-hal elr-har hal-fil har-fir pel-hil pel-hir hil-knl hir-knr knl-anl knr-anr anl-tol anr-tor'.split()
+def figure(name, tall, pose, wide=1., turn=35):
+    J = {k: list(v) for k, v in BASE.items()}
+    for k, v in pose.items(): J[k][:len(v)] = v
+    a = turn * D; k = list(J); me = bpy.data.meshes.new(name); pts = [(x * np.cos(a) + z * np.sin(a), y, -x * np.sin(a) + z * np.cos(a)) for x, y, z, _ in J.values()]; me.from_pydata([(x * tall * .1, -z * tall * .1, y * tall * .1) for x, y, z in pts], [(k.index(l[:3]), k.index(l[4:])) for l in LINK], []); o = bpy.data.objects.new(name, me); sc.collection.objects.link(o); bpy.context.view_layer.objects.active = o; o.select_set(True)
+    s = o.modifiers.new('s', 'SKIN'); s.use_smooth_shade = True; s.branch_smoothing = .4
+    for i, v in enumerate(me.skin_vertices[0].data): q = J[k[i]][3] * tall * .1 * wide; v.radius = (q, q)
+    me.skin_vertices[0].data[0].use_root = True; u = o.modifiers.new('u', 'SUBSURF'); u.levels = 2; bpy.ops.object.modifier_apply(modifier='s'); bpy.ops.object.modifier_apply(modifier='u'); bpy.ops.object.shade_smooth(); low = min(p.co.z for p in o.data.vertices)
+    for p in o.data.vertices: p.co.z -= low
+    o.select_set(False); return name
+F = [figure('skip', 16, {'pel': (0, .52, .0), 'hal': (.0, .52, -.115), 'fil': (.03, .50, -.09), 'ell': (-.09, .63, -.17), 'elr': (.10, .68, .15), 'har': (.17, .80, .12), 'fir': (.18, .85, .11), 'knr': (.09, .28, .09), 'anr': (.11, .055, .12), 'tor': (.20, .022, .14)}, 1., 30),
+     figure('high_five', 19.5, {'ell': (-.10, .65, -.18), 'hal': (.02, .55, -.20), 'fil': (.06, .52, -.20), 'elr': (-.09, .64, .17), 'har': (-.13, .50, .20), 'fir': (-.14, .45, .20), 'anl': (-.17, .055, -.12), 'knl': (-.09, .29, -.10), 'tol': (-.09, .022, -.15), 'knr': (.12, .29, .09), 'anr': (.14, .055, .12), 'tor': (.24, .022, .14)}, 1.22, 25),
+     figure('qualm', 18.5, {'ell': (.06, .70, -.19), 'hal': (.19, .74, -.20), 'fil': (.24, .76, -.19), 'elr': (-.10, .66, .16), 'har': (-.16, .55, .22), 'fir': (-.19, .50, .23), 'knl': (.05, .32, -.05), 'anl': (-.04, .12, -.05), 'tol': (-.06, .03, -.05), 'knr': (-.02, .29, .05), 'anr': (-.10, .10, .05), 'tor': (-.13, .01, .05)}, .92, -150),
+     figure('humph', 14, {'top': (.02, .97, 0, .06), 'elr': (.09, .68, .15), 'har': (.20, .68, .07), 'fir': (.25, .69, .05), 'ell': (.05, .66, -.15), 'hal': (.16, .66, -.03), 'fil': (.21, .67, .0), 'knr': (.13, .37, .07), 'anr': (.02, .22, .08), 'tor': (.08, .16, .09), 'knl': (-.02, .29, -.07), 'anl': (-.14, .16, -.07), 'tol': (-.10, .09, -.08)}, 1.02, -145),
+     figure('hit_a', 19.5, {'pel': (.05, .47, 0), 'wai': (.09, .55, 0), 'che': (.14, .65, 0), 'nec': (.19, .755, 0), 'hea': (.22, .80, 0), 'top': (.25, .86, 0), 'shl': (.20, .72, -.10), 'shr': (.09, .70, .10), 'ell': (.34, .72, -.09), 'hal': (.48, .735, -.05), 'fil': (.54, .74, -.04), 'elr': (-.05, .64, .16), 'har': (.01, .54, .21), 'fir': (.05, .52, .20), 'hil': (.06, .44, -.05), 'hir': (.03, .44, .05), 'knl': (.22, .29, -.06), 'anl': (.21, .055, -.07), 'tol': (.30, .022, -.07), 'knr': (-.12, .25, .08), 'anr': (-.27, .07, .10), 'tor': (-.20, .022, .13)}, 1.2, 8),
+     figure('hit_b', 16, {'pel': (-.02, .50, 0), 'wai': (-.01, .58, 0), 'che': (-.07, .68, 0), 'nec': (-.13, .77, 0), 'hea': (-.18, .81, 0), 'top': (-.24, .85, 0), 'shl': (-.09, .73, -.10), 'shr': (-.10, .73, .10), 'ell': (.02, .76, -.19), 'hal': (.15, .74, -.18), 'fil': (.20, .72, -.17), 'elr': (.03, .70, .20), 'har': (.16, .66, .20), 'fir': (.21, .64, .19), 'hil': (.0, .47, -.05), 'hir': (.0, .47, .05), 'knl': (.14, .38, -.08), 'anl': (.22, .20, -.08), 'tol': (.31, .22, -.08), 'knr': (.08, .30, .08), 'anr': (.05, .09, .10), 'tor': (.13, .05, .11)}, 1., 172)]
+export(F, 'figures.glb')
