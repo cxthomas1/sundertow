@@ -20,3 +20,6 @@ Rules of play are free to use. Pictures, sounds, characters, names and the way t
 **Licences.** Godot Engine (MIT) and its parts: the credits screen shows `Engine.get_license_text()` and `Engine.get_copyright_info()`. Inter (SIL Open Font License): its licence file ships with the game. Nothing else from outside. New outside material needs a line here first.
 
 **Not settled by this page:** a trademark search for the name and a lawyer's look before the game is sold.
+
+## Real people
+Reference photos give a type and a mood only (hair, softness, age, light). No character may be a recognisable likeness of a real person, known or unknown. The photo itself never enters the repository, and artists get a description in words, not the file.

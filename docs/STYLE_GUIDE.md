@@ -4,6 +4,16 @@
 **Out since 25 December:** bolts, screws, brass, copper boilers, rivets, enamel, wood, canvas, rope, houses, boats, ivy, pastel toys, body parts of a giant.
 **Test for everything:** would this be mistaken for a mobile game? If yes, it is wrong.
 
+
+## Rule for every character, present and later (client, 26 December)
+On Skip's first head: "Her face has to be fixed. And the hair is too tall. Make her look more like this face wise. It's too extreme." Then: "In general going forward for all characters this rule should be applied."
+1. **Nothing extreme.** Faces are natural, clean and calm at rest: few planes, one clear shadow shape, no grimace, no deep lines, no hard jaw for its own sake. People look their age. Attack and hit faces stay in the same face.
+2. **Hair and headgear keep the size of a real head.** Hair lies close to the skull, nothing towers. Volume goes to the sides, to the ends or into movement, never up.
+3. **The attitude comes from pose, clothes, light and what they do,** not from a loud face.
+4. **Villains stay menacing,** by the same rule: calm, still, beautiful or severe, eyes as the brightest point, face partly in shadow. Menace is control, not a distorted face.
+5. **Pictures of real people give a type and a mood, never a likeness.** Nobody in this game may be recognised as a real person.
+High Five and Humph are approved and stay as they are; the rule holds for their faces in motion and for every new costume. Every artist, sculptor and animator checks their work against these five points before it is shown.
+
 ## Shape
 1. Silhouette first. Every fighter reads as a black shape at 64 px. One signature part nobody else has, and it is big.
 2. Cut flat planes and corners into forms. Tapered, angular shapes look like anime; capsules and balls look like toys. Vary thick and thin.
