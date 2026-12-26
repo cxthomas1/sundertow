@@ -16,7 +16,7 @@ godot --headless --path game -s res://src/tools/audio_events.gd                 
 timeout 80 godot --headless --path game -s res://src/tools/audio_check.gd -- 50 out/audio/m.wav all # real match, records the output
 godot --headless --path game -s res://src/tools/audio_loop.gd -- battle out/audio/loop.wav         # records a loop jump
 ```
-New WAVs: set `compress/mode=0` in the `.wav.import` (Godot's default compresses them).
+New WAVs: leave the `.wav.import` as Godot makes it, `compress/mode=2` (QOA, a fifth of the size). Measured over all 216 files against the WAV: same length, same start (within 0.1 ms), loudness within 0.12 dB, every band that carries 1% of a sound within 0.5 dB, error 27 dB under the sound (middle value, worst 17). `web/build.py` warns about files with mode 0. Music: `QUALITY` in `music.py`; `python3 music.py encode <song>` writes the ogg again from the finished mix.
 
 ## Names
 - `play_ui`: move, confirm, back, error, slide, panel, lock, pause, start, tick, ready, go, game

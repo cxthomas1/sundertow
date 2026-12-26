@@ -36,7 +36,7 @@ Limits without a source are our own first guesses.
 - `python3 web/build.py <folder>` works and the page starts in a phone-sized browser. Renew the client's page after each gate.
 - Every screen can be used with a thumb alone: targets of 44 points or more on a 390 point high phone, no words that need a keyboard ("PRESS F").
 - Fighters and numbers can be read on a 6 inch screen: the camera stands closer, the HUD is bigger.
-- Loading: at most 40 MB before the first match, music afterwards. No file over 25 MB (the build cuts bigger ones).
+- Loading: `web/build.py` prints the 20 largest files and the sums by kind every time. Data (with music) at most 24 MB, packed 16; above 30 MB the build stops (`--max-data` overrides it). Only the title music is in the first load, the rest comes while the game gets ready. What no player needs is left out by `web/slim.py`. On 26 December: data 15.3 MB; before the title 18.7 MB are loaded, 9.5 of them the program. No file over 25 MB (the build cuts bigger ones).
 - 60 pictures a second on a three year old phone. We cannot measure that here: hold the pause button for a second and the page shows it. The size of the 3D picture goes down by itself if needed.
 - The rules stay the same on every device. Touch changes how a move is pressed, never what it does.
 

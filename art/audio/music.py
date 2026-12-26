@@ -1,7 +1,8 @@
 """Plays the scores: notes -> players -> groups -> mix -> file. What is played lives in score/, how it sounds lives in instruments.py.
 python3 music.py open_palm            render the parts (cached), mix, write game/assets/audio/music/open_palm.ogg
 python3 music.py open_palm mix        mix again from the cached parts
-python3 music.py open_palm 38 54      only these bars, to out/audio/preview.wav (rough check, no loop)"""
+python3 music.py open_palm 38 54      only these bars, to out/audio/preview.wav (rough check, no loop)
+python3 music.py encode open_palm menu   only the last step again: out/audio/<song>.wav -> .ogg"""
 import hashlib, importlib, json, os, subprocess, sys, time, zlib
 from multiprocessing import Pool
 import numpy as np
@@ -177,11 +178,16 @@ def mix(song, S, G, target=-16.0, jobs=3):
     for _ in range(2): y *= db(target - lufs(limiter(y, -1.3, .004, .09))[0])
     return limiter(y, -1.3, .004, .09), info
 
+QUALITY = "5"        # libvorbis: about 150 kbit/s in stereo. 7 was 210 and made the first load on a phone 2.5 MB larger
+def encode(song):
+    """out/audio/<song>.wav, the finished mix without loss -> the file of the game"""
+    ogg = os.path.join(DEST, song + ".ogg"); subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(OUT, song + ".wav"), "-c:a", "libvorbis", "-q:a", QUALITY, "-map_metadata", "-1", ogg]); return ogg
+
 def write(song, S, x):
     spb = 60.0 / S.bpm; os.makedirs(DEST, exist_ok=True); s = int(.05 * SR); x = x[s:]            # the 50 ms before beat 0 were only room for early players
     if S.loop is not None: x = x[:int(round((S.end + S.repeat[1] + 1.0) * spb * SR))]; x[-400:] *= np.linspace(1, 0, 400)[:, None]
     else: e = np.nonzero(ndimage.maximum_filter1d(np.abs(x).max(1), 2205) > db(-60))[0][-1]; x = fade(x[:e], 0, .3)
-    wav = os.path.join(OUT, song + ".wav"); write_wav(wav, x); ogg = os.path.join(DEST, song + ".ogg"); subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-i", wav, "-c:a", "libvorbis", "-q:a", "7", "-map_metadata", "-1", ogg])
+    write_wav(os.path.join(OUT, song + ".wav"), x); ogg = encode(song)
     print("%s  %.1f s  %.1f MB%s" % (os.path.relpath(ogg, ROOT), len(x) / SR, os.path.getsize(ogg) / 1e6, "" if S.loop is None else "   audio.json: bpm %g, loop_beat %g, end_beat %g" % (S.bpm, S.loop, S.end + S.repeat[1])))
     return ogg
 def report(song, S, ogg):
@@ -191,7 +197,8 @@ def report(song, S, ogg):
 
 if __name__ == "__main__":
     a = sys.argv[1:]; song = a[0]; t = time.time()
-    if len(a) >= 3: S = importlib.import_module("score." + MODULE.get(song, song)).make(); lo, hi = (S.pre + 4 * (float(q) - 1) for q in a[1:3]); S, G = build(song, lo, hi); x, info = mix(song, S, G); write_wav(os.path.join(OUT, "preview.wav"), x); print(info)
+    if song == "encode": [print("%s  %.2f MB" % (os.path.relpath(p, ROOT), os.path.getsize(p) / 1e6)) for p in map(encode, a[1:])]
+    elif len(a) >= 3: S = importlib.import_module("score." + MODULE.get(song, song)).make(); lo, hi = (S.pre + 4 * (float(q) - 1) for q in a[1:3]); S, G = build(song, lo, hi); x, info = mix(song, S, G); write_wav(os.path.join(OUT, "preview.wav"), x); print(info)
     else:
         S, G = build(song); x, info = mix(song, S, G); print("  raw loudness", {k: round(v, 1) for k, v in info.items()}); report(song, S, write(song, S, x))
     print("%.0f s" % (time.time() - t))

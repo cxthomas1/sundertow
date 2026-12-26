@@ -1,7 +1,7 @@
 // Parametric prop kit: crisp bevelled geometry for stages, in the same file format as art/sculpt (SCLP model.bin + model.json).
 // World axes: x right, y up, z toward the camera, 1 = one Godot unit. Faces are counter-clockwise from outside.
 // const s = new Scene(materials, paintGLSL); s.add(prim, {mat, part, m, crease, sway, tess, shadow}); s.write('open_palm/body')
-import fs from 'fs'; import path from 'path'; import url from 'url';
+import fs from 'fs'; import path from 'path'; import url from 'url'; import { write as writeMesh } from '../sculpt/mesh_bin.mjs';
 export const ROOT = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), '../..');
 // ---------- vectors and transforms (3x4, column vectors)
 export const V = { add: (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]], sub: (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]], mul: (a, s) => [a[0]*s, a[1]*s, a[2]*s], dot: (a, b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
@@ -75,7 +75,7 @@ class BVH { constructor(T) { const n = T.length / 9; this.T = T; this.ix = Int32
       for (let j = N[6]; j < N[7]; j++) { const t = this.ix[j]*9, ax = T[t], ay = T[t+1], az = T[t+2], e1x = T[t+3]-ax, e1y = T[t+4]-ay, e1z = T[t+5]-az, e2x = T[t+6]-ax, e2y = T[t+7]-ay, e2z = T[t+8]-az, px = d[1]*e2z-d[2]*e2y, py = d[2]*e2x-d[0]*e2z, pz = d[0]*e2y-d[1]*e2x, det = e1x*px+e1y*py+e1z*pz; if (Math.abs(det) < 1e-12) continue; const q = 1/det, tx = o[0]-ax, ty = o[1]-ay, tz = o[2]-az, u = (tx*px+ty*py+tz*pz)*q; if (u < 0 || u > 1) continue; const qx = ty*e1z-tz*e1y, qy = tz*e1x-tx*e1z, qz = tx*e1y-ty*e1x, v = (d[0]*qx+d[1]*qy+d[2]*qz)*q; if (v < 0 || u + v > 1) continue; const h = (e2x*qx+e2y*qy+e2z*qz)*q; if (h > 1e-3 && h < best) { best = h; if (any) return h } } } return best } }
 // ---------- scene
 export class Scene {
-  constructor(materials, paint = '') { this.mats = materials; this.paint = paint; this.pos = []; this.nor = []; this.loc = []; this.col = []; this.idx = []; this.occ = []; this.tags = {}; this.log = {} }
+  constructor(materials, paint = '') { this.mats = materials; this.paint = paint; this.pos = []; this.nor = []; this.loc = []; this.col = []; this.idx = []; this.occ = []; this.tags = {}; this.log = {}; this.cuts = [] }
   m(name) { const i = this.mats.findIndex(m => m.name === name); if (i < 0) throw new Error('no material ' + name); return i }
   /** mat: name. part: id for paint(). m: transform. crease: degrees above which an edge stays hard. sway: 0..1 or fn(point before transform). tess: longest edge. shadow: casts. lit: true = never gets baked shadow. */
   add(prim, { mat, part = 0, m = I, crease = 38, sway = 0, tess = 0, shadow = true, lit = false, ls = 1, group = 'misc', up = false } = {}) {
@@ -83,7 +83,7 @@ export class Scene {
     if (tess) { const nv = v.slice(), nl = l.slice(), nf = []; for (const q of f) { if (q.length !== 4) { nf.push(q); continue } const [a, b, c, d] = q, nu = Math.max(1, Math.ceil(Math.max(V.len(V.sub(v[a], v[b])), V.len(V.sub(v[d], v[c]))) / tess)), nw = Math.max(1, Math.ceil(Math.max(V.len(V.sub(v[a], v[d])), V.len(V.sub(v[b], v[c]))) / tess)); if (nu * nw === 1) { nf.push(q); continue } const o = nv.length; for (let j = 0; j <= nw; j++) for (let i = 0; i <= nu; i++) { nv.push(V.mix(V.mix(v[a], v[b], i/nu), V.mix(v[d], v[c], i/nu), j/nw)); nl.push(V.mix(V.mix(l[a], l[b], i/nu), V.mix(l[d], l[c], i/nu), j/nw)) } for (let j = 0; j < nw; j++) for (let i = 0; i < nu; i++) { const k = o + j*(nu+1) + i; nf.push([k, k+1, k+nu+2, k+nu+1]) } } v = nv; l = nl; f = nf }
     const P = v.map(p => ap(m, p)), neg = V.dot(V.cross(m.x, m.y), m.z) < 0; if (neg) f = f.map(q => q.slice().reverse());
     const FN = f.map(q => { let n = [0,0,0]; for (let i = 1; i < q.length - 1; i++) n = V.add(n, V.cross(V.sub(P[q[i]], P[q[0]]), V.sub(P[q[i+1]], P[q[0]]))); return n }), U = FN.map(V.norm), at = {}; const key = p => p.map(k => Math.round(k * 2e3)).join(); const K = P.map(key); f.forEach((q, i) => q.forEach(a => (at[K[a]] ??= []).push(i)));
-    const cs = Math.cos(crease * D), seen = {}, t0 = this.idx.length;
+    this.cuts.push(this.pos.length / 3); const cs = Math.cos(crease * D), seen = {}, t0 = this.idx.length;
     f.forEach((q, i) => { if (V.len(FN[i]) < 1e-10) return; const ids = q.map(a => { let n = [0,0,0]; for (const j of at[K[a]]) if (V.dot(U[i], U[j]) >= cs) n = V.add(n, FN[j]); n = up ? [0, 1, 0] : V.norm(n); const k = a + '|' + n.map(x => Math.round(x * 200)).join(); if (seen[k] !== undefined) return seen[k]; const id = this.pos.length / 3; this.pos.push(...P[a]); this.nor.push(...n); this.loc.push(l[a][0]*ls, l[a][1]*ls, l[a][2]*ls, part); this.col.push(lit ? 2 : 1, typeof sway === 'function' ? sway(v[a]) : sway, mi, 1); return seen[k] = id }); for (let k = 1; k < ids.length - 1; k++) { this.idx.push(ids[0], ids[k], ids[k+1]); if (shadow) for (const a of [q[0], q[k], q[k+1]]) this.occ.push(...P[a]) } });
     this.log[group] = (this.log[group] || 0) + (this.idx.length - t0) / 3; return this;
   }
@@ -96,9 +96,9 @@ export class Scene {
   }
   write(id, meta = {}) {
     const used = [...new Set(this.col.filter((_, i) => i % 4 === 2))].sort((a, b) => a - b), map = Object.fromEntries(used.map((k, i) => [k, i])); if (used.length > 24) throw new Error('more than 24 materials in ' + id); for (let i = 2; i < this.col.length; i += 4) this.col[i] = map[this.col[i]]; this.mats = used.map(k => this.mats[k]);
-    const dir = path.join(ROOT, 'game/data/props', id); fs.mkdirSync(dir, { recursive: true }); const nv = this.pos.length / 3, B = a => Buffer.from(a.buffer), F = a => new Float32Array(a), hd = Buffer.alloc(16); hd.write('SCLP', 0); hd.writeInt32LE(1, 4); hd.writeInt32LE(nv, 8); hd.writeInt32LE(this.idx.length, 12); const bw = new Float32Array(nv * 4); for (let i = 0; i < nv; i++) bw[i*4] = 1;
-    fs.writeFileSync(path.join(dir, 'model.bin'), Buffer.concat([hd, B(F(this.pos)), B(F(this.nor)), B(F(this.loc)), B(F(this.col)), B(new Int32Array(nv * 4)), B(bw), B(new Int32Array(this.idx))]));
+    const dir = path.join(ROOT, 'game/data/props', id); fs.mkdirSync(dir, { recursive: true });
+    const w = writeMesh(path.join(dir, 'model.bin'), this, { cuts: this.cuts });
     fs.writeFileSync(path.join(dir, 'model.json'), JSON.stringify({ id, materials: this.mats.map(tones), mat_names: this.mats.map(m => m.name), palettes: [], paint: this.paint, tags: this.tags, sway: true, ...meta }));
-    console.log(id, 'verts', nv, 'tris', this.idx.length / 3, JSON.stringify(this.log));
+    console.log(id, 'verts', w.verts, 'tris', w.tris, (w.bytes / 1e6).toFixed(2) + ' MB', JSON.stringify(this.log));
   }
 }

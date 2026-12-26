@@ -20,7 +20,7 @@ func heel() -> Vector2: return bone("foot_n", Vector3(0, -0.12, -0.13), Vector2(
 func hand() -> Vector2: return bone("hand_n", Vector3(0, -0.05, 0), Vector2(4, 9))
 func mouth() -> Vector2: return bone("head", Vector3(0, 0.16, 0.30), Vector2(4, 14))
 func hip() -> Vector2: return bone("pelvis", Vector3.ZERO, Vector2(0, 7))
-func ball() -> Vector3: var c := f.world(f.data.shield_center); return Vector3(c.x, c.y, f.data.shield_radius * lerpf(0.45, 1.0, clampf(f.shield / 50.0, 0.0, 1.0)))
+func ball() -> Vector3: var c := f.world(f.data.shield_center); return Vector3(c.x, c.y, f.data.shield_radius * lerpf(SimRules.get_rules().shield_min_size, 1.0, clampf(f.shield / SimRules.get_rules().shield_max, 0.0, 1.0)))
 func big_point() -> Vector2: var p: String = f.move.get("big", {}).get("part", "foot_n"); return bone(p, Vector3(0, -0.06, 0.1), Vector2(5, 4))
 ## The middle of the grown part, so that the burst stands out on every side of it.
 func big_middle() -> Vector2:
@@ -68,7 +68,7 @@ func tick(sim: MatchSim) -> void:
 	var t := fx.frame; var frozen := f.hitlag > 0; var here := not f.dead
 	if here and f.is_shielding() and not shield.on: shield.open()
 	if shield.on and not f.is_shielding(): shield.close()
-	var b := ball(); shield.tick(Vector2(b.x, b.y), b.z, clampf(f.shield / 50.0, 0.0, 1.0), f.facing, t)
+	var b := ball(); shield.tick(Vector2(b.x, b.y), b.z, clampf(f.shield / SimRules.get_rules().shield_max, 0.0, 1.0), f.facing, t)
 	_limbs(frozen, here); _flight(frozen, here, t); _loops(sim, here, t); _was = f.state
 
 func _limbs(frozen: bool, here: bool) -> void:

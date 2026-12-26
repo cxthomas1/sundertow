@@ -35,11 +35,17 @@ const Shell = (() => {
 			c.enqueue(out.subarray(0, o));
 		} });
 	};
+	const unpack = f => { const s = chain(f.parts); return f.how === 'gzip' ? s.pipeThrough(new DecompressionStream('gzip')) : f.how === 'text' ? s.pipeThrough(from64()) : s; };
 	window.fetch = (what, o) => {
 		const name = String(what.url || what).split('/').pop().split('?')[0], f = build.files && build.files[name];
 		if (!f) return get(what, o);
-		let s = chain(f.parts); if (f.how === 'gzip') s = s.pipeThrough(new DecompressionStream('gzip')); else if (f.how === 'text') s = s.pipeThrough(from64());
-		return Promise.resolve(new Response(s, { status: 200, headers: { 'Content-Type': name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' } }));
+		return Promise.resolve(new Response(unpack(f), { status: 200, headers: { 'Content-Type': name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' } }));
+	};
+
+	// ---------- music: comes after the program and the data, while the game already gets ready. audio_director.gd asks for it by name and gets the bytes, or null if they did not come: then it asks again later.
+	const music = (name, back) => {
+		const f = build.music && build.music[name]; if (!f) return false;
+		new Response(unpack(f)).arrayBuffer().then(b => { mark('music ' + name); back(name, b); }, () => back(name, null)); return true;
 	};
 
 	// ---------- picture
@@ -121,21 +127,21 @@ const Shell = (() => {
 	addEventListener('gamepadconnected', () => setTouch(false));
 
 	// ---------- start
-	let t0 = performance.now(), over = false;
+	let t0 = performance.now(), over = false; const times = {}, mark = n => { if (!(n in times)) times[n] = Math.round(performance.now() - t0); };
 	const say = s => { $('note').textContent = s; };
 	const fail = m => { body.classList.add('failed'); say(m); console.error(m); };
 	const api = {
-		onpad: null, onpress: null, build,
-		get touch() { return touch; },
+		onpad: null, onpress: null, build, music, times, // times: milliseconds since the page began: here (program and data), running (first word from the game), title, music
+		get touch() { mark('running'); return touch; },
 		/* the game tells which screen it shows */
-		screen(name) { screen_ = name; body.classList.toggle('menu', name !== 'match'); if (!over) { over = true; body.classList.remove('loading'); api.ready = Math.round(performance.now() - t0); } $('pad').hidden = !touch; drop(); layout(); },
+		screen(name) { screen_ = name; body.classList.toggle('menu', name !== 'match'); if (!over) { over = true; body.classList.remove('loading'); mark(name); api.ready = times[name]; console.info('start:', JSON.stringify(times)); } $('pad').hidden = !touch; drop(); layout(); },
 		stats(s) { const o = $('stats'); o.hidden = !s; if (s) o.textContent = s; },
 		start() {
 			layout(); addEventListener('resize', layout); addEventListener('orientationchange', () => setTimeout(layout, 250));
 			const lacks = Engine.getMissingFeatures({ threads: false });
 			if (lacks.length || typeof DecompressionStream === 'undefined') { fail('This browser is too old for the game. Please update it, or try Safari 16.4 or newer, Chrome or Firefox.'); return; }
 			new Engine({ args: [], canvasResizePolicy: 0, executable: 'index', experimentalVK: false, fileSizes: build.sizes, focusCanvas: true, gdextensionLibs: [], ensureCrossOriginIsolationHeaders: false })
-				.startGame({ onProgress(now, all) { const k = all > 0 ? now / all : 0; $('fill').style.width = Math.round(k * 100) + '%'; say(k < 1 ? `Loading ${Math.round(k * 100)}%` : 'Starting the game'); } })
+				.startGame({ onProgress(now, all) { const k = all > 0 ? now / all : 0; if (k >= 1) mark('here'); $('fill').style.width = Math.round(k * 100) + '%'; say(k < 1 ? `Loading ${Math.round(k * 100)}%` : 'Starting the game'); } })
 				.catch(e => fail('The game could not start: ' + (e && e.message || e)));
 			addEventListener('webglcontextlost', () => { fail('The picture was lost. Please reload the page.'); body.classList.add('loading'); }, true);
 		}

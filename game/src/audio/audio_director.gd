@@ -20,6 +20,9 @@ class Voice:
 static var _cfg := {}
 static var _tracks := {}            # music name -> stream, loop points set
 static var _takes := {}             # sound -> Array[AudioStream]
+static var _page: JavaScriptObject = null       # the web page around the game: it brings the music that is not in the game's data
+static var _came: JavaScriptObject = null
+static var _coming := {}            # music name -> true while the page loads it
 static var _info := {}              # sound -> merged group settings
 
 var auto_music := true              # start the stage track so that its downbeat falls on GO
@@ -32,6 +35,7 @@ var _ui: Array[AudioStreamPlayer] = []
 var _music: Array[AudioStreamPlayer] = []       # two, for cross-fades
 var _music_on := 0
 var _music_name := ""
+var _wait := {}                                 # music that was wanted before it was here: {track, from, since, asked}, times in ms
 var _music_fade := [0.0, 0.0]                   # dB per second while a player fades, 0 = steady
 var _now := 0
 var _last_take := {}
@@ -339,8 +343,9 @@ func set_paused(on: bool) -> void:
 # ------------------------------------------------------------------ music
 ## Names from the "music" table: battle, menu, results, victory, theme. Asking for the track that already plays does nothing.
 func play_music(track: String, fade := 0.4, from := 0.0) -> void:
-	if not is_inside_tree() or (_music_name == track and _music[_music_on].playing): return
+	if not is_inside_tree() or (_music_name == track and (_music[_music_on].playing or not _wait.is_empty())): return
 	var s := _get_music(track)
+	if s == null and _coming.has(track): stop_music(fade); _music_name = track; var ms := Time.get_ticks_msec(); _wait = {"track": track, "from": from, "since": ms, "asked": ms}; return
 	if s == null: missing["music:" + track] = true; return
 	var cut := fade <= 0.0 or not _music[_music_on].playing
 	stop_music(fade); _music_on = 1 - _music_on; _music_name = track
@@ -349,14 +354,42 @@ func play_music(track: String, fade := 0.4, from := 0.0) -> void:
 static func _get_music(track: String) -> AudioStreamOggVorbis:
 	var m: Dictionary = _cfg.music.get(track, {}); var path: String = MUSIC % m.get("file", track)
 	if not _tracks.has(track):
-		if not ResourceLoader.exists(path): return null
-		var s: AudioStreamOggVorbis = load(path); s.loop = m.get("end_beat", 0) > 0
-		if s.loop: s.bpm = m.bpm; s.beat_count = int(m.end_beat); s.loop_offset = float(m.loop_beat) * 60.0 / float(m.bpm)
-		_tracks[track] = s
+		if not ResourceLoader.exists(path): _ask_page(track); return null
+		_keep(track, load(path))
 	return _tracks[track]
 
+static func _keep(track: String, s: AudioStreamOggVorbis) -> void:
+	var m: Dictionary = _cfg.music.get(track, {}); s.loop = m.get("end_beat", 0) > 0
+	if s.loop: s.bpm = m.bpm; s.beat_count = int(m.end_beat); s.loop_offset = float(m.loop_beat) * 60.0 / float(m.bpm)
+	_tracks[track] = s
+
+## On the web most music is not in the game's data (web/slim.py takes it out): the page loads it on the side, while the game already runs, and hands it over (web/shell.js).
+static func _ask_page(track: String) -> void:
+	if not OS.has_feature("web") or _coming.has(track) or not _cfg.music.has(track): return
+	if _page == null: _page = JavaScriptBridge.get_interface("Shell"); _came = JavaScriptBridge.create_callback(_music_came)
+	if _page != null and _page.music(_cfg.music[track].get("file", track), _came): _coming[track] = true
+
+static func _music_came(a: Array) -> void:
+	for track: String in _coming.keys():
+		if _cfg.music[track].get("file", track) != String(a[0]): continue
+		_coming.erase(track)
+		if a[1] == null: continue
+		var s := AudioStreamOggVorbis.load_from_buffer(JavaScriptBridge.js_buffer_to_packed_byte_array(a[1]))
+		if s != null: _keep(track, s)
+
+## The wanted music is here at last: it goes on where it would be by now, so that its downbeat still falls on GO.
+func _start_late() -> void:
+	var track: String = _wait.track; var s: AudioStreamOggVorbis = _tracks.get(track); var ms := Time.get_ticks_msec()
+	if s == null:
+		if ms - int(_wait.asked) > 4000: _wait.asked = ms; _ask_page(track)          # the way was cut: try again
+		return
+	var at: float = float(_wait.from) + (ms - int(_wait.since)) / 1000.0; _wait = {}
+	if s.loop: var end := s.beat_count * 60.0 / s.bpm; at = at if at < end else s.loop_offset + fmod(at - end, end - s.loop_offset)
+	elif at > s.get_length() - 1.0: return
+	play_music(track, 0.5, at)
+
 func stop_music(fade := 0.8) -> void:
-	_music_name = ""; var p := _music[_music_on]
+	_music_name = ""; _wait = {}; var p := _music[_music_on]
 	if fade <= 0.0: p.stop()
 	elif p.playing: _music_fade[_music_on] = -48.0 / fade
 
@@ -373,6 +406,7 @@ func _duck_target() -> float: return _duck.db * (1.0 - smoothstep(0.0, 1.0, clam
 
 func _process(delta: float) -> void:
 	_duck.t += delta
+	if not _wait.is_empty(): _start_late()
 	for i in 2:
 		if _music_fade[i] == 0.0: continue
 		var p := _music[i]; p.volume_db = minf(0.0, p.volume_db + _music_fade[i] * delta)

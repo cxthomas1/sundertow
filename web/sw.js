@@ -2,7 +2,7 @@
 const TAG = 'game-' + 'BUILD', FILES = ['FILES'];
 self.addEventListener('install', e => e.waitUntil((async () => {
 	const now = await caches.open(TAG);
-	for (const f of FILES) { const old = f.endsWith('.bin') && await caches.match(f); if (old) await now.put(f, old); else await now.add(new Request(f, { cache: f.endsWith('.bin') ? 'default' : 'reload' })); }
+	for (const f of FILES) { const fixed = /\.(bin|ogg)$/.test(f), old = fixed && await caches.match(f); if (old) await now.put(f, old); else await now.add(new Request(f, { cache: fixed ? 'default' : 'reload' })); }
 	await self.skipWaiting();
 })()));
 self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== TAG) await caches.delete(k); await self.clients.claim(); })()));
