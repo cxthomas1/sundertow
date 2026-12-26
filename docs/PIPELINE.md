@@ -233,3 +233,6 @@ A number is an episode of Sakurai's "Creating Games": https://raw.githubusercont
 | All number limits, gate thresholds, team size | Notes 03, 09, 11 to 14 | Ours, untested |
 
 We found no record of AI agents building a full fighting game. The cost sheet at G4 corrects this plan.
+
+## Order of the owner, 26 December
+First a good, complete foundation: four fighters, one arena, full match, phone. Only then engine upgrades, better art, more fighters, online play and the rest of `docs/VISION.md`. Research may run ahead, building may not. Achievements and cosmetic pieces (`docs/UNLOCKS.md`) belong to the foundation only as far as the first release needs them. No microtransactions, ever.

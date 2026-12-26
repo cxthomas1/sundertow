@@ -53,3 +53,6 @@ Look: being redrawn (above). Signature part: the left boot of normal size with t
 Ticker (heart, hero, power on the beat), Miss Direct (left pointing finger, villain, acrobat), Blare (voice, villain, power, and the biased announcer), King Caput (the crown who thinks he is the head, main villain, gadget). Kits: `docs/pitch/panel.json` with the panel's fixes.
 
 Morsel (jaw, villain, super heavy): was in the first release until the user chose a psychic villain. Full note and picture: `docs/later/MORSEL.md`.
+
+## Later fighters
+Not before the first four are finished. Ideas, rules of the universe and the order in which new fighters come are written in `docs/UNIVERSE.md` (science fiction research in `docs/research/future/13-scifi-*.md`). Any other plan takes its fighters from there and does not invent a second list. The owner on 26 December: "Let's get a good basic foundation from this and then figure out the engine upgrades, art, all of that stuff after in the pipeline."
